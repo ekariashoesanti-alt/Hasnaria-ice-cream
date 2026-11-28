@@ -1429,6 +1429,19 @@
     S.opnameSaving=true;S.opnameMessage='Memeriksa saldo ledger sebelum menyimpan…';render();
     var saved=0;
     try{
+      var idsFilter='in.('+rows.map(function(x){return x.id}).join(',')+')';
+      var history=await request('inventory_stock_opname?'+qs({
+        brand_id:'eq.'+BRAND,inventory_item_id:idsFilter,
+        select:'inventory_item_id,opname_date',order:'opname_date.desc,created_at.desc',
+        limit:String(Math.max(100,rows.length*5))
+      }));
+      var latestDate={};
+      (history||[]).forEach(function(x){
+        if(!latestDate[x.inventory_item_id]||String(x.opname_date)>latestDate[x.inventory_item_id])
+          latestDate[x.inventory_item_id]=String(x.opname_date).slice(0,10);
+      });
+      var older=rows.filter(function(x){return latestDate[x.id]&&date<latestDate[x.id]});
+      if(older.length)throw new Error('Tanggal opname tidak boleh lebih lama dari checkpoint terakhir: '+older.slice(0,5).map(function(x){return x.item.item_name+' ('+latestDate[x.id]+')'}).join(', ')+'.');
       var tracked=rows.filter(function(x){return !!x.item.tracking_active});
       if(tracked.length){
         var ledger=await request('inventory_ledger_balance?'+qs({
@@ -1442,14 +1455,25 @@
         if(stale.length)throw new Error('Saldo ledger belum sinkron untuk: '+stale.slice(0,5).map(function(x){return x.item.item_name}).join(', ')+'. Refresh dan audit dahulu; tidak ada opname yang disimpan.');
       }
       for(var i=0;i<rows.length;i++){
-        var x=rows[i];
+        var x=rows[i],auditReason='[Detail Stok] '+reason;
         S.opnameMessage='Menyimpan '+(i+1)+' dari '+rows.length+': '+x.item.item_name;
-        await rpc('resolve_physical_stock_opname',{
-          p_inventory_item_id:x.id,
-          p_physical_qty:x.qty,
-          p_opname_date:date,
-          p_reason:'[Detail Stok] '+reason
-        });
+        try{
+          await rpc('resolve_physical_stock_opname',{
+            p_inventory_item_id:x.id,
+            p_physical_qty:x.qty,
+            p_opname_date:date,
+            p_reason:auditReason
+          });
+        }catch(writeError){
+          // A lost HTTP response can hide a committed RPC. Verify the exact audit row
+          // before offering a retry, preventing accidental duplicate opname records.
+          var verify=await request('inventory_stock_opname?'+qs({
+            brand_id:'eq.'+BRAND,inventory_item_id:'eq.'+x.id,
+            opname_date:'eq.'+date,physical_qty:'eq.'+x.qty,
+            notes:'eq.'+auditReason,select:'id',limit:'1'
+          }));
+          if(!verify||!verify.length)throw writeError;
+        }
         delete S.opnameDrafts[x.id];
         saved++;
       }
