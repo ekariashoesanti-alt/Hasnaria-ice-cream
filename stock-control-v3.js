@@ -1425,7 +1425,7 @@
       S.opnameMessage=validationError.message||String(validationError);render();return;
     }
     var summary=rows.slice(0,8).map(function(x){return x.item.item_name+': '+fmt(x.qty)+' '+(x.item.unit||'')}).join('\n');
-    if(!window.confirm('Simpan hasil hitung fisik untuk '+rows.length+' SKU pada '+date+'?\\n\\n'+summary+(rows.length>8?'\\n… dan '+(rows.length-8)+' SKU lainnya':'')+'\\n\\nSaldo tiap SKU akan dihitung ulang dari checkpoint fisik + transaksi setelah tanggal opname.'))return;
+    if(!window.confirm('Simpan hasil hitung fisik untuk '+rows.length+' SKU pada '+date+'?\n\n'+summary+(rows.length>8?'\n… dan '+(rows.length-8)+' SKU lainnya':'')+'\n\nSaldo tiap SKU akan dihitung ulang dari checkpoint fisik + transaksi setelah tanggal opname.'))return;
     S.opnameSaving=true;S.opnameMessage='Memeriksa saldo ledger sebelum menyimpan…';render();
     var saved=0;
     try{
