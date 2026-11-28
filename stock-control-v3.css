@@ -2922,3 +2922,114 @@
     white-space:nowrap!important;
   }
 }
+
+
+/* Inline physical stock count inputs in the Stock detail dialog. */
+.sc4-modal .sc3-opname-controls {
+  display:grid;
+  grid-template-columns:minmax(150px,190px) minmax(240px,1fr) auto;
+  gap:10px;
+  align-items:end;
+  padding:12px 14px;
+  margin:0 0 10px;
+  border:1px solid #d9e8e1;
+  border-radius:12px;
+  background:#f6faf8;
+}
+.sc4-modal .sc3-opname-controls label {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+  color:#527067;
+  font-size:11px;
+  font-weight:700;
+}
+.sc4-modal .sc3-opname-controls input {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  height:36px;
+  border:1px solid #cbded5;
+  border-radius:8px;
+  padding:6px 9px;
+  color:#174c3e;
+  background:#fff;
+  font:inherit;
+  font-size:13px;
+}
+.sc4-modal .sc3-opname-count {
+  align-self:center;
+  color:#14765b;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.sc4-modal .sc28-detail-quick .sc3-save-opname {
+  border-color:#0d614b;
+  background:#0d614b;
+  color:#fff;
+  font-weight:800;
+}
+.sc4-modal .sc28-detail-quick .sc3-save-opname:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+.sc4-modal .sc3-opname-message {
+  margin:0 0 9px;
+  padding:9px 12px;
+  border:1px solid #d7e8df;
+  border-radius:9px;
+  background:#f3faf6;
+  color:#245e4b;
+  font-size:12px;
+}
+.sc4-modal .sc3-opname-entry {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:3px;
+  min-width:92px;
+}
+.sc4-modal .sc3-opname-entry strong {
+  color:#31574b;
+  font-size:12px;
+  line-height:1.2;
+}
+.sc4-modal .sc3-opname-entry small {
+  color:#84968f;
+  font-size:10px;
+}
+.sc4-modal .sc3-opname-input {
+  box-sizing:border-box;
+  width:94px;
+  height:31px;
+  margin-top:3px;
+  border:1px solid #a9cfc0;
+  border-radius:7px;
+  padding:4px 7px;
+  background:#fff;
+  color:#104f3e;
+  text-align:right;
+  font-size:12px;
+  font-weight:700;
+}
+.sc4-modal .sc3-opname-input:focus,
+.sc4-modal .sc3-opname-controls input:focus {
+  outline:2px solid #72bca0;
+  outline-offset:1px;
+}
+@media (max-width:760px) {
+  .sc4-modal .sc3-opname-controls {
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .sc4-modal .sc3-opname-controls .sc3-opname-reason {
+    grid-column:1/-1;
+  }
+  .sc4-modal .sc3-opname-count {
+    grid-column:1/-1;
+    justify-self:end;
+  }
+  .sc4-modal .sc3-opname-input {width:82px;}
+}
