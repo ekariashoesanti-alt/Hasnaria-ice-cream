@@ -66,7 +66,8 @@ test('Stock infographic stays in canonical renderer, never fabricates movement a
  assert.doesNotMatch(s,/data-sc3-action="export"/);
  assert.match(s,/data-sc4-modal="position"/);
  assert.match(s,/data-sc4-modal="ledger"/);
- assert.match(s,/data-sc4-action="opname"/);
+ assert.match(s,/data-sc4-action="save-opname"/);
+ assert.match(s,/data-sc3-opname-input/);
 });
 test('Owner notification uses only read-only RPC and rejects non-owner',async()=>{
  const source=read('owner-notifications-v1.js');
