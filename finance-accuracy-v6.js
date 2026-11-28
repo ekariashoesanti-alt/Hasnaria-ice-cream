@@ -82,8 +82,8 @@ function renderOwnerDashboard(){
  var change=prev.sales_revenue?((rev-prev.sales_revenue)/prev.sales_revenue*100):0;
  var maxNet=Math.max.apply(null,rows.slice(0,6).map(function(x){return Math.abs(n(x.net_known_cash_movement))}))||1;
  var cashRows=rows.slice(0,6).map(function(x){
-   var nn=n(x.net_known_cash_movement),w=Math.min(100,Math.abs(nn)/maxNet*100);
-   return '<div><span>'+esc(monthLabel(x.month))+'</span><i><em style="width:'+w+'%"></em></i><strong class="'+(nn<0?'neg':'')+'">'+money(nn)+'</strong></div>';
+   var nn=n(x.net_known_cash_movement),w=Math.max(0,Math.min(100,Math.round(Math.abs(nn)/maxNet*100)));
+   return '<div><span>'+esc(monthLabel(x.month))+'</span><i><em class="finmg-bar-w'+w+'"></em></i><strong class="'+(nn<0?'neg':'')+'">'+money(nn)+'</strong></div>';
  }).join('');
  var budgetRows=bs.slice(0,8).map(function(x){
    var u=n(x.utilization_pct),over=u>100;
