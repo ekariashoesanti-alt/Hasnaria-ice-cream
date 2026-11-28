@@ -1410,7 +1410,7 @@
     if(!ids.length){S.opnameMessage='Belum ada jumlah fisik yang diisi.';render();return;}
     var reason=String(S.opnameReason||'').trim(),date=String(S.opnameDate||today());
     if(reason.length<12){S.opnameMessage='Catatan opname minimal 12 karakter agar audit dapat ditelusuri.';render();return;}
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||date>today()){S.opnameMessage='Tanggal opname tidak valid atau melewati hari ini.';render();return;}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()){S.opnameMessage='Tanggal opname tidak valid atau melewati hari ini.';render();return;}
     if(previewUsesProductionDatabase()){S.opnameMessage='Preview memakai database produksi. Penyimpanan opname diblokir pada preview.';render();return;}
     var rows=[];
     try{
@@ -1424,7 +1424,7 @@
     }catch(validationError){
       S.opnameMessage=validationError.message||String(validationError);render();return;
     }
-    var summary=rows.slice(0,8).map(function(x){return x.item.item_name+': '+fmt(x.qty)+' '+(x.item.unit||'')}).join('\\n');
+    var summary=rows.slice(0,8).map(function(x){return x.item.item_name+': '+fmt(x.qty)+' '+(x.item.unit||'')}).join('\n');
     if(!window.confirm('Simpan hasil hitung fisik untuk '+rows.length+' SKU pada '+date+'?\\n\\n'+summary+(rows.length>8?'\\n… dan '+(rows.length-8)+' SKU lainnya':'')+'\\n\\nSaldo tiap SKU akan dihitung ulang dari checkpoint fisik + transaksi setelah tanggal opname.'))return;
     S.opnameSaving=true;S.opnameMessage='Memeriksa saldo ledger sebelum menyimpan…';render();
     var saved=0;
