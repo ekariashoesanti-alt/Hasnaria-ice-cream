@@ -1530,7 +1530,7 @@
     if (isOwner() && S.modal === 'position') {
       var draft = Object.prototype.hasOwnProperty.call(S.opnameDrafts, x.inventory_item_id) ? S.opnameDrafts[x.inventory_item_id] : '';
       return '<div class="sc3-opname-entry"><strong>'+esc(current)+'</strong><small>'+esc(meta)+'</small>'+
-        '<input type="number" min="0" step="any" inputmode="decimal" class="sc3-opname-input" data-sc3-opname-input="'+esc(x.inventory_item_id)+'" value="'+esc(draft)+'" placeholder="Qty fisik" aria-label="Hasil hitung fisik '+esc(x.item_name)+'"></div>';
+        '<input type="number" min="0" step="any" inputmode="decimal" class="sc3-opname-input" data-sc3-opname-input="'+esc(x.inventory_item_id)+'" value="'+esc(draft)+'" placeholder="Qty fisik" '+(S.opnameSaving?'disabled':'')+' aria-label="Hasil hitung fisik '+esc(x.item_name)+'"></div>';
     }
     if (!x.tracking_active) return '<span class="sc3-muted">Belum ada</span>';
     return '<strong>' + fmt(x.last_physical_qty) + '</strong><small>' + dateLabel(x.last_opname_date) + '</small>';
