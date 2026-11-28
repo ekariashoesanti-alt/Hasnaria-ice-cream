@@ -124,7 +124,12 @@
     skuSim: null,
     skuSimLoading: false,
     skuSimError: '',
-    skuSimSeq: 0
+    skuSimSeq: 0,
+    opnameDrafts: {},
+    opnameDate: '',
+    opnameReason: '',
+    opnameSaving: false,
+    opnameMessage: ''
   };
 
   function esc(value) {
@@ -1391,6 +1396,70 @@
     '</div>';
   }
 
+  function renderOpnameControls() {
+    var date=S.opnameDate||today();
+    var count=Object.keys(S.opnameDrafts||{}).filter(function(id){return String(S.opnameDrafts[id]).trim()!==''}).length;
+    return '<div class="sc3-opname-controls"><label>Tanggal hitung fisik<input type="date" id="sc3OpnameDate" max="'+today()+'" value="'+esc(date)+'" '+(S.opnameSaving?'disabled':'')+'></label>'+
+      '<label class="sc3-opname-reason">Catatan / alasan opname<input type="text" id="sc3OpnameReason" maxlength="240" value="'+esc(S.opnameReason)+'" placeholder="Contoh: hitung fisik rak penyimpanan 29 Nov 2026" '+(S.opnameSaving?'disabled':'')+'></label>'+
+      '<span class="sc3-opname-count">'+fmt(count)+' SKU diisi</span></div>';
+  }
+
+  async function saveOpnameBatch() {
+    if(!isOwner()||S.opnameSaving)return;
+    var ids=Object.keys(S.opnameDrafts||{}).filter(function(id){return String(S.opnameDrafts[id]).trim()!==''});
+    if(!ids.length){S.opnameMessage='Belum ada jumlah fisik yang diisi.';render();return;}
+    var reason=String(S.opnameReason||'').trim(),date=String(S.opnameDate||today());
+    if(reason.length<12){S.opnameMessage='Catatan opname minimal 12 karakter agar audit dapat ditelusuri.';render();return;}
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||date>today()){S.opnameMessage='Tanggal opname tidak valid atau melewati hari ini.';render();return;}
+    if(previewUsesProductionDatabase()){S.opnameMessage='Preview memakai database produksi. Penyimpanan opname diblokir pada preview.';render();return;}
+    var rows=ids.map(function(id){
+      var item=S.items.find(function(x){return x.inventory_item_id===id});
+      var raw=String(S.opnameDrafts[id]).trim(),qty=Number(raw.replace(',','.'));
+      if(!item)throw new Error('SKU '+id+' tidak ditemukan pada data aktif.');
+      if(raw===''||!Number.isFinite(qty)||qty<0)throw new Error('Jumlah fisik untuk '+item.item_name+' tidak valid.');
+      return {id:id,item:item,qty:qty};
+    });
+    var summary=rows.slice(0,8).map(function(x){return x.item.item_name+': '+fmt(x.qty)+' '+(x.item.unit||'')}).join('\\n');
+    if(!window.confirm('Simpan hasil hitung fisik untuk '+rows.length+' SKU pada '+date+'?\\n\\n'+summary+(rows.length>8?'\\n… dan '+(rows.length-8)+' SKU lainnya':'')+'\\n\\nSaldo tiap SKU akan dihitung ulang dari checkpoint fisik + transaksi setelah tanggal opname.'))return;
+    S.opnameSaving=true;S.opnameMessage='Memeriksa saldo ledger sebelum menyimpan…';render();
+    var saved=0;
+    try{
+      var tracked=rows.filter(function(x){return !!x.item.tracking_active});
+      if(tracked.length){
+        var ledger=await request('inventory_ledger_balance?'+qs({
+          brand_id:'eq.'+BRAND,
+          inventory_item_id:'in.('+tracked.map(function(x){return x.id}).join(',')+')',
+          select:'inventory_item_id,ledger_qty',
+          limit:String(tracked.length+5)
+        }));
+        var byId={};(ledger||[]).forEach(function(x){byId[x.inventory_item_id]=num(x.ledger_qty)});
+        var stale=tracked.filter(function(x){return byId[x.id]===undefined||Math.abs(byId[x.id]-num(x.item.system_qty))>0.00001});
+        if(stale.length)throw new Error('Saldo ledger belum sinkron untuk: '+stale.slice(0,5).map(function(x){return x.item.item_name}).join(', ')+'. Refresh dan audit dahulu; tidak ada opname yang disimpan.');
+      }
+      for(var i=0;i<rows.length;i++){
+        var x=rows[i];
+        S.opnameMessage='Menyimpan '+(i+1)+' dari '+rows.length+': '+x.item.item_name;
+        await rpc('resolve_physical_stock_opname',{
+          p_inventory_item_id:x.id,
+          p_physical_qty:x.qty,
+          p_opname_date:date,
+          p_reason:'[Detail Stok] '+reason
+        });
+        delete S.opnameDrafts[x.id];
+        saved++;
+      }
+      S.opnameMessage='Berhasil menyimpan opname '+saved+' SKU. Saldo akan diperbarui dari checkpoint fisik dan transaksi setelah tanggal opname.';
+      window.__HASNARIA_STOCK_NOTIFICATION_REFRESH_NEEDED=true;
+      await loadBase();
+      loadPeriodData(true);
+      loadVerifiedValuation(true);
+    }catch(e){
+      S.opnameMessage=(saved?'Tersimpan '+saved+' SKU; ':'')+'Gagal pada proses berikutnya: '+(e&&e.message?e.message:String(e))+'. Draft yang belum tersimpan tetap dipertahankan. Periksa Riwayat Opname sebelum mengulang.';
+    }finally{
+      S.opnameSaving=false;render();
+    }
+  }
+
   function renderAuxState() {
     if (!S.baseLoaded) return '';
     if (S.auxLoading) return '<div class="sc3-auxbar"><span class="sc3-pulse"></span><b>Data utama sudah tampil.</b> Melengkapi Incoming PO dan BOM tanpa menahan tabel.</div>';
@@ -1427,6 +1496,13 @@
   }
 
   function opnameHtml(x) {
+    var current = x.last_physical_qty === null || x.last_physical_qty === undefined ? 'Belum ada' : fmt(x.last_physical_qty);
+    var meta = x.last_opname_date ? dateLabel(x.last_opname_date) : 'Belum opname';
+    if (isOwner() && S.modal === 'position') {
+      var draft = Object.prototype.hasOwnProperty.call(S.opnameDrafts, x.inventory_item_id) ? S.opnameDrafts[x.inventory_item_id] : '';
+      return '<div class="sc3-opname-entry"><strong>'+esc(current)+'</strong><small>'+esc(meta)+'</small>'+
+        '<input type="number" min="0" step="any" inputmode="decimal" class="sc3-opname-input" data-sc3-opname-input="'+esc(x.inventory_item_id)+'" value="'+esc(draft)+'" placeholder="Qty fisik" aria-label="Hasil hitung fisik '+esc(x.item_name)+'"></div>';
+    }
     if (!x.tracking_active) return '<span class="sc3-muted">Belum ada</span>';
     return '<strong>' + fmt(x.last_physical_qty) + '</strong><small>' + dateLabel(x.last_opname_date) + '</small>';
   }
@@ -1465,7 +1541,7 @@
 
     return '<div class="sc3-table-card"><div class="sc3-table-head"><div><strong>Posisi Persediaan Terkini</strong><span>Data utama tampil lebih dulu; Incoming/BOM dilengkapi sesudahnya.</span></div><span>' + rows.length + ' item</span></div>' +
       '<div class="sc3-table-wrap"><table class="sc3-table"><thead><tr>' +
-        '<th>Material</th><th>+ Pembelian</th><th>− Pemakaian</th><th>Stok Opname</th><th>Selisih</th><th>Incoming</th><th>Min/Par</th><th>Kebutuhan</th><th>Days Cover</th><th>Status</th><th class="sc3-balance-head">Saldo</th>' +
+        '<th>Material</th><th>+ Pembelian</th><th>− Pemakaian</th><th>Stok Opname / Input Fisik</th><th>Selisih</th><th>Incoming</th><th>Min/Par</th><th>Kebutuhan</th><th>Days Cover</th><th>Status</th><th class="sc3-balance-head">Saldo</th>' +
       '</tr></thead><tbody>' + (body || '<tr><td colspan="11" class="sc3-empty">Tidak ada item sesuai filter.</td></tr>') + '</tbody></table></div>' + renderPager(rows.length, pages) + '</div>';
   }
 
@@ -2216,10 +2292,11 @@
       S.modal === 'recipes' ? renderRecipeReview() :
       S.modal === 'sku-sim' ? renderSkuSimulation() :
       S.modal === 'formula-audit' ? renderFormulaAudit() :
-      renderFormula() +
-      (isOwner()?'<div class="sc28-detail-quick"><button type="button" data-sc4-action="opname">＋ Input Opname</button>'+
+      (isOwner()?renderOpnameControls():'')+
+      (isOwner()?'<div class="sc28-detail-quick"><button type="button" class="sc3-save-opname" data-sc4-action="save-opname" '+(S.opnameSaving?'disabled':'')+'>'+(S.opnameSaving?'Menyimpan…':'Simpan Opname')+'</button>'+
         '<button type="button" data-sc4-modal="ledger">Riwayat Mutasi</button>'+
         '<button type="button" data-sc4-modal="formula-audit">Audit Integrasi</button></div>':'')+
+      (S.opnameMessage?'<div class="sc3-opname-message" role="status">'+esc(S.opnameMessage)+'</div>':'')+
       renderAuxState() + renderFilters() + renderTable();
     return '<div class="sc4-modal-backdrop" data-sc4-close="1"><section class="sc4-modal'+(S.modal==='upload-data'?' sc28-upload-modal':S.modal==='position'?' sc424-position':'')+'" role="dialog" aria-modal="true" aria-labelledby="sc4ModalTitle" tabindex="-1"><div class="sc4-modal-head"><div><div class="sc3-eyebrow">DETAIL STOK</div><h3 id="sc4ModalTitle">' + esc(title) + '</h3><p>' + (S.modal === 'upload-data' ? 'Satu tempat untuk kebutuhan upload; tidak perlu mengulang file yang sudah tersimpan.' :
         S.modal === 'sku-sim' ? 'Simulasi teoretis dari rekap Majoo, tidak mengurangi saldo atau menyetujui BOM.' : S.modal === 'ledger' ? 'Movement periode terpilih; quantity tetap dalam satuan masing-masing SKU.' : S.modal === 'recipes' ? 'Penjualan berdasarkan bulan; resep berlaku terus sejak disetujui sampai diubah.' :
@@ -2960,6 +3037,10 @@
         openOpname();
         return;
       }
+      if (ui4 && ui4.getAttribute('data-sc4-action') === 'save-opname') {
+        saveOpnameBatch();
+        return;
+      }
       var button = e.target && e.target.closest ? e.target.closest('button') : null;
       if (!button) return;
       if (button.hasAttribute('data-sc3-page')) {
@@ -3012,6 +3093,14 @@
           'Selisih jika disimpan: ' + signed(qty - num(it.system_qty)) + ' ' + (it.unit || 'unit') : 'Masukkan jumlah fisik terbaru untuk melihat selisih.';
         return;
       }
+      var opnameInput=el&&el.getAttribute?el.getAttribute('data-sc3-opname-input'):null;
+      if(opnameInput){
+        S.opnameDrafts[opnameInput]=el.value;
+        var counter=host.querySelector('.sc3-opname-count');
+        if(counter)counter.textContent=Object.keys(S.opnameDrafts).filter(function(id){return String(S.opnameDrafts[id]).trim()!==''}).length+' SKU diisi';
+        return;
+      }
+      if(el.id==='sc3OpnameReason'){S.opnameReason=el.value;return;}
       if (el.id === 'sc3Search') {
         S.search = el.value || '';
         S.page = 1;
@@ -3022,6 +3111,7 @@
     };
     host.onchange = function (e) {
       var el = e.target;
+      if(el.id==='sc3OpnameDate'&&S.modal==='position'){S.opnameDate=el.value;return;}
       if(el.id==='sc4LedgerPeriod' && S.modal==='ledger'){
         var nextPeriod=monthKey(el.value);
         if(nextPeriod && nextPeriod!==S.ledgerPeriod){S.ledgerPeriod=nextPeriod;S.ledgerPage=1;S.ledger=[];S.ledgerLoading=false;++S.ledgerSeq;loadLedger();}
