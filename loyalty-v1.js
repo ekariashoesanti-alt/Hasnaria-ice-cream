@@ -18,7 +18,7 @@ function notify(s,err){if(err)state.error=s;else{state.notice=s;state.error=''}r
 function normalizePhone(x){var s=String(x==null?'':x).trim().replace(/[^0-9]/g,'');if(/^8\d{8,12}$/.test(s))s='0'+s;if(/^08\d{8,12}$/.test(s))s='62'+s.slice(1);return /^628\d{8,12}$/.test(s)?s:''}
 function parseMoney(x){if(typeof x==='number')return x;var s=String(x==null?'':x).trim().replace(/[^\d,.-]/g,'');if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(s.includes(','))s=s.replace(',','.');return Number(s)}
 function isoDate(x){if(x instanceof Date&&!isNaN(x))return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');if(typeof x==='number'&&window.XLSX&&XLSX.SSF){var d=XLSX.SSF.parse_date_code(x);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'):''}var s=String(x||'').trim(),m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''}
-function isoTime(x){if(!x)return'';if(x instanceof Date&&!isNaN(x))return isoDate(x)+' '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')+':'+String(x.getSeconds()).padStart(2,'0');var s=String(x).trim();return /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(s)?s.replace('T',' '):''}
+function isoTime(x){if(x===null||x===undefined||x==='')return'';if(x instanceof Date&&!isNaN(x))return isoDate(x)+' '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')+':'+String(x.getSeconds()).padStart(2,'0');if(typeof x==='number'&&window.XLSX&&XLSX.SSF){var d=XLSX.SSF.parse_date_code(x);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0')+' '+String(d.H||0).padStart(2,'0')+':'+String(d.M||0).padStart(2,'0')+':'+String(d.S||0).padStart(2,'0'):''}var s=String(x).trim(),m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);if(m)return m[1]+'-'+m[2]+'-'+m[3]+' '+String(m[4]||'00').padStart(2,'0')+':'+(m[5]||'00')+':'+(m[6]||'00');m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+' '+String(m[4]||'00').padStart(2,'0')+':'+(m[5]||'00')+':'+(m[6]||'00'):''}
 function monthName(period){var m=Number(String(period).slice(5,7));return m>0&&m<=12?Object.keys(MONTHS)[m-1].replace(/^./,function(x){return x.toUpperCase()})+' '+String(period).slice(0,4):'—'}
 function shortMonth(v){var n=Number(String(v).slice(5,7));return n>=1&&n<=12?['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][n-1]:'?'}
 function coverageLine(c){if(!c)return'';var missing=Array.isArray(c.missing_months)?c.missing_months:[];var received=Array.isArray(c.loaded_months)?c.loaded_months:[];return '<div class="lo1-coverage '+(c.complete?'complete':'partial')+'" role="status"><b>'+(c.complete?'YTD lengkap':'YTD parsial')+' · '+num(c.imported_months)+'/'+num(c.expected_months)+' bulan</b><span>'+(c.complete?'Seluruh laporan bulanan tersedia.':'Tersedia: '+(received.length?received.map(shortMonth).join(', '):'belum ada')+' · Belum ada: '+missing.map(shortMonth).join(', ')+'. Total dari bulan terunggah saja.')+'</span></div>'}
@@ -97,9 +97,24 @@ function parseReport(wb){
  if(!/laporan pelanggan/i.test(title))throw Error('File bukan Laporan Pelanggan Majoo.');
  if(!period||!generated)throw Error('Periode atau waktu ekspor Majoo tidak dikenali.');
  if(isNaN(Date.parse(generated)))throw Error('Waktu ekspor tidak valid.');
- var headers=a[9]||[],required=['Nama','No Telp','Tanggal Registrasi','Outlet Registrasi','Total Transaksi','Total Penjualan (Rp)','Last Visit'];
- required.forEach(function(h){if(!headers.some(function(x){return String(x).trim().toLowerCase()===h.toLowerCase()}))throw Error('Kolom wajib tidak ditemukan: '+h)});
- function col(n){return headers.findIndex(function(x){return String(x).trim().toLowerCase()===n.toLowerCase()})}
+ var headers=a[9]||[];
+ function headerKey(x){return String(x==null?'':x).normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
+ var aliases={
+  'Nama':['Nama','Name'],
+  'No Telp':['No Telp','Nomor Telepon','No Telepon','Telepon','Phone','Phone Number','Mobile'],
+  'Tanggal Registrasi':['Tanggal Registrasi','Tanggal Daftar','Registration Date','Registered At'],
+  'Outlet Registrasi':['Outlet Registrasi','Outlet Pendaftaran','Registration Outlet','Outlet'],
+  'Total Transaksi':['Total Transaksi','Jumlah Transaksi','Total Kunjungan','Visits','Visit Count'],
+  'Total Penjualan (Rp)':['Total Penjualan (Rp)','Total Penjualan','Total Belanja','Total Spending','Spending','Revenue'],
+  'Last Visit':['Last Visit','Kunjungan Terakhir','Terakhir Berkunjung','Tanggal Kunjungan Terakhir','Last Visited','Last Visit Date']
+ };
+ var columns={};
+ Object.keys(aliases).forEach(function(key){
+  var keys=aliases[key].map(headerKey);
+  columns[key]=headers.findIndex(function(x){return keys.indexOf(headerKey(x))>=0});
+  if(columns[key]<0)throw Error('Kolom wajib tidak ditemukan: '+key+' (diterima: '+aliases[key].join(', ')+')');
+ });
+ function col(n){return columns[n]}
  var rows=[],seen={},total=0,visits=0,warnings=[],periodStart=new Date(period+'T00:00:00Z');
  for(var i=10;i<a.length;i++){
    var r=a[i]||[],name=String(r[col('Nama')]||'').trim(),phone0=r[col('No Telp')];

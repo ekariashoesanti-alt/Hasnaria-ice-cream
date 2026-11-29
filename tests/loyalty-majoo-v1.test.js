@@ -53,3 +53,10 @@ test('Customer phone privacy, analytic distinctions, compact responsive UI',()=>
  assert.match(js,/page\*LIMIT/);
  assert.match(css,/@media\(max-width:700px\)/);
 });
+test('Majoo report accepts Indonesian Last Visit header aliases and Excel date serials',()=>{
+ assert.match(js,/Kunjungan Terakhir/);
+ assert.match(js,/Tanggal Kunjungan Terakhir/);
+ assert.match(js,/function headerKey\(x\)/);
+ assert.match(js,/XLSX\.SSF\.parse_date_code\(x\)/);
+ assert.match(js,/columns\[key\]=headers\.findIndex/);
+});
