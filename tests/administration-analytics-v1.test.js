@@ -80,3 +80,20 @@ test('October workbook mapping keeps EST separate and reconciles the actual sour
  assert.equal(parsed.some(x=>x.label==='BELANJA BAHAN'),false,'EST-only summary is not treated as actual spend');
  assert.equal(parsed.some(x=>x.label==='BIAYA PROMOSI'),false,'EST-only promotion summary is not counted with promo detail');
 });
+
+test('Selected-month composition uses all components in a pie chart',()=>{
+ assert.match(js,/function pieSvg\(cats\)/);
+ assert.match(js,/Komposisi Seluruh Komponen Pengeluaran/);
+ assert.match(js,/PENGELUARAN PROMOSI/);
+ assert.match(js,/BELANJA INVESTASI/);
+ assert.match(js,/ad6-pie-layout/);
+ assert.doesNotMatch(js,/style="background:/);
+});
+test('Monthly trend is a 12-month running cumulative total with zero-filled months',()=>{
+ assert.match(js,/function cumulativeRows\(rows,period\)/);
+ assert.match(js,/running\+=monthly/);
+ assert.match(js,/cumulative:running/);
+ assert.match(js,/Tren Kumulatif Total Pengeluaran per Bulan/);
+ assert.match(js,/Pengeluaran bulan ini:/);
+ assert.match(js,/Total kumulatif 12 bulan/);
+});
