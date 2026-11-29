@@ -48,3 +48,9 @@ test('Hasnaria green-white identity: infographic panels, buttons and chart marks
  assert.match(js,/fill=\"#168363\"/);
  for(const legacy of ['#15344b','#15877d','#143a55','#0b8c84']){assert.ok(!css.includes(legacy),'legacy color must be absent: '+legacy);}
 });
+
+test('customer detail pagination is capped at three rows per page',()=>{
+ assert.match(js,/var LIMIT=3,/);
+ assert.match(js,/p_limit:LIMIT,p_offset:state\.page\*LIMIT/);
+ assert.match(js,/Math\.ceil\(d\.matched_rows\/LIMIT\)/);
+});

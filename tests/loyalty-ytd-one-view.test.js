@@ -29,8 +29,8 @@ test('owner-only read RPC masks phone and supports bounded pages',()=>{
  assert.match(sql,/select \* from ranked[\s\S]+where item_rank>p_offset/);
  assert.match(sql,/to_jsonb\(p\)-'item_rank'/);
 });
-test('Loyalty switches to YTD labels, available coverage and five-row pages',()=>{
- assert.match(js,/LIMIT=5/);
+test('Loyalty switches to YTD labels, available coverage and three-row pages',()=>{
+ assert.match(js,/LIMIT=3/);
  assert.match(js,/get_loyalty_ytd_dashboard_v1/);
  assert.doesNotMatch(js,/db\(\)\.rpc\('get_loyalty_dashboard_v1'/);
  for(const x of ['Pelanggan Unik YTD','Repeat Customer YTD','Kunjungan YTD','Segmentasi Frekuensi YTD','Kunjungan YTD</th>','coverageLine(cov)','YTD parsial','state.data=null;state.infographic=null;load(false)']) assert.ok(js.includes(x),x);
@@ -38,7 +38,7 @@ test('Loyalty switches to YTD labels, available coverage and five-row pages',()=
  assert.match(js,/years\.forEach\(function\(y\)/);
  assert.match(js,/tidak diestimasi/i);
 });
-test('100 percent one-view: no full-width filter stacking, 5-row pagination and compact sections',()=>{
+test('100 percent one-view: no full-width filter stacking, 3-row pagination and compact sections',()=>{
  assert.match(css,/#operasional \.lo1-search \.lo1-filterbar\{display:grid;grid-template-columns:170px 165px 55px/);
  assert.match(css,/#operasional \.lo1-shell #lo1Period\{width:152px/);
  assert.match(css,/#operasional \.lo1-search\{display:flex;flex-direction:row;flex-wrap:nowrap/);
