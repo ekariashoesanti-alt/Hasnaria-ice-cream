@@ -51,6 +51,9 @@ jobs:
       - name: Source-verified sales quantity and stock gate
         run: node --test tests/sales-quantity-provenance-v1.test.js
 
+      - name: Stock read models are select-only
+        run: node --test tests/stock-read-model-grants-v1.test.js
+
       - name: Majoo monthly product report strict parser test
         run: node --test tests/sales-product-report-v1.test.js
 
