@@ -13,8 +13,8 @@ const stockUi = fs.readFileSync(path.join(root, 'stock-control-v3.js'), 'utf8');
 test('existing sale-item rows default to occurrence-only, without rewriting history', () => {
   assert.match(migration, /add column if not exists qty_is_source boolean not null default false/i);
   assert.match(migration, /Existing rows default false until source evidence is re-imported/i);
-  assert.doesNotMatch(migration, /update public\\.sale_items\\s+set qty_is_source/i);
-  assert.doesNotMatch(migration, /delete from public\\.sale_items/i);
+  assert.doesNotMatch(migration, /update public\.sale_items\s+set qty_is_source/i);
+  assert.doesNotMatch(migration, /delete from public\.sale_items/i);
 });
 
 test('the importer marks only explicit positive integer source Qty as stock-eligible', () => {
@@ -23,8 +23,8 @@ test('the importer marks only explicit positive integer source Qty as stock-elig
 });
 
 test('inventory consumption and verified COGS fail closed without source Qty', () => {
-  assert.match(migration, /private\\.guard_sale_item_qty_provenance_v1/);
-  assert.match(migration, /private\\.is_owner\\(\\)/);
+  assert.match(migration, /private\.guard_sale_item_qty_provenance_v1/);
+  assert.match(migration, /private\.is_owner\(\)/);
   assert.match(migration, /v_item\.qty_is_source is not true then return/i);
   assert.match(migration, /new\.qty_is_source is not true then/i);
   assert.match(migration, /si\.qty_is_source is true/);
