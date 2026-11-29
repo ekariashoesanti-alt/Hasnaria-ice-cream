@@ -46,3 +46,35 @@ test('Analytics CSS is scoped to the Pengeluaran tab and has no global body sele
  assert.match(css,/#administrasi/);
  assert.doesNotMatch(css,/(^|,)\s*body\s*\{/);
 });
+
+test('October workbook mapping keeps EST separate and reconciles the actual source amounts',async()=>{
+ const vm=require('node:vm');
+ const rows=Array.from({length:16},()=>Array(13).fill(null));
+ rows[0][10]='PENGELUARAN PROMOSI';
+ rows[1]=['NO','JENIS','EST OMSET'];
+ rows[2][0]=1;rows[2][1]='BIAYA KARYAWAN';rows[2][2]=0;rows[2][3]=5500000;rows[2][10]=1;rows[2][11]='TENANT AL ABIDIN';rows[2][12]=300000;
+ rows[3][0]=2;rows[3][1]='BIAYA SEWA';rows[3][2]=0;rows[3][3]=2100000;rows[3][10]=2;rows[3][11]='ENDORSE MBAK PEB';rows[3][12]=400000;
+ rows[4][0]=3;rows[4][1]='LISTRIK & AIR';rows[4][2]=200000;rows[4][3]=300000;rows[4][10]=3;rows[4][11]='SPONSOR SMA 3';rows[4][12]=500000;
+ rows[5][0]=4;rows[5][1]='INTERNET';rows[5][3]=33000;rows[5][12]=1200000;
+ rows[6][0]=5;rows[6][1]='LANGGANAN MAJOO';rows[6][2]=130000;
+ rows[7][0]=6;rows[7][1]='KERTAS PRINT & LAPORAN';
+ rows[8][0]=7;rows[8][1]='BIAYA PROMOSI';rows[8][2]=700000;
+ rows[9][0]=8;rows[9][1]='BELANJA BAHAN';rows[9][2]=3586234;rows[9][10]='BELANJA INVESTASI';
+ rows[10][0]=9;rows[10][1]='BELANJA KEMASAN';rows[10][10]=1;rows[10][11]='PANCI';rows[10][12]=45000;
+ rows[11][0]=10;rows[11][1]='LAIN2';rows[11][10]=2;rows[11][11]='MEJA';rows[11][12]=650000;
+ rows[12][0]=11;rows[12][1]='BERAS MAKAN SIANG';rows[12][2]=340000;rows[12][12]=695000;
+ rows[13][1]='TOTAL';rows[13][2]=4956234;
+ const XLSX={read:()=>({SheetNames:['B OPERASIONAL'],Sheets:{'B OPERASIONAL':{}}}),utils:{sheet_to_json:()=>rows}};
+ const context={window:{XLSX},XLSX,document:{readyState:'loading',addEventListener:()=>{}},console};
+ vm.runInNewContext(js,context);
+ const parsed=await context.window.__HASNARIA_ADMIN_ANALYTICS_V1.parseFile({name:'BIAYA OKTOBER 2026.xlsx',arrayBuffer:async()=>new ArrayBuffer(1)});
+ const sum=k=>parsed.filter(x=>x.kind===k).reduce((a,x)=>a+x.amount,0);
+ assert.equal(parsed.period,'2026-10-01');
+ assert.equal(parsed.length,9);
+ assert.equal(sum('tetap'),7633000);
+ assert.equal(sum('variabel'),1500000);
+ assert.equal(sum('investasi'),695000);
+ assert.equal(sum('tetap')+sum('variabel')+sum('investasi'),9828000);
+ assert.equal(parsed.some(x=>x.label==='BELANJA BAHAN'),false,'EST-only summary is not treated as actual spend');
+ assert.equal(parsed.some(x=>x.label==='BIAYA PROMOSI'),false,'EST-only promotion summary is not counted with promo detail');
+});
