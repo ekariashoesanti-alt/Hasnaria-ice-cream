@@ -66,7 +66,7 @@ async function saveFile(host){
  S.busy=true;S.error='';S.notice='';render(host);
  try{
   var file=S.fileObj;if(!file)throw Error('File sumber tidak tersedia. Pilih ulang file Excel.');
-  var buf=await file.arrayBuffer(),hash=await sha256(buf),importedAt=new Date().toISOString(),sourceFile=S.file+'#'+hash;
+  var buf=await file.arrayBuffer(),hash=await sha256(buf),importedAt=new Date().toISOString(),sourceFile='operational-expense-v1:'+hash;
   var rows=S.preview.map(function(x){return{brand_id:BRAND,source_period:p,source_file:sourceFile,section:x.section,item_name:x.keyLabel,amount:x.amount,quantity_text:null,notes:'Impor ringkasan pengeluaran · '+x.section,raw_data:{version:1,original_file:S.file,file_sha256:hash,imported_at:importedAt,source_sheet:'B OPERASIONAL',source_row:x.rowNo,item_label:x.label,estimate_omset:x.estimate,actual_amount:x.amount,source_amount_column:x.section==='BIAYA OPERASIONAL'?'D':'M',cost_type:x.kind}}});
   if(!db())throw Error('Koneksi database belum siap. Refresh halaman setelah login.');
   var result=await db().from('offline_ops_history').upsert(rows,{onConflict:'brand_id,source_file,section,item_name'});if(result.error)throw result.error;
