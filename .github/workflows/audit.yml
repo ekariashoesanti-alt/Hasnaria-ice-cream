@@ -48,6 +48,9 @@ jobs:
       - name: Majoo importer smoke test
         run: node tests/majoo-import-v2.test.js
 
+      - name: Source-verified sales quantity and stock gate
+        run: node --test tests/sales-quantity-provenance-v1.test.js
+
       - name: Majoo monthly product report strict parser test
         run: node --test tests/sales-product-report-v1.test.js
 
