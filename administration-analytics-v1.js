@@ -63,9 +63,9 @@ function isOwner(){return!!(window.__HASNARIA_CONTEXT&&window.__HASNARIA_CONTEXT
 async function saveFile(host){
  if(S.busy||!S.preview.length)return;if(!isOwner()){S.error='Akses simpan hanya tersedia untuk Owner.';render(host);return}
  var file=S.fileObj;if(!file){S.error='File sumber tidak tersedia. Pilih ulang file Excel.';render(host);return}var p=S.preview.period||monthFromName(S.file);if(!p){S.error='Periode workbook tidak terbaca.';render(host);return}
- S.busy=true;S.error='';render(host);
+ S.busy=true;S.error='';S.notice='';render(host);
  try{
-  var fileInput=host.querySelector('#ad6File'),file=fileInput&&fileInput.files&&fileInput.files[0];if(!file)throw Error('Pilih ulang file Excel sebelum menyimpan.');
+  var file=S.fileObj;if(!file)throw Error('File sumber tidak tersedia. Pilih ulang file Excel.');
   var buf=await file.arrayBuffer(),hash=await sha256(buf),importedAt=new Date().toISOString(),sourceFile=S.file+'#'+hash;
   var rows=S.preview.map(function(x){return{brand_id:BRAND,source_period:p,source_file:sourceFile,section:x.section,item_name:x.keyLabel,amount:x.amount,quantity_text:null,notes:'Impor ringkasan pengeluaran · '+x.section,raw_data:{version:1,original_file:S.file,file_sha256:hash,imported_at:importedAt,source_sheet:'B OPERASIONAL',source_row:x.rowNo,item_label:x.label,estimate_omset:x.estimate,actual_amount:x.amount,source_amount_column:x.section==='BIAYA OPERASIONAL'?'D':'M',cost_type:x.kind}}});
   if(!db())throw Error('Koneksi database belum siap. Refresh halaman setelah login.');
@@ -73,7 +73,7 @@ async function saveFile(host){
   if(S.periods.indexOf(p)<0)S.periods.push(p);S.periods.sort().reverse();S.period=p.slice(0,7);
   var sel=host.querySelector('#ad5Period');if(sel&&!Array.from(sel.options).some(function(o){return o.value===S.period})){var op=document.createElement('option');op.value=S.period;op.textContent=monthLabel(S.period);sel.add(op)}
   if(sel)sel.value=S.period;
-  S.file='';S.preview=[];S.error='File berhasil disimpan sebagai riwayat operasional. Jurnal dan stok tidak diubah.';
+  S.file='';S.fileObj=null;S.preview=[];S.notice='File berhasil disimpan sebagai riwayat operasional. Jurnal dan stok tidak diubah.';
   await load(host);
  }catch(e){S.error='Gagal menyimpan file: '+(e&&e.message||e)}
  finally{S.busy=false;render(host)}
