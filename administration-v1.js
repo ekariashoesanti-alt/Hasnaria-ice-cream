@@ -4,7 +4,7 @@ if(window.__HASNARIA_ADMIN_V2&&typeof window.__HASNARIA_ADMIN_V2.mount==='functi
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-var S={periods:[],period:'',overview:null,chart:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,hostId:'administrasi'};
+var S={periods:[],period:'',overview:null,chart:[],trend:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,hostId:'administrasi'};
 
 function db(){return window.__HASNARIA_DB}
 function getHost(){return document.getElementById(S.hostId||'administrasi')}
@@ -24,8 +24,17 @@ function card(label,value,sub,cls){return'<article class="ad5-card '+(cls||'')+'
 function chartMarkup(){
  if(S.loading&&!S.chart.length)return'<div class="ad5-empty">Memuat kategori…</div>';
  if(!S.chart.length)return'<div class="ad5-empty">Belum ada transaksi Pengeluaran pada periode ini.</div>';
- var max=Math.max.apply(null,S.chart.map(function(x){return n(x.amount)}).concat([1]));
- return'<div class="ad5-chart">'+S.chart.map(function(x){var value=n(x.amount),pct=Math.max(2,Math.min(100,value/max*100));return'<div class="ad5-chart-row"><div><span>'+esc(x.category||'Administrasi')+'</span><b>'+esc(money(value))+'</b></div><progress max="100" value="'+pct.toFixed(2)+'">'+pct.toFixed(0)+'%</progress><small>'+n(x.admin_rows).toLocaleString('id-ID')+' transaksi</small></div>'}).join('')+'</div>';
+ var colors=['#176b55','#d59a45','#78958a','#a9c9bc','#8a79a9','#d17b65','#5b8fb9','#b5a36b','#6c7f91','#b77b9a'],total=S.chart.reduce(function(a,x){return a+n(x.amount)},0),angle=-Math.PI/2,paths=[];
+ S.chart.forEach(function(x,i){var share=total?n(x.amount)/total:0,next=angle+share*Math.PI*2,color=colors[i%colors.length],path='';if(share>=.999999)path='<circle cx="100" cy="100" r="82" fill="'+color+'"/>';else if(share>0){var x1=100+82*Math.cos(angle),y1=100+82*Math.sin(angle),x2=100+82*Math.cos(next),y2=100+82*Math.sin(next);path='<path d="M 100 100 L '+x1.toFixed(2)+' '+y1.toFixed(2)+' A 82 82 0 '+(share>.5?1:0)+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2)+' Z" fill="'+color+'" stroke="#fff" stroke-width="1.5"><title>'+esc(x.category||'Administrasi')+' · '+money(x.amount)+' · '+(share*100).toFixed(1)+'%</title></path>'}paths.push(path);angle=next});
+ var legend=S.chart.map(function(x,i){var share=total?n(x.amount)/total*100:0;return'<div class="ad5-pie-legend-item"><i class="ad5-pie-swatch c'+(i%10)+'"></i><span>'+esc(x.category||'Administrasi')+'</span><b>'+esc(money(x.amount))+'</b><small>'+share.toFixed(1)+'% · '+n(x.admin_rows).toLocaleString('id-ID')+' transaksi</small></div>'}).join('');
+ return'<div class="ad5-pie-layout"><svg class="ad5-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Komposisi pengeluaran seluruh kategori '+esc(monthLabel(S.period))+'">'+paths.join('')+'<circle cx="100" cy="100" r="47" fill="#fff"/><text x="100" y="94" text-anchor="middle" fill="#718179" font-size="9">TOTAL</text><text x="100" y="111" text-anchor="middle" fill="#173f34" font-size="11" font-weight="700">'+esc(money(total))+'</text></svg><div class="ad5-pie-legend">'+legend+'</div></div>';
+}
+function cumulativeTrendMarkup(){
+ if(!S.trend.length)return'<div class="ad5-empty">Belum ada histori bulanan untuk membentuk tren kumulatif.</div>';
+ var rows=S.trend,W=760,H=210,L=82,R=20,T=18,B=36,max=Math.max.apply(null,rows.map(function(x){return x.cumulative}).concat([1]))*1.12,xp=function(i){return L+(rows.length===1?0:i*(W-L-R)/(rows.length-1))},yp=function(v){return T+(H-T-B)*(1-v/max)},g=[];
+ [0,.25,.5,.75,1].forEach(function(t){var yy=yp(max*t);g.push('<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#e7efeb"/><text x="'+(L-9)+'" y="'+(yy+3)+'" text-anchor="end" fill="#718179" font-size="9">'+esc(Math.round(max*t).toLocaleString('id-ID'))+'</text>')});
+ var points=rows.map(function(r,i){g.push('<text x="'+xp(i)+'" y="'+(H-10)+'" text-anchor="middle" fill="#718179" font-size="9">'+esc(r.period.slice(5,7)+'/'+r.period.slice(2,4))+'</text>');return xp(i)+','+yp(r.cumulative)});
+ return'<svg class="ad5-cumulative-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tren kumulatif pengeluaran 12 bulan"><g>'+g.join('')+'</g><polyline points="'+points.join(' ')+'" fill="none" stroke="#176b55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'+rows.map(function(r,i){return'<circle cx="'+xp(i)+'" cy="'+yp(r.cumulative)+'" r="4" fill="#176b55"><title>'+esc(monthLabel(r.period)+' · Bulan ini: '+money(r.total)+' · Kumulatif: '+money(r.cumulative))+'</title></circle>'}).join('')+'</svg><div class="ad5-cumulative-summary"><span>Pengeluaran bulan terpilih <b>'+money(rows[rows.length-1].total)+'</b></span><span>Akumulasi 12 bulan <b>'+money(rows[rows.length-1].cumulative)+'</b></span></div>';
 }
 function detailTable(){
  if(S.detailLoading)return'<div class="ad5-empty">Memuat detail transaksi…</div>';
@@ -52,6 +61,7 @@ function render(){
      card('Sinkron Keuangan',S.loading&&!S.overview?'…':(sync?'OK':'Periksa'),sync?'jurnal sesuai sumber':'butuh rekonsiliasi',sync?'sync':'warn')+
    '</div>'+
    '<div class="ad5-grid"><article class="ad5-panel"><div class="ad5-panel-head"><div><h3>Komposisi Pengeluaran</h3><p>Nominal per kategori pada periode terpilih.</p></div></div>'+chartMarkup()+'</article><article class="ad5-panel"><div class="ad5-panel-head"><div><h3>Alur Data</h3><p>Administrasi bukan input keuangan kedua.</p></div></div><div class="ad5-flow"><div><span>1</span><b>Pembelian</b><small>transaksi sumber</small></div><i>→</i><div><span>2</span><b>Pengeluaran</b><small>non-stock</small></div><i>→</i><div><span>3</span><b>Keuangan</b><small>jurnal otomatis</small></div></div><div class="ad5-sync '+(sync?'ok':'warn')+'"><span>Status periode</span><b>'+(sync?'TERSINKRON':'PERLU PERIKSA')+'</b></div></article></div>'+
+   '<article class="ad5-panel ad5-trend-panel"><div class="ad5-panel-head"><div><h3>Tren Total Pengeluaran Kumulatif</h3><p>Akumulasi berjalan 12 bulan berdasarkan sumber transaksi Pengeluaran.</p></div></div>'+cumulativeTrendMarkup()+'</article>'+
    '<div class="ad5-cta"><div><b>'+n(v.admin_rows).toLocaleString('id-ID')+' transaksi · '+esc(monthLabel(S.period))+'</b><span>Detail transaksi tidak memenuhi halaman utama.</span></div><button type="button" class="primary" data-ad5-detail="1">Lihat Detail Pengeluaran</button></div>'+
    modalMarkup()+
  '</section>';
@@ -69,14 +79,19 @@ async function loadSummary(force){
    if(seq!==S.seq)return;
    if(!S.period){S.overview=null;S.chart=[];return}
    var month=S.period+'-01';
+   var trendStart=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-12,1)).toISOString().slice(0,10);
    var pair=await Promise.all([
      db().from('ui_administration_overview_v1').select('*').eq('brand_id',BRAND).eq('period_month',month).limit(1),
-     db().from('ui_administration_category_chart_v1').select('category,admin_rows,amount').eq('brand_id',BRAND).eq('period_month',month).order('amount',{ascending:false})
+     db().from('ui_administration_category_chart_v1').select('category,admin_rows,amount').eq('brand_id',BRAND).eq('period_month',month).order('amount',{ascending:false}),
+     db().from('ui_administration_overview_v1').select('period_month,admin_amount,admin_rows').eq('brand_id',BRAND).gte('period_month',trendStart).lte('period_month',month).order('period_month',{ascending:true})
    ]);
    if(seq!==S.seq)return;
-   if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;
+   if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;if(pair[2].error)throw pair[2].error;
    S.overview=pair[0].data&&pair[0].data[0]?pair[0].data[0]:null;S.chart=pair[1].data||[];
- }catch(e){if(seq!==S.seq)return;S.overview=null;S.chart=[];S.error='Gagal memuat Administrasi: '+(e&&e.message?e.message:String(e))}
+   var monthly={};(pair[2].data||[]).forEach(function(x){monthly[String(x.period_month).slice(0,7)]=n(x.admin_amount)});
+   var end=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-1,1)),running=0;S.trend=[];
+   for(var ti=11;ti>=0;ti--){var d=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-ti,1)),p=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'),amount=monthly[p]||0;running+=amount;S.trend.push({period:p,total:amount,cumulative:running})}
+ }catch(e){if(seq!==S.seq)return;S.overview=null;S.chart=[];S.trend=[];S.error='Gagal memuat Administrasi: '+(e&&e.message?e.message:String(e))}
  finally{if(seq===S.seq){S.loading=false;render()}}
 }
 async function loadDetail(){
@@ -95,7 +110,7 @@ function bind(h){
    if(detail){S.detailOpen=true;loadDetail();return}
  };
  h.onchange=function(e){
-   if(e.target&&e.target.id==='ad5Period'){S.period=key(e.target.value);S.overview=null;S.chart=[];S.detail=[];S.detailOpen=false;loadSummary(false)}
+   if(e.target&&e.target.id==='ad5Period'){S.period=key(e.target.value);S.overview=null;S.chart=[];S.trend=[];S.detail=[];S.detailOpen=false;loadSummary(false)}
  };
  h.onkeydown=function(e){if(e.key==='Escape'&&S.detailOpen){S.detailOpen=false;render()}};
 }
