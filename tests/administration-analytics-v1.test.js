@@ -81,19 +81,20 @@ test('October workbook mapping keeps EST separate and reconciles the actual sour
  assert.equal(parsed.some(x=>x.label==='BIAYA PROMOSI'),false,'EST-only promotion summary is not counted with promo detail');
 });
 
-test('Selected-month composition uses all components in a pie chart',()=>{
- assert.match(js,/function pieSvg\(cats\)/);
- assert.match(js,/Komposisi Seluruh Komponen Pengeluaran/);
- assert.match(js,/PENGELUARAN PROMOSI/);
- assert.match(js,/BELANJA INVESTASI/);
- assert.match(js,/ad6-pie-layout/);
- assert.doesNotMatch(js,/style="background:/);
+test('Selected-month composition uses all purchase-expense categories in a pie chart',()=>{
+ assert.match(admin,/function chartMarkup\(\)/);
+ assert.match(admin,/ui_administration_category_chart_v1/);
+ assert.match(admin,/ad5-pie-layout/);
+ assert.match(admin,/Komposisi pengeluaran seluruh kategori/);
+ assert.doesNotMatch(admin,/ad5-chart-row/);
 });
-test('Monthly trend is a 12-month running cumulative total with zero-filled months',()=>{
- assert.match(js,/function cumulativeRows\(rows,period\)/);
- assert.match(js,/running\+=monthly/);
- assert.match(js,/cumulative:running/);
- assert.match(js,/Tren Kumulatif Total Pengeluaran per Bulan/);
- assert.match(js,/Pengeluaran bulan ini:/);
- assert.match(js,/Total kumulatif 12 bulan/);
+test('Monthly trend is a 12-month cumulative total from the same Pengeluaran source',()=>{
+ assert.match(admin,/function cumulativeTrendMarkup\(\)/);
+ assert.match(admin,/ui_administration_overview_v1/);
+ assert.match(admin,/running\+=amount/);
+ assert.match(admin,/cumulative:running/);
+ assert.match(admin,/Tren Total Pengeluaran Kumulatif/);
+ assert.match(admin,/Bulan ini:/);
+ assert.match(admin,/Kumulatif:/);
+ assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
 });
