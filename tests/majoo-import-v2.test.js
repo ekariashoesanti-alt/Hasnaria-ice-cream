@@ -54,10 +54,11 @@ const matrixB = [
 ];
 
 const calls = [];
-function response(body) {
+let qtyColumnAvailable = true;
+function response(body, status = 200) {
   return {
-    ok: true,
-    status: 200,
+    ok: status >= 200 && status < 300,
+    status,
     async text() {
       if (body == null) return '';
       return typeof body === 'string' ? body : JSON.stringify(body);
@@ -74,6 +75,7 @@ global.fetch = async function mockFetch(url, options = {}) {
   calls.push({ key, method, pathname: u.pathname, search: u.search, body });
 
   if (method === 'GET' && u.pathname.endsWith('/products')) return response([]);
+  if (method === 'GET' && u.pathname.endsWith('/sale_items')) return qtyColumnAvailable ? response([]) : response({ message: 'column qty_is_source does not exist' }, 400);
   if (method === 'GET' && u.pathname.endsWith('/sales_import_batches')) return response([]);
   if (method === 'POST' && u.pathname.endsWith('/sales_import_batches')) return response([{ id: 'batch-1' }]);
   if (method === 'POST' && u.pathname.endsWith('/sales')) {
@@ -169,6 +171,27 @@ global.fetch = async function mockFetch(url, options = {}) {
   assert(itemPosts[1].body.every(r => r.qty === 1 && r.qty_is_source === false),
     'missing source Qty must remain occurrence-only and be blocked from stock consumption');
   assert.strictEqual(metricsReloads, 2, 'both imports should reload dashboard metrics');
+
+  // Fail closed before writing sales when the additive DB migration is not deployed.
+  qtyColumnAvailable = false;
+  const beforeSchemaProbe = calls.length;
+  const stateWithoutSchema = { stagedFiles: [], stagedFileType: '' };
+  await global.__HASNARIA_IMPORT_V2([file('majoo-schema-not-ready.csv', matrixNoQty)], {
+    STATE: stateWithoutSchema,
+    BRAND: 'a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4',
+    SB: 'https://example.supabase.co',
+    KEY: 'sb_publishable_test',
+    setImportStatus: (...args) => statuses.push(args),
+    draw: () => {},
+    getFileMatrix: async f => f.matrix,
+    loadMetrics: async () => { metricsReloads += 1; },
+    getTok: async () => 'test-access-token'
+  });
+  assert.match(stateWithoutSchema.error || '', /qty_is_source/i, 'missing schema must produce an actionable import error');
+  const blockedCalls = calls.slice(beforeSchemaProbe);
+  assert(!blockedCalls.some(c => c.method === 'POST' && (c.pathname.endsWith('/sales') || c.pathname.endsWith('/sales_import_batches'))),
+    'missing quantity provenance schema must block all transaction writes');
+  qtyColumnAvailable = true;
   console.log('Majoo importer v2 smoke test: PASS');
 })().catch(err => {
   console.error(err);
