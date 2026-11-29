@@ -227,6 +227,7 @@ fs.writeFileSync(assembledPath, assembled);
 run(process.execPath, ['--check', assembledPath]);
 
 run(process.execPath, ['tests/majoo-import-v2.test.js']);
+run(process.execPath, ['--test', 'tests/sales-quantity-provenance-v1.test.js']);
 run(process.execPath, ['tests/native-user-profiles.test.js']);
 run(process.execPath, ['tests/password-policy.test.js']);
 run(process.execPath, ['tests/canonical-sales-runtime.test.js']);

@@ -53,7 +53,7 @@ test('Audit stays inside existing scrollable Formula modal and Stock dashboard k
  assert.match(css,/#stok \.sc24-actions/);
  assert.match(css,/#stok \.sc4-modal-body:has\(\.sc20-cards\)\{/);
  assert.match(js,/stock-control-v3\.css\?v=42/);
- assert.match(b,/stock-control-v3\.js\?v=46/);
+ assert.match(b,/stock-control-v3\.js\?v=47/);
   const dashboard=section('function render() {','function stockDialogFocus(');
   assert.ok(dashboard.includes('renderYtdAnalytics()'),'main dashboard mounts the four-panel YTD renderer');
   const analytics=js.slice(js.indexOf('function renderYtdAnalytics(){'),js.indexOf('// HSN-424:',js.indexOf('function renderYtdAnalytics(){')));
@@ -85,7 +85,7 @@ test('Owner can open the read-only integration audit from Detail Stok, without a
 
 test('Stage 2 Owner triage is lazy, read-only and prioritizes real purchase and BOM blockers',()=>{
  assert.match(integ,/request\('ui_stock_recipe_review_v1\?'/);
- assert.match(integ,/select:'product_name,sale_item_rows,sold_units,active_components,verified_components,pending_components,recipe_status,review_state'/);
+ assert.match(integ,/select:'product_name,sale_item_rows,sold_units,qty_source_rows,active_components,verified_components,pending_components,recipe_status,review_state'/);
  assert.match(integ,/order:'sale_item_rows.desc,product_name.asc'/);
  assert.match(integ,/brand_id:'eq\.'\+BRAND/);
  assert.match(integ,/period_month:'eq\.'\+from/);
