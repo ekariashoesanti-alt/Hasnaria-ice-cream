@@ -79,11 +79,11 @@ async function saveFile(host){
  finally{S.busy=false;render(host)}
 }
 async function load(host){
- if(!db()||!host||!host.querySelector('#ad5Period'))return;var sel=host.querySelector('#ad5Period'),p=sel.value||S.period;if(!p)return;S.period=p;var seq=++S.seq;
+ if(!db()||!host||!host.querySelector('#ad5Period'))return;var sel=host.querySelector('#ad5Period'),p=S.period||sel.value;if(!p)return;S.period=p;var seq=++S.seq;
  try{
   var periods=await db().from('offline_ops_history').select('source_period').eq('brand_id',BRAND).order('source_period',{ascending:false}).limit(2000);if(periods.error)throw periods.error;
   var seen={};(periods.data||[]).forEach(function(x){var k=String(x.source_period||'').slice(0,7);if(k)seen[k]=true});S.periods=Object.keys(seen).sort().reverse();
-  S.periods.forEach(function(k){if(!Array.from(sel.options).some(function(o){return o.value===k})){var o=document.createElement('option');o.value=k;o.textContent=monthLabel(k);sel.add(o)}});
+  S.periods.forEach(function(k){if(!Array.from(sel.options).some(function(o){return o.value===k})){var o=document.createElement('option');o.value=k;o.textContent=monthLabel(k);sel.add(o)}});if(S.period&&Array.from(sel.options).some(function(o){return o.value===S.period}))sel.value=S.period;
   if(!sel.value&&S.periods.length){sel.value=S.periods[0];p=sel.value;S.period=p}
   var start=new Date(Date.UTC(Number(p.slice(0,4)),Number(p.slice(5,7))-12,1)).toISOString().slice(0,10);
   var data=await db().from('offline_ops_history').select('source_period,source_file,section,item_name,amount,raw_data,created_at').eq('brand_id',BRAND).gte('source_period',start).lte('source_period',p+'-01').order('source_period',{ascending:false}).limit(5000);
