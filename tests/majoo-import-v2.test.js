@@ -125,6 +125,7 @@ global.fetch = async function mockFetch(url, options = {}) {
   assert(itemsPost, 'sale_items insert must happen');
   assert.strictEqual(itemsPost.body.length, 2, 'overlapping export must not duplicate line items');
   assert(itemsPost.body.every(r => r.product_id === null), 'unmapped products must be preserved as raw items');
+  assert(itemsPost.body.every(r => r.qty_is_source === true), 'explicit positive integer Qty values must carry source provenance');
   assert.deepStrictEqual(itemsPost.body.map(r => r.external_sku).sort(), ['OD-01', 'TP-01']);
 
   const dailyPost = calls.find(c => c.method === 'POST' && c.pathname.endsWith('/daily_metrics'));
@@ -144,6 +145,30 @@ global.fetch = async function mockFetch(url, options = {}) {
   assert.strictEqual(batchComplete.body.status, 'completed');
 
   assert(statuses.some(s => s[0] === 'success'), 'success status must be emitted');
+
+  // Product-name occurrences without a source Qty column must never become stock quantities.
+  const matrixNoQty = [
+    ['No Transaksi','Waktu Order','Tanggal','Produk','SKU','Total Penjualan','Metode Pembayaran','Status','Harga Jual'],
+    ['TRX-NO-QTY','02-09-2026 10:15:00','2026-09-02','Odeng','OD-01',20000,'Cash','Paid',20000]
+  ];
+  const stateNoQty = { stagedFiles: [], stagedFileType: '' };
+  await global.__HASNARIA_IMPORT_V2([file('majoo-no-qty.csv', matrixNoQty)], {
+    STATE: stateNoQty,
+    BRAND: 'a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4',
+    SB: 'https://example.supabase.co',
+    KEY: 'sb_publishable_test',
+    setImportStatus: (...args) => statuses.push(args),
+    draw: () => {},
+    getFileMatrix: async f => f.matrix,
+    loadMetrics: async () => { metricsReloads += 1; },
+    getTok: async () => 'test-access-token'
+  });
+  assert.strictEqual(stateNoQty.error, '', 'no-Qty import should still preserve transaction and raw product occurrence');
+  const itemPosts = calls.filter(c => c.method === 'POST' && c.pathname.endsWith('/sale_items'));
+  assert.strictEqual(itemPosts.length, 2, 'both imports should persist their sale item rows');
+  assert(itemPosts[1].body.every(r => r.qty === 1 && r.qty_is_source === false),
+    'missing source Qty must remain occurrence-only and be blocked from stock consumption');
+  assert.strictEqual(metricsReloads, 2, 'both imports should reload dashboard metrics');
   console.log('Majoo importer v2 smoke test: PASS');
 })().catch(err => {
   console.error(err);
