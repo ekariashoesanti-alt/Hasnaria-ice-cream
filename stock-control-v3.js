@@ -516,7 +516,7 @@
     try{
       var rows=await request('ui_stock_recipe_review_v1?'+qs({
         brand_id:'eq.'+BRAND,period_month:'eq.'+period+'-01',
-        select:'product_id,product_name,sale_item_rows,sold_units,active_components,verified_components,pending_components,recipe_status,effective_from,review_state',
+        select:'product_id,product_name,sale_item_rows,sold_units,qty_source_rows,active_components,verified_components,pending_components,recipe_status,effective_from,review_state',
         order:'sale_item_rows.desc,product_name.asc',limit:'200'
       }));
       if(seq!==S.recipeReviewSeq||period!==S.period)return;
@@ -789,10 +789,12 @@
     }
     var total=num(a.sale_item_rows),linked=num(a.linked_sale_item_rows);
     var missing=num(a.unlinked_sale_item_rows),ready=num(a.eligible_verified_rows);
-    var warn=total>0&&(missing>0||ready<total);
-    var label=total?fmt(linked)+' / '+fmt(total)+' detail item tertaut'+
-      (warn?' · '+fmt(missing)+' belum tertaut':''):'Belum ada detail penjualan';
-    var tip='Detail '+fmt(total)+'; tertaut '+fmt(linked)+
+    var qtyUnknown=num(a.qty_source_unverified_rows);
+    var warn=total>0&&(missing>0||ready<total||qtyUnknown>0);
+    var label=total?fmt(linked)+' / '+fmt(total)+' detail sudah diposting ke stok'+
+      (warn?' · '+fmt(missing)+' belum ada mutasi':''):'Belum ada detail penjualan';
+    var tip='Detail '+fmt(total)+'; sudah diposting '+fmt(linked)+
+      '; Qty sumber belum terverifikasi '+fmt(qtyUnknown)+
       '; resep siap posting '+fmt(ready)+
       '; tanpa resep '+fmt(a.no_recipe_rows)+
       '; komponen belum valid '+fmt(a.unverified_components_rows)+
@@ -1841,11 +1843,11 @@
     var from=period+'-01';
     var results=await Promise.allSettled([
       request('ui_stock_sales_link_audit_v1?'+qs({brand_id:'eq.'+BRAND,period_month:'eq.'+from,
-        select:'period_month,sale_item_rows,linked_sale_item_rows,unlinked_sale_item_rows,no_recipe_rows,unverified_components_rows,eligible_verified_rows,awaiting_recipe_approval_rows,sale_consumption_movements',limit:'1'})),
+        select:'period_month,sale_item_rows,linked_sale_item_rows,unlinked_sale_item_rows,no_recipe_rows,unverified_components_rows,eligible_verified_rows,awaiting_recipe_approval_rows,sale_consumption_movements,qty_source_unverified_rows',limit:'1'})),
       request('inventory_purchase_backfill_audit_p5_v1?'+qs({brand_id:'eq.'+BRAND,source_period:'eq.'+from,
         select:'purchase_date,item_name,quantity_text,unit_text,inventory_qty,mapping_status,backfill_status,ready_for_inventory,inventory_item_id',limit:'2000'})),
       request('ui_stock_recipe_review_v1?'+qs({brand_id:'eq.'+BRAND,period_month:'eq.'+from,
-        select:'product_name,sale_item_rows,sold_units,active_components,verified_components,pending_components,recipe_status,review_state',
+        select:'product_name,sale_item_rows,sold_units,qty_source_rows,active_components,verified_components,pending_components,recipe_status,review_state',
         order:'sale_item_rows.desc,product_name.asc',limit:'200'}))
     ]);
     if(seq!==S.integrationSeq||S.modal!=='formula-audit'||monthKey(S.period)!==period)return;
@@ -1895,15 +1897,16 @@
     var cell=function(v,name,note){return '<div><b>'+esc(v)+'</b><span>'+esc(name)+
       '</span><small>'+esc(note)+'</small></div>'};
     out+='<div class="sc20-cards sc24-metrics">'+
-      cell(a.salesOk?fmt(sale.unlinked_sale_item_rows||0):'—','Baris jual belum tertaut','Belum mengurangi saldo stok')+
-      cell(a.salesOk?fmt(sale.awaiting_recipe_approval_rows||0):'—','Menunggu persetujuan resep','Jangan posting otomatis')+
+      cell(a.salesOk?fmt(sale.unlinked_sale_item_rows||0):'—','Baris belum diposting ke stok','Periksa Qty sumber, BOM, tanggal efektif dan opname')+
+      cell(a.salesOk?fmt(sale.awaiting_recipe_approval_rows||0):'—','Menunggu persetujuan resep','Perlu bukti Owner dan tanggal efektif')+
       cell(a.purchaseOk?fmt(a.purchaseReview):'—','Pembelian perlu review','Mapping/satuan/penerimaan belum lengkap')+
       cell(a.purchaseOk?fmt(a.purchasePending):'—','Siap teknis, belum posting','Belum berarti barang diterima')+
       '</div><div class="sc20-note">'+
       (a.salesOk?'<b>Penjualan:</b> '+fmt(sale.sale_item_rows||0)+' baris; '+
-        fmt(sale.linked_sale_item_rows||0)+' tertaut; '+fmt(sale.sale_consumption_movements||0)+
-        ' event pemakaian; '+fmt(sale.no_recipe_rows||0)+' tanpa resep; '+
-        fmt(sale.unverified_components_rows||0)+' komponen belum terverifikasi. ':'')+
+        fmt(sale.linked_sale_item_rows||0)+' sudah memiliki mutasi konsumsi; '+fmt(sale.sale_consumption_movements||0)+
+        ' event pemakaian; '+fmt(sale.qty_source_unverified_rows||0)+' baris tanpa Qty sumber terverifikasi; '+
+        fmt(sale.no_recipe_rows||0)+' tanpa resep; '+
+        fmt(sale.unverified_components_rows||0)+' komponen belum terverifikasi. :'')+
       (a.purchaseOk?'<b>Pembelian:</b> '+fmt(a.purchaseTotal)+' baris; '+fmt(a.purchasePosted)+
         ' diposting; '+fmt(a.purchasePending)+' siap teknis belum diposting; '+fmt(a.purchaseReview)+
         ' perlu review; '+fmt(a.purchaseNonStock)+' nonstok; '+fmt(a.purchaseMapped)+
