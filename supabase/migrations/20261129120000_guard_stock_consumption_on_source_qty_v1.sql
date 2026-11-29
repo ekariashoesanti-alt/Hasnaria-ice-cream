@@ -9,6 +9,36 @@ alter table public.sale_items
 comment on column public.sale_items.qty_is_source is
   'True only when qty is an explicit positive integer from the source transaction line. False means qty=1 may represent a product-name occurrence, not units; never use it for COGS or stock consumption. Existing rows default false until source evidence is re-imported.';
 
+-- Only an authenticated Owner may change the provenance marker. It is not a client-
+-- asserted privilege bit that Staff or anonymous callers can set to force stock posting.
+create or replace function private.guard_sale_item_qty_provenance_v1()
+returns trigger
+language plpgsql
+security definer
+set search_path=''
+as $function$
+begin
+  if tg_op='INSERT' and new.qty_is_source is true
+     and (auth.uid() is null or not private.is_owner()) then
+    raise exception 'Owner permission required to attest source Qty';
+  end if;
+  if tg_op='UPDATE' and new.qty_is_source is distinct from old.qty_is_source
+     and (auth.uid() is null or not private.is_owner()) then
+    raise exception 'Owner permission required to change source Qty provenance';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_sale_item_qty_provenance_v1()
+  from public,anon,authenticated;
+drop trigger if exists trg_guard_sale_item_qty_provenance_v1 on public.sale_items;
+create trigger trg_guard_sale_item_qty_provenance_v1
+  before insert or update of qty_is_source on public.sale_items
+  for each row execute function private.guard_sale_item_qty_provenance_v1();
+comment on trigger trg_guard_sale_item_qty_provenance_v1 on public.sale_items is
+  'Only an authenticated Owner may set or change source Qty provenance; protects stock and COGS eligibility.';
+
 -- Comma-separated product names are occurrence-only; the trigger expands them into raw
 -- name rows and deliberately keeps qty_is_source=false.
 create or replace function private.normalize_sale_item_list()
