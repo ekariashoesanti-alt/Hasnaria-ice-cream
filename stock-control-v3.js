@@ -1906,7 +1906,7 @@
         fmt(sale.linked_sale_item_rows||0)+' sudah memiliki mutasi konsumsi; '+fmt(sale.sale_consumption_movements||0)+
         ' event pemakaian; '+fmt(sale.qty_source_unverified_rows||0)+' baris tanpa Qty sumber terverifikasi; '+
         fmt(sale.no_recipe_rows||0)+' tanpa resep; '+
-        fmt(sale.unverified_components_rows||0)+' komponen belum terverifikasi. :'')+
+        fmt(sale.unverified_components_rows||0)+' komponen belum terverifikasi. ':'')+
       (a.purchaseOk?'<b>Pembelian:</b> '+fmt(a.purchaseTotal)+' baris; '+fmt(a.purchasePosted)+
         ' diposting; '+fmt(a.purchasePending)+' siap teknis belum diposting; '+fmt(a.purchaseReview)+
         ' perlu review; '+fmt(a.purchaseNonStock)+' nonstok; '+fmt(a.purchaseMapped)+
