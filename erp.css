@@ -53,3 +53,13 @@ body.hasnaria-owner-erp #sales .card,body.hasnaria-owner-erp #pembelian .card,bo
  body.hasnaria-owner-erp #app>header .user-box{grid-column:2!important;grid-row:1!important;margin:0!important;padding:0!important;border:0!important}
  body.hasnaria-owner-erp #app>main.wrap{margin-left:0!important;padding:18px 14px!important}
 }
+
+
+/* Hasnaria Terrace brand refresh — exact sampled teal from supplied logo. */
+:root{--erp-navy:#087770;--erp-blue:#087770}
+#app>header,body.hasnaria-owner-erp #app>header{background:#087770!important;border-right-color:#086b65!important}
+#app>header .brand-logo,body.hasnaria-owner-erp #app>header .brand-logo{display:block!important;width:190px!important;max-width:100%!important;height:auto!important;max-height:118px!important;object-fit:contain!important;background:transparent!important;border-radius:0!important;padding:0!important;box-sizing:border-box!important}
+#app>header .hasnaria-header-nav .tab,body.hasnaria-owner-erp #app>header .hasnaria-header-nav .tab{color:#effffc!important}
+#app>header .hasnaria-header-nav .tab.on,body.hasnaria-owner-erp #app>header .hasnaria-header-nav .tab.on{background:#fff!important;color:#087770!important}
+#app>header .user-box,body.hasnaria-owner-erp #app>header .user-box{border-top-color:#ffffff40!important}
+@media(max-width:760px){#app>header .brand-logo,body.hasnaria-owner-erp #app>header .brand-logo{width:150px!important;max-height:92px!important}}
