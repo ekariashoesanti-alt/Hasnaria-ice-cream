@@ -4,7 +4,7 @@
 if(window.__HASNARIA_LOYALTY_V1)return;
 window.__HASNARIA_LOYALTY_V1=true;
 var state={loaded:false,loading:false,period:'',months:[],search:'',sort:'spend',page:0,data:null,preview:null,file:null,busy:false,error:'',notice:'',seq:0,infographic:null};
-var LIMIT=5, MONTHS={'januari':'01','februari':'02','maret':'03','april':'04','mei':'05','juni':'06','juli':'07','agustus':'08','september':'09','oktober':'10','november':'11','desember':'12'};
+var LIMIT=3, MONTHS={'januari':'01','februari':'02','maret':'03','april':'04','mei':'05','juni':'06','juli':'07','agustus':'08','september':'09','oktober':'10','november':'11','desember':'12'};
 function host(){return document.getElementById('opLoyaltyHost')}
 function db(){return window.__HASNARIA_DB}
 function ctxt(){return window.__HASNARIA_CONTEXT||{}}
