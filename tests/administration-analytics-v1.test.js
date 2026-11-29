@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const js=fs.readFileSync('administration-analytics-v1.js','utf8');
 const css=fs.readFileSync('administration-analytics-v1.css','utf8');
 const admin=fs.readFileSync('administration-v1.js','utf8');
-test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V5 assets',()=>{
+test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V8 assets',()=>{
  assert.match(admin,/administration-analytics-v1\.js\?v=8/);
  assert.match(admin,/administration-analytics-v1\.css\?v=6/);
  assert.match(js,/HOST='administrasi'/);
@@ -20,8 +20,8 @@ test('Expense analytics separates fixed, variable and investment costs and build
  assert.match(js,/Biaya Tetap/);
  assert.match(js,/Biaya Variabel/);
  assert.match(js,/Belanja Investasi/);
- assert.match(js,/slice\(-12\)/);
- assert.match(js,/Trend Keseluruhan Pengeluaran/);
+ assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
+ assert.match(admin,/Tren Total Pengeluaran Kumulatif/);
 });
 test('Workbook parser uses B OPERASIONAL actual column D and side detail column M',()=>{
  assert.match(js,/B OPERASIONAL/);
