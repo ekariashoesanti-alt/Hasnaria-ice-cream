@@ -85,7 +85,7 @@ async function load(host){
   render(host);
  }catch(e){if(seq!==S.seq)return;S.error='Analisis belum dapat dimuat: '+(e.message||e);S.notice='';render(host)}
 }
-function mount(){var host=document.getElementById(HOST);if(!host||!host.querySelector('.ad5-shell'))return;if(!host.querySelector('.ad6-wrap'))load(host)}
+function mount(){var host=document.getElementById('opExpensesHost')||document.getElementById(HOST);if(!host||!host.querySelector('.ad5-shell'))return;if(!host.querySelector('.ad6-wrap'))load(host)}
 function init(){var mo=new MutationObserver(function(){mount()});mo.observe(document.body,{childList:true,subtree:true});document.addEventListener('change',function(e){if(e.target&&e.target.id==='ad5Period'){var h=document.getElementById(HOST);if(h){S.period=e.target.value;load(h)}}});mount()}
 window.__HASNARIA_ADMIN_ANALYTICS_V1={version:3,mount:mount,refresh:mount,parseFile:parseFile};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
