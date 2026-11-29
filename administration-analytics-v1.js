@@ -26,7 +26,7 @@ function pieSvg(cats){
   else if(share>0){var x1=cx+r*Math.cos(angle),y1=cy+r*Math.sin(angle),x2=cx+r*Math.cos(next),y2=cy+r*Math.sin(next),large=share>.5?1:0;path='<path d="M '+cx+' '+cy+' L '+x1.toFixed(2)+' '+y1.toFixed(2)+' A '+r+' '+r+' 0 '+large+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2)+' Z" fill="'+color+'" stroke="#fff" stroke-width="1.5"><title>'+esc(x.label)+' · '+money(x.value)+' · '+(share*100).toFixed(1)+'%</title></path>'}
   paths.push(path);angle=next;
  });
- var legend=cats.map(function(x,i){var pct=total?x.value/total*100:0;return'<div class="ad6-legend-item"><i style="background:'+colors[i%colors.length]+'"></i><span>'+esc(x.label)+'</span><b>'+money(x.value)+'</b><small>'+pct.toFixed(1)+'%</small></div>'}).join('');
+ var legend=cats.map(function(x,i){var pct=total?x.value/total*100:0;return'<div class="ad6-legend-item"><i ></i><span>'+esc(x.label)+'</span><b>'+money(x.value)+'</b><small>'+pct.toFixed(1)+'%</small></div>'}).join('');
  return'<div class="ad6-pie-layout"><svg class="ad6-pie-svg" viewBox="0 0 200 200" role="img" aria-label="Komposisi seluruh komponen pengeluaran bulan terpilih">'+paths.join('')+'<circle cx="100" cy="100" r="47" fill="#fff"/><text x="100" y="94" text-anchor="middle" fill="#718179" font-size="9">TOTAL</text><text x="100" y="111" text-anchor="middle" fill="#173f34" font-size="11" font-weight="700">'+esc(money(total))+'</text></svg><div class="ad6-legend">'+legend+'</div></div>';
 }
 function cumulativeRows(rows,period){
