@@ -238,3 +238,32 @@ Implemented in `sales-reconciliation-v1.js` as `price_arithmetic_exceptions` wit
 Detailed spreadsheet evidence is available in the conversation as **HASNARIA_Audit_Selisih_Harga_51_Struk_Oktober_2026.xlsx**, with Summary, 51 priority tickets, all 824 tickets, and 54 reference SKU prices (formula-driven differences).
 
 **NEXT DATA NEEDED:** Majoo itemized ticket lines showing receipt ID, SKU, actual item quantity, price, discounts, option/modifier/topping, tax and any service/event fee. Do not change October revenue, BOM, POS timestamps, or stock until source-backed reconciliation and Owner signoff.
+
+
+## 2026-11-29 production follow-up — quantity provenance and stock gate
+
+Read-only audit of Tokyo Production identified the following current state:
+
+- November Detail Transactions CSV batch `detil_penjualan_2026_11_29_07_12_09.csv` is already canonical in `sales`: 725 transactions, Rp18,973,500, dated Nov 1–28.
+- Its 1,742 `sale_items` rows currently all store `qty=1`; 1,734 rows map to products and 8 remain raw. The current importer uses a fallback of 1 when the source Qty field is absent, so the database cannot prove that these ones are actual units.
+- November Product Sales report `penjualan_produk_2026_11_29_07_12_35.xlsx` is saved in Tokyo Production as immutable `under_review`: 54 SKU, 2,271 units, Rp18,561,500 sales, Rp9,153,833.56 reported HPP, Rp25,000 refund. The Rp412,000 difference versus the Detail CSV batch is not reconciled.
+- The product report is deliberately not canonical sales: it contains monthly SKU totals, not transaction IDs or per-day product quantities. It remains a review/reconciliation source and must never be added to `sales` or posted to stock as a second sale.
+- All 54 product recipe verifications are currently `draft`. The recipe source batch has 153 lines / 56 product identities. Production name matching finds 56/56 product names, but only 10 ingredient-name exact matches; 8 of those exact-name candidates have unit mismatches. No automatic mapping or approval is justified.
+
+### Source quantity provenance gate
+
+Migration `20261129120000_guard_stock_consumption_on_source_qty_v1.sql` adds `sale_items.qty_is_source`, default false. Only an explicit positive integer Qty parsed from a single-product source line may set it true. A missing Qty, non-integer Qty, or comma-separated product occurrence remains occurrence-only.
+
+The gate is applied consistently to:
+- sale-item inventory movement creation;
+- verified recipe COGS calculation and refresh;
+- recipe approval's prospective stock-risk calculation;
+- per-product recipe review and stock impact read models.
+
+Existing sale items default to false; the migration does not rewrite sales, existing movement rows, stock balances, or historical finance. New exact-Qty imports can become eligible after the migration is released. Monthly product report rows remain review-only and are not a stock posting input.
+
+### Release blockers and staging status
+
+- Do not bulk-approve the 54 draft recipes. Each recipe still needs explicit ingredient identity, base-unit / conversion verification, physical stock checkpoint, Owner evidence and an effective date.
+- Do not backfill November stock until source Qty provenance, recipe approval and checkpoint coverage are verified.
+- The connected Singapore staging project currently lacks `private.stock_recipe_owner_reviews_v1`, `private.assert_product_recipe_approval_v1`, and the production read-model views used by this migration. The new migration has **not** been applied there; restore/align staging schema first, then run the migration and UAT. No Tokyo Production schema or ledger writes were performed during this follow-up.
