@@ -70,10 +70,6 @@
 #operasional .lo1-shell #lo1Period{width:152px;min-width:152px}
 #operasional .lo1-shell .lo1-upload{white-space:nowrap;align-items:center}
 #operasional .lo1-notice,#operasional .lo1-alert{padding:6px 10px;font-size:10px;line-height:1.2;min-height:28px;display:flex;align-items:center}
-#operasional .lo1-coverage{display:flex;align-items:center;gap:9px;min-height:29px;padding:5px 10px;background:#fff9ed;border:1px solid #e9d8b7;border-radius:8px;color:#805b24;font-size:10px;line-height:1.2;min-width:0}
-#operasional .lo1-coverage.complete{background:#f2faf6;border-color:#cce3d9;color:#176b55}
-#operasional .lo1-coverage b{white-space:nowrap;flex:0 0 auto;font-weight:800}
-#operasional .lo1-coverage span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #operasional .lo1-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 #operasional .lo1-kpi{padding:7px 9px;border-radius:9px;min-width:0}
 #operasional .lo1-kpi span{font-size:9px;line-height:1.1}
@@ -119,8 +115,6 @@
 @media(max-width:900px){
  #operasional .lo1-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
  #operasional .lo1-graphs{grid-template-columns:1fr}
- #operasional .lo1-coverage{flex-wrap:wrap}
- #operasional .lo1-coverage span{white-space:normal}
  #operasional .lo1-disclaimer{white-space:normal}
 }
 
