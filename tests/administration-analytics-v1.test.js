@@ -38,6 +38,7 @@ test('Upload persists idempotently as operational history with owner guard and f
  assert.match(js,/offline_ops_history'\)\.upsert/);
  assert.match(js,/onConflict:'brand_id,source_file,section,item_name'/);
  assert.match(js,/original_file:S\.file/);
+ assert.ok(js.includes("sourceFile='operational-expense-v1:'+p+':'+hash"));
 });
 test('Upload is isolated from Finance journal and inventory mutations',()=>{
  assert.doesNotMatch(js,/finance_journal_entries|finance_journal_lines|inventory_items|inventory_movements/);
