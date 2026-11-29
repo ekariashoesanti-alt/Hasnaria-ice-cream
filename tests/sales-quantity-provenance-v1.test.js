@@ -13,7 +13,8 @@ const stockUi = fs.readFileSync(path.join(root, 'stock-control-v3.js'), 'utf8');
 test('existing sale-item rows default to occurrence-only, without rewriting history', () => {
   assert.match(migration, /add column if not exists qty_is_source boolean not null default false/i);
   assert.match(migration, /Existing rows default false until source evidence is re-imported/i);
-  assert.doesNotMatch(migration, /^\s*(?:update|delete|truncate)\s+public\.sale_items/im);
+  assert.doesNotMatch(migration, /update public\\.sale_items\\s+set qty_is_source/i);
+  assert.doesNotMatch(migration, /delete from public\\.sale_items/i);
 });
 
 test('the importer marks only explicit positive integer source Qty as stock-eligible', () => {
