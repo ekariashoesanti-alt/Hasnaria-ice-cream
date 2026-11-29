@@ -248,7 +248,7 @@ Read-only audit of Tokyo Production identified the following current state:
 - Its 1,742 `sale_items` rows currently all store `qty=1`; 1,734 rows map to products and 8 remain raw. The current importer uses a fallback of 1 when the source Qty field is absent, so the database cannot prove that these ones are actual units.
 - November Product Sales report `penjualan_produk_2026_11_29_07_12_35.xlsx` is saved in Tokyo Production as immutable `under_review`: 54 SKU, 2,271 units, Rp18,561,500 sales, Rp9,153,833.56 reported HPP, Rp25,000 refund. The Rp412,000 difference versus the Detail CSV batch is not reconciled.
 - The product report is deliberately not canonical sales: it contains monthly SKU totals, not transaction IDs or per-day product quantities. It remains a review/reconciliation source and must never be added to `sales` or posted to stock as a second sale.
-- All 54 product recipe verifications are currently `draft`. The recipe source batch has 153 lines / 56 product identities. Production name matching finds 56/56 product names, but only 10 ingredient-name exact matches; 8 of those exact-name candidates have unit mismatches. No automatic mapping or approval is justified.
+- All 54 product recipe verifications are currently `draft`. The recipe source batch has 153 lines / 56 product identities. Production name matching finds 56/56 product names, but only 10 ingredient-name exact matches; 8 of those exact-name candidates have unit mismatches. Across the 153 recipe lines, only 10 lines match an ingredient name exactly (3 distinct ingredient identities); 2 lines also match the source unit and 8 exact-name lines have unit mismatches. The other 53 unique ingredient names do not exact-match the inventory master. No automatic ingredient mapping or approval is justified.
 
 ### Source quantity provenance gate
 
@@ -260,7 +260,7 @@ The gate is applied consistently to:
 - recipe approval's prospective stock-risk calculation;
 - per-product recipe review and stock impact read models.
 
-Existing sale items default to false; the migration does not rewrite sales, existing movement rows, stock balances, or historical finance. New exact-Qty imports can become eligible after the migration is released. Monthly product report rows remain review-only and are not a stock posting input.
+Existing sale items default to false; the migration does not rewrite sales, existing movement rows, stock balances, or historical finance. The importer performs a schema preflight and refuses to write any transaction if the migration is not present. New exact-Qty imports can become eligible after the migration is released. Monthly product report rows remain review-only and are not a stock posting input.
 
 ### Release blockers and staging status
 
