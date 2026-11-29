@@ -3,11 +3,11 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const js=fs.readFileSync('administration-analytics-v1.js','utf8');
 const css=fs.readFileSync('administration-analytics-v1.css','utf8');
 const admin=fs.readFileSync('administration-v1.js','utf8');
-test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V2 assets',()=>{
+test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V5 assets',()=>{
  assert.match(admin,/administration-analytics-v1\.js\?v=5/);
  assert.match(admin,/administration-analytics-v1\.css\?v=4/);
  assert.match(js,/HOST='administrasi'/);
- assert.match(js,/p=S.period\\|\\|sel.value/);
+ assert.ok(js.includes('p=S.period||sel.value'));
  assert.match(css,/#administrasi/);
 });
 test('Expense analytics reads its dedicated operational history, not purchase journals or stock',()=>{
