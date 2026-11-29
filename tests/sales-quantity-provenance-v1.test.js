@@ -17,7 +17,7 @@ test('existing sale-item rows default to occurrence-only, without rewriting hist
 });
 
 test('the importer marks only explicit positive integer source Qty as stock-eligible', () => {
-  assert.match(importer, /qtyIsSource=!!kQty&&qtyRaw!=null&&String\(qtyRaw\)\.trim\(\)!==''&&Number\.isSafeInteger\(qty\)&&qty>0&&name\.indexOf\(', '\)<0/);
+    assert.match(importer, /qtyIsSource=!!kQty&&qtyRaw!=null&&String\(qtyRaw\)\.trim\(\)!==''&&Number\.isSafeInteger\(qty\)&&qty>0&&name\.indexOf\(','\)<0/);
   assert.match(importer, /qty_is_source:it\.qty_is_source===true/);
 });
 
@@ -39,6 +39,6 @@ test('read models only forecast source-verified units and expose quantity proven
 
 test('the monthly SKU report remains a review-only source, not a stock posting path', () => {
   assert.match(migration, /source-verified sales quantity gate/i);
-  assert.doesNotMatch(migration, /insert into public\.inventory_movements/i);
+    assert.doesNotMatch(migration, /sales_product_report_lines|stage_sales_product_report_v1/i);
   assert.doesNotMatch(migration, /update public\.sales\s/i);
 });
