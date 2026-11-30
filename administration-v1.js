@@ -152,7 +152,7 @@ async function syncReport(){
      var selected=S.periods.find(function(x){return key(x.period_start||x.period_key)===p});
      periods=periods.concat([selected||{period_start:p+'-01'}]);
    }
-   var changed=!!S.error||JSON.stringify([S.overview,S.chart,S.periods])!==JSON.stringify([overview,chart,periods]);
+   var changed=!!S.error||JSON.stringify([S.overview,S.chart])!==JSON.stringify([overview,chart]);
    S.overview=overview;S.chart=chart;S.periods=periods;S.detail=[];S.detailError='';S.error='';
    if(changed)render();
  }finally{S.syncing=false}
