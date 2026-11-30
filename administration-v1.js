@@ -4,7 +4,7 @@ if(window.__HASNARIA_ADMIN_V2&&typeof window.__HASNARIA_ADMIN_V2.mount==='functi
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-var S={periods:[],period:'',overview:null,chart:[],trend:[],monthlyStructure:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,hostId:'administrasi'};
+var S={periods:[],period:'',overview:null,chart:[],trend:[],monthlyStructure:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,opsMode:false,hostId:'administrasi'};
 
 function db(){return window.__HASNARIA_DB}
 function getHost(){return document.getElementById(S.hostId||'administrasi')}
@@ -59,15 +59,15 @@ function modalMarkup(){
 }
 function render(){
  var h=getHost();if(!h)return;ensureCss();
- var v=S.overview||{},sync=v.sync_ok===true;
+ var v=S.overview||{},sync=v.sync_ok===true,opsMode=S.opsMode;
  h.innerHTML='<section class="ad5-shell">'+
-   '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Pengeluaran operasional non-inventory. Nilai berasal dari Pembelian, tidak mengubah stok, dan otomatis masuk Keuangan.</p></div><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div>'+
+   '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Ringkasan biaya operasional dan investasi berdasarkan sumber periode terpilih. Data riwayat operasional terpisah dari jurnal dan stok.</p></div><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div>'+
    (S.error?'<div class="ad5-error">'+esc(S.error)+'</div>':'')+
    '<div class="ad5-cards">'+
      card('Total Pengeluaran',S.loading&&!S.overview?'…':money(v.admin_amount),n(v.admin_rows).toLocaleString('id-ID')+' transaksi','total')+
      card('Kategori',S.loading&&!S.overview?'…':n(v.category_count).toLocaleString('id-ID'),'kategori pengeluaran','category')+
      card('Transaksi',S.loading&&!S.overview?'…':n(v.admin_rows).toLocaleString('id-ID'),cutLabel(),'rows')+
-     card('Sinkron Keuangan',S.loading&&!S.overview?'…':(sync?'OK':'Periksa'),sync?'jurnal sesuai sumber':'butuh rekonsiliasi',sync?'sync':'warn')+
+     card(opsMode?'Sumber Data':'Sinkron Keuangan',S.loading&&!S.overview?'…':(opsMode?'TERSIMPAN':(sync?'OK':'Periksa')),opsMode?'riwayat operasional tersimpan':(sync?'jurnal sesuai sumber':'butuh rekonsiliasi'),opsMode?'sync':(sync?'sync':'warn'))+
    '</div>'+
    '<div class="ad5-grid"><article class="ad5-panel"><div class="ad5-panel-head"><div><h3>Komposisi Pengeluaran</h3><p>Nominal per kategori pada periode terpilih.</p></div></div>'+chartMarkup()+'</article><article class="ad5-panel"><div class="ad5-panel-head"><div><h3>Alur Data</h3><p>Administrasi bukan input keuangan kedua.</p></div></div><div class="ad5-flow"><div><span>1</span><b>Pembelian</b><small>transaksi sumber</small></div><i>→</i><div><span>2</span><b>Pengeluaran</b><small>non-stock</small></div><i>→</i><div><span>3</span><b>Keuangan</b><small>jurnal otomatis</small></div></div><div class="ad5-sync '+(sync?'ok':'warn')+'"><span>Status periode</span><b>'+(sync?'TERSINKRON':'PERLU PERIKSA')+'</b></div></article></div>'+
    '<article class="ad5-panel ad5-trend-panel"><div class="ad5-panel-head"><div><h3>Tren Pengeluaran Bulanan (Akumulasi)</h3><p>Akumulasi pengeluaran berjalan selama 12 bulan.</p></div></div>'+cumulativeTrendMarkup()+'</article>'+'<article class="ad5-panel ad5-structure-panel"><div class="ad5-panel-head"><div><h3>Struktur Biaya Fix Cost vs Variable Cost</h3><p>Perbandingan biaya tetap dan variabel per bulan.</p></div></div>'+monthlyStructureMarkup()+'</article>'+
@@ -78,7 +78,7 @@ function render(){
 }
 async function loadPeriods(){
  var q=await db().rpc('get_ui_period_catalog_fast_v1',{p_brand:BRAND,p_module:'administrasi'});
- if(q.error)throw q.error;S.periods=q.data||[];
+ if(q.error)throw q.error;var base=q.data||[],ops=await db().from('offline_ops_history').select('source_period').eq('brand_id',BRAND).order('source_period',{ascending:false}).limit(2000);if(ops.error)throw ops.error;var seen={};base.forEach(function(x){var k=key(x.period_start||x.period_key);if(k)seen[k]=x});(ops.data||[]).forEach(function(x){var k=key(x.source_period);if(k&&!seen[k])seen[k]={period_start:k+'-01'} });S.periods=Object.keys(seen).sort().reverse().map(function(k){return seen[k]});
  if(!S.period||!S.periods.some(function(x){return key(x.period_start||x.period_key)===S.period}))S.period=S.periods.length?key(S.periods[0].period_start||S.periods[0].period_key):'';
 }
 async function loadSummary(force){
@@ -92,7 +92,8 @@ async function loadSummary(force){
    var pair=await Promise.all([
      db().from('ui_administration_overview_v1').select('*').eq('brand_id',BRAND).eq('period_month',month).limit(1),
      db().from('ui_administration_category_chart_v1').select('category,admin_rows,amount').eq('brand_id',BRAND).eq('period_month',month).order('amount',{ascending:false}),
-     db().from('ui_administration_detail_v1').select('period_month,item_name,expense_category,total_amount').eq('brand_id',BRAND).gte('period_month',trendStart).lte('period_month',month).order('period_month',{ascending:true})
+     db().from('ui_administration_detail_v1').select('period_month,item_name,expense_category,total_amount').eq('brand_id',BRAND).gte('period_month',trendStart).lte('period_month',month).order('period_month',{ascending:true}),
+     db().from('offline_ops_history').select('source_period,source_file,section,item_name,amount,raw_data,created_at').eq('brand_id',BRAND).gte('source_period',trendStart).lte('source_period',month).order('source_period',{ascending:true}).limit(5000)
    ]);
    if(seq!==S.seq)return;
    if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;if(pair[2].error)throw pair[2].error;if(pair[3].error)throw pair[3].error;
