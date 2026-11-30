@@ -20,7 +20,7 @@ function groupRows(rows){var map={};rows.forEach(function(r){var d=r.raw_data||{
 function previewMarkup(){
  if(!S.preview.length)return'<small class="ad6-hint">Pilih file Excel untuk membaca rincian sebelum disimpan.</small>';
  var sum=function(k){return S.preview.filter(function(x){return x.kind===k}).reduce(function(a,x){return a+x.amount},0)},total=sum('tetap')+sum('variabel')+sum('investasi');
- return'<div class="ad6-preview"><b>Pratinjau '+esc(S.file)+'</b><div class="ad6-preview-kpis"><span>Nominal aktual<strong>'+money(total)+'</strong></span><span>Tetap<strong>'+money(sum('tetap'))+'</strong></span><span>Variabel<strong>'+money(sum('variabel'))+'</strong></span><span>Investasi<strong>'+money(sum('investasi'))+'</strong></span></div><div class="ad6-preview-table"><table><thead><tr><th>Rincian</th><th>Kelompok</th><th>EST Omset</th><th>Nominal aktual</th></tr></thead><tbody>'+S.preview.map(function(x){return'<tr><td>'+esc(x.label)+'</td><td>'+({tetap:'Tetap',variabel:'Variabel',investasi:'Investasi'}[x.kind])+'</td><td>'+money(x.estimate)+'</td><td>'+money(x.amount)+'</td></tr>'}).join('')+'</tbody></table></div><small class="ad6-hint">EST hanya informasi pembanding. Total dihitung dari nominal aktual, bukan EST.</small></div>';
+ return'<div class="ad6-preview"><b>Pratinjau '+esc(S.file)+'</b><div class="ad6-preview-kpis"><span>Nominal aktual<strong>'+money(total)+'</strong></span><span>Tetap<strong>'+money(sum('tetap'))+'</strong></span><span>Variabel<strong>'+money(sum('variabel'))+'</strong></span><span>Investasi<strong>'+money(sum('investasi'))+'</strong></span></div><div class="ad6-preview-table"><table><thead><tr><th>Rincian</th><th>Kelompok</th><th>Nominal Kolom C</th><th>Nominal Kolom D</th><th>Total C+D</th></tr></thead><tbody>'+S.preview.map(function(x){return'<tr><td>'+esc(x.label)+'</td><td>'+({tetap:'Tetap',variabel:'Variabel',investasi:'Investasi'}[x.kind])+'</td><td>'+money(x.estimate)+'</td><td>'+money(x.amount)+'</td></tr>'}).join('')+'</tbody></table></div><small class="ad6-hint">Kolom C dan D dijumlahkan sebagai nominal biaya. Rincian promosi dan investasi di kolom M dihitung dari detail, bukan subtotal.</small></div>';
 }
 function render(host){
  var rows=S.rows,period=S.period,sum=function(k){return rows.filter(function(x){return x.kind===k}).reduce(function(a,x){return a+x.amount},0)},fixed=sum('tetap'),variable=sum('variabel'),investment=sum('investasi'),operating=fixed+variable,total=operating+investment;
@@ -41,12 +41,12 @@ async function parseFile(file){
  var a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true}),out=[],side='';
  a.forEach(function(r,i){
   var sideHeader=clean(r[10]).toUpperCase();if(sideHeader.indexOf('PENGELUARAN PROMOSI')>=0)side='promosi';if(sideHeader.indexOf('BELANJA INVESTASI')>=0)side='investasi';
-  var label=clean(r[1]),actual=n(r[3]),estimate=n(r[2]),rowNo=i+1;
-  if(label&&label.toUpperCase()!=='JENIS'&&label.toUpperCase()!=='TOTAL'&&actual>0)out.push({label:label,section:'BIAYA OPERASIONAL',rowNo:rowNo,estimate:estimate,amount:actual,kind:classify(label)});
+  var label=clean(r[1]),amountC=n(r[2]),amountD=n(r[3]),actual=amountC+amountD,rowNo=i+1;
+  if(label&&label.toUpperCase()!=='JENIS'&&label.toUpperCase()!=='TOTAL'&&actual>0)out.push({label:label,section:'BIAYA OPERASIONAL',rowNo:rowNo,estimate:0,amount:actual,amountC:amountC,amountD:amountD,kind:classify(label)});
   var sideItem=clean(r[11]),sideAmount=n(r[12]);
-  if(sideItem&&sideAmount>0)out.push({label:sideItem,section:side==='promosi'?'PENGELUARAN PROMOSI':'BELANJA INVESTASI',rowNo:rowNo,estimate:0,amount:sideAmount,kind:side==='investasi'?'investasi':'variabel'});
+  if(sideItem&&sideAmount>0&&!/^(TOTAL|SUBTOTAL|JUMLAH)$/i.test(sideItem))out.push({label:sideItem,section:side==='promosi'?'PENGELUARAN PROMOSI':'BELANJA INVESTASI',rowNo:rowNo,estimate:0,amount:sideAmount,kind:side==='investasi'?'investasi':'variabel'});
  });
- if(!out.length)throw Error('Tidak ada nominal aktual pada kolom D atau rincian promosi/investasi kolom M.');
+ if(!out.length)throw Error('Tidak ada nominal aktual pada kolom C+D atau rincian promosi/investasi kolom M.');
  var seen={};out.forEach(function(x){var k=x.section+'|'+x.label;seen[k]=(seen[k]||0)+1;if(seen[k]>1)x.keyLabel=x.label+' · baris '+x.rowNo;else x.keyLabel=x.label});
  out.period=period;return out;
 }
@@ -59,7 +59,7 @@ async function saveFile(host){
  try{
   var file=S.fileObj;if(!file)throw Error('File sumber tidak tersedia. Pilih ulang file Excel.');
   var buf=await file.arrayBuffer(),hash=await sha256(buf),importedAt=new Date().toISOString(),sourceFile='operational-expense-v1:'+p+':'+hash;
-  var rows=S.preview.map(function(x){return{brand_id:BRAND,source_period:p,source_file:sourceFile,section:x.section,item_name:x.keyLabel,amount:x.amount,quantity_text:null,notes:'Impor ringkasan pengeluaran · '+x.section,raw_data:{version:1,original_file:S.file,file_sha256:hash,imported_at:importedAt,source_sheet:'B OPERASIONAL',source_row:x.rowNo,item_label:x.label,estimate_omset:x.estimate,actual_amount:x.amount,source_amount_column:x.section==='BIAYA OPERASIONAL'?'D':'M',cost_type:x.kind}}});
+  var rows=S.preview.map(function(x){return{brand_id:BRAND,source_period:p,source_file:sourceFile,section:x.section,item_name:x.keyLabel,amount:x.amount,quantity_text:null,notes:'Impor ringkasan pengeluaran · '+x.section,raw_data:{version:1,original_file:S.file,file_sha256:hash,imported_at:importedAt,source_sheet:'B OPERASIONAL',source_row:x.rowNo,item_label:x.label,estimate_omset:x.estimate,actual_amount:x.amount,source_amount_column:x.section==='BIAYA OPERASIONAL'?'C+D':'M',source_amount_c:x.amountC||0,source_amount_d:x.amountD||0,cost_type:x.kind}}});
   if(!db())throw Error('Koneksi database belum siap. Refresh halaman setelah login.');
   var result=await db().from('offline_ops_history').upsert(rows,{onConflict:'brand_id,source_file,section,item_name'});if(result.error)throw result.error;
   if(S.periods.indexOf(p)<0)S.periods.push(p);S.periods.sort().reverse();S.period=p.slice(0,7);
