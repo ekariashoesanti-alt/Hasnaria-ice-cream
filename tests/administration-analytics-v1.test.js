@@ -107,3 +107,14 @@ test('Monthly fixed and variable cost structure uses actual expense detail and r
  assert.match(admin,/S\.monthlyStructure\.push/);
  assert.match(admin,/ui_administration_detail_v1/);
 });
+
+test('October operational workbook history is merged into period options, KPIs, donut, trend and fixed-variable table',()=>{
+ const admin=fs.readFileSync('administration-v1.js','utf8');
+ assert.match(admin,/offline_ops_history/);
+ assert.match(admin,/opsMode/);
+ assert.match(admin,/category_label/);
+ assert.match(admin,/monthly\[p\]=total/);
+ assert.match(admin,/structure\[p\]=\{period:p,fixed:0,variable:0\}/);
+ assert.match(admin,/S\.overview=\{admin_amount:total/);
+ assert.match(admin,/S\.periods=Object\.keys\(seen\)\.sort\(\)\.reverse\(\)/);
+});
