@@ -79,14 +79,14 @@ function render(){
 async function loadPeriods(){
  var q=await db().rpc('get_ui_period_catalog_fast_v1',{p_brand:BRAND,p_module:'administrasi'});
  if(q.error)throw q.error;var base=q.data||[],ops=await db().from('offline_ops_history').select('source_period').eq('brand_id',BRAND).order('source_period',{ascending:false}).limit(2000);if(ops.error)throw ops.error;var seen={};base.forEach(function(x){var k=key(x.period_start||x.period_key);if(k)seen[k]=x});(ops.data||[]).forEach(function(x){var k=key(x.source_period);if(k&&!seen[k])seen[k]={period_start:k+'-01'} });S.periods=Object.keys(seen).sort().reverse().map(function(k){return seen[k]});
- if(!S.period||!S.periods.some(function(x){return key(x.period_start||x.period_key)===S.period}))S.period=S.periods.length?key(S.periods[0].period_start||S.periods[0].period_key):'';
+ var selected=S.period||key((getHost()&&getHost().querySelector('#ad5Period')||{}).value);if(selected&&S.periods.some(function(x){return key(x.period_start||x.period_key)===selected}))S.period=selected;else if(selected&&!S.periods.length)S.period=selected;else if(!selected)S.period=S.periods.length?key(S.periods[0].period_start||S.periods[0].period_key):'';
 }
 async function loadSummary(force){
  if(S.loading&&!force)return;var seq=++S.seq;S.loading=true;S.error='';render();
  try{
    if(!S.periods.length||force)await loadPeriods();
    if(seq!==S.seq)return;
-   if(!S.period){S.overview=null;S.chart=[];return}
+   if(!S.period){var selectedEl=getHost()&&getHost().querySelector('#ad5Period');if(selectedEl)S.period=key(selectedEl.value)}if(!S.period){S.overview=null;S.chart=[];return}
    var month=S.period+'-01';
    var trendStart=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-12,1)).toISOString().slice(0,10);
    var pair=await Promise.all([
