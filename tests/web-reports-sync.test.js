@@ -85,7 +85,7 @@ function harness(file, handlerName) {
     from(name) {
       const args = {};
       const query = {
-        select() { return this; }, eq(key, value) { args[key] = value; return this; }, order() { return this; }, limit() { return this; },
+        select() { return this; }, eq(key, value) { args[key] = value; return this; }, gte(key, value) { args['gte_'+key] = value; return this; }, lte(key, value) { args['lte_'+key] = value; return this; }, order() { return this; }, limit() { return this; },
         then(resolve, reject) {
           calls.push({ name, args, kind: 'select' });
           const payload = clone(data[name]), failed = control.fail, gate = control.gate;

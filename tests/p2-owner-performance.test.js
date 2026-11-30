@@ -57,9 +57,9 @@ assert.match(index, /\/app\.js\?v=p075/,
   'application runtime must be cache-busted');
 assert.match(index, /\/nav-patch\.js\?v=16/,
   'navigation runtime must be cache-busted');
-assert.doesNotMatch(shell, /\/administration-v1\.js\?v=7/,
+assert.doesNotMatch(shell, /\/administration-v1\.js\?v=9/,
   'standalone Administration runtime must not be loaded by Owner shell');
-assert.match(operational, /\/administration-v1\.js\?v=7/,
+assert.match(operational, /\/administration-v1\.js\?v=9/,
   'Pengeluaran must load the cache-busted Administration report runtime');
 assert.match(buildIndex, /owner-shell-guard\.js\?v=18/,
   'production Owner shell must be cache-busted');

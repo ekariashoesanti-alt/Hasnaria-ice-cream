@@ -89,3 +89,12 @@
 }
 @media(max-width:900px){:is(#administrasi, #opExpensesHost) .ad5-cards{grid-template-columns:repeat(2,minmax(0,1fr))}:is(#administrasi, #opExpensesHost) .ad5-grid{grid-template-columns:1fr}}
 @media(max-width:600px){:is(#administrasi, #opExpensesHost) .ad5-head{flex-direction:column}:is(#administrasi, #opExpensesHost) .ad5-period,:is(#administrasi, #opExpensesHost) .ad5-period label,:is(#administrasi, #opExpensesHost) .ad5-period select{width:100%}:is(#administrasi, #opExpensesHost) .ad5-cards{grid-template-columns:1fr 1fr}:is(#administrasi, #opExpensesHost) .ad5-flow{grid-template-columns:1fr}:is(#administrasi, #opExpensesHost) .ad5-flow i{transform:rotate(90deg);text-align:center}:is(#administrasi, #opExpensesHost) .ad5-cta button{width:100%}:is(#administrasi, #opExpensesHost) .ad5-modal-backdrop{padding:7px}:is(#administrasi, #opExpensesHost) .ad5-modal{width:100%;max-height:95vh;border-radius:12px}}
+
+:is(#administrasi, #opExpensesHost) .ad5-structure-panel{margin-bottom:12px}
+:is(#administrasi, #opExpensesHost) .ad5-structure-summary{display:flex;gap:18px;flex-wrap:wrap;padding:9px 2px 10px;font-size:8px;color:#718179}
+:is(#administrasi, #opExpensesHost) .ad5-structure-summary b{color:#173f34;margin-left:5px;font-size:9px}
+:is(#administrasi, #opExpensesHost) .ad5-structure-wrap{max-height:260px}
+:is(#administrasi, #opExpensesHost) .ad5-structure-table{min-width:560px}
+:is(#administrasi, #opExpensesHost) .ad5-structure-table th.num,:is(#administrasi, #opExpensesHost) .ad5-structure-table td.num{text-align:right;white-space:nowrap}
+:is(#administrasi, #opExpensesHost) .ad5-structure-table tfoot th{position:sticky;bottom:0;background:#edf6f1;color:#173f34;border-top:1px solid #dce9e2}
+:is(#administrasi, #opExpensesHost) .ad5-structure-note{display:block;margin-top:8px;color:#82918a;font-size:7.5px;line-height:1.45}
