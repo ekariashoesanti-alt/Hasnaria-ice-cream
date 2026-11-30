@@ -4,7 +4,7 @@ if(window.__HASNARIA_ADMIN_V2&&typeof window.__HASNARIA_ADMIN_V2.mount==='functi
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-var S={periods:[],period:'',overview:null,chart:[],trend:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,hostId:'administrasi'};
+var S={periods:[],period:'',overview:null,chart:[],trend:[],monthlyStructure:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,hostId:'administrasi'};
 
 function db(){return window.__HASNARIA_DB}
 function getHost(){return document.getElementById(S.hostId||'administrasi')}
@@ -36,6 +36,15 @@ function cumulativeTrendMarkup(){
  var points=rows.map(function(r,i){g.push('<text x="'+xp(i)+'" y="'+(H-10)+'" text-anchor="middle" fill="#718179" font-size="9">'+esc(r.period.slice(5,7)+'/'+r.period.slice(2,4))+'</text>');return xp(i)+','+yp(r.cumulative)});
  return'<svg class="ad5-cumulative-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tren kumulatif pengeluaran 12 bulan"><g>'+g.join('')+'</g><polyline points="'+points.join(' ')+'" fill="none" stroke="#176b55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'+rows.map(function(r,i){return'<circle cx="'+xp(i)+'" cy="'+yp(r.cumulative)+'" r="4" fill="#176b55"><title>'+esc(monthLabel(r.period)+' · Bulan ini: '+money(r.total)+' · Kumulatif: '+money(r.cumulative))+'</title></circle>'}).join('')+'</svg><div class="ad5-cumulative-summary"><span>Pengeluaran bulan terpilih <b>'+money(rows[rows.length-1].total)+'</b></span><span>Akumulasi 12 bulan <b>'+money(rows[rows.length-1].cumulative)+'</b></span></div>';
 }
+function fixedCost(item,category){
+ var s=String((item||'')+' '+(category||'')).toUpperCase();
+ return /BIAYA KARYAWAN|GAJI|SEWA|INTERNET|LANGGANAN|MAJOO|ADMINISTRASI|PAYROLL/.test(s);
+}
+function monthlyStructureMarkup(){
+ if(!S.monthlyStructure.length)return'<div class="ad5-empty">Belum ada data bulanan untuk struktur biaya.</div>';
+ var rows=S.monthlyStructure,tf=rows.reduce(function(a,x){return a+x.fixed},0),tv=rows.reduce(function(a,x){return a+x.variable},0);
+ return'<div class="ad5-structure-summary"><span>Akumulasi Fix Cost <b>'+money(tf)+'</b></span><span>Akumulasi Variable Cost <b>'+money(tv)+'</b></span></div><div class="ad5-table-wrap ad5-structure-wrap"><table class="ad5-table ad5-structure-table"><thead><tr><th>Bulan</th><th class="num">Fix Cost</th><th class="num">Variable Cost</th><th class="num">Total Biaya</th></tr></thead><tbody>'+rows.map(function(x){return'<tr><td><b>'+esc(monthLabel(x.period))+'</b></td><td class="num">'+money(x.fixed)+'</td><td class="num">'+money(x.variable)+'</td><td class="num"><b>'+money(x.fixed+x.variable)+'</b></td></tr>'}).join('')+'</tbody><tfoot><tr><th>Total 12 Bulan</th><th class="num">'+money(tf)+'</th><th class="num">'+money(tv)+'</th><th class="num">'+money(tf+tv)+'</th></tr></tfoot></table></div><small class="ad5-structure-note">Klasifikasi: karyawan/gaji, sewa, internet, langganan, Majoo, dan administrasi sebagai Fix Cost; item lainnya sebagai Variable Cost.</small>';
+}
 function detailTable(){
  if(S.detailLoading)return'<div class="ad5-empty">Memuat detail transaksi…</div>';
  if(S.detailError)return'<div class="ad5-error">'+esc(S.detailError)+'</div>';
@@ -61,7 +70,7 @@ function render(){
      card('Sinkron Keuangan',S.loading&&!S.overview?'…':(sync?'OK':'Periksa'),sync?'jurnal sesuai sumber':'butuh rekonsiliasi',sync?'sync':'warn')+
    '</div>'+
    '<div class="ad5-grid"><article class="ad5-panel"><div class="ad5-panel-head"><div><h3>Komposisi Pengeluaran</h3><p>Nominal per kategori pada periode terpilih.</p></div></div>'+chartMarkup()+'</article><article class="ad5-panel"><div class="ad5-panel-head"><div><h3>Alur Data</h3><p>Administrasi bukan input keuangan kedua.</p></div></div><div class="ad5-flow"><div><span>1</span><b>Pembelian</b><small>transaksi sumber</small></div><i>→</i><div><span>2</span><b>Pengeluaran</b><small>non-stock</small></div><i>→</i><div><span>3</span><b>Keuangan</b><small>jurnal otomatis</small></div></div><div class="ad5-sync '+(sync?'ok':'warn')+'"><span>Status periode</span><b>'+(sync?'TERSINKRON':'PERLU PERIKSA')+'</b></div></article></div>'+
-   '<article class="ad5-panel ad5-trend-panel"><div class="ad5-panel-head"><div><h3>Tren Total Pengeluaran Kumulatif</h3><p>Akumulasi berjalan 12 bulan berdasarkan sumber transaksi Pengeluaran.</p></div></div>'+cumulativeTrendMarkup()+'</article>'+
+   '<article class="ad5-panel ad5-trend-panel"><div class="ad5-panel-head"><div><h3>Tren Pengeluaran Bulanan (Akumulasi)</h3><p>Akumulasi pengeluaran berjalan selama 12 bulan.</p></div></div>'+cumulativeTrendMarkup()+'</article>'+'<article class="ad5-panel ad5-structure-panel"><div class="ad5-panel-head"><div><h3>Struktur Biaya Fix Cost vs Variable Cost</h3><p>Perbandingan biaya tetap dan variabel per bulan.</p></div></div>'+monthlyStructureMarkup()+'</article>'+
    '<div class="ad5-cta"><div><b>'+n(v.admin_rows).toLocaleString('id-ID')+' transaksi · '+esc(monthLabel(S.period))+'</b><span>Detail transaksi tidak memenuhi halaman utama.</span></div><button type="button" class="primary" data-ad5-detail="1">Lihat Detail Pengeluaran</button></div>'+
    modalMarkup()+
  '</section>';
@@ -83,15 +92,15 @@ async function loadSummary(force){
    var pair=await Promise.all([
      db().from('ui_administration_overview_v1').select('*').eq('brand_id',BRAND).eq('period_month',month).limit(1),
      db().from('ui_administration_category_chart_v1').select('category,admin_rows,amount').eq('brand_id',BRAND).eq('period_month',month).order('amount',{ascending:false}),
-     db().from('ui_administration_overview_v1').select('period_month,admin_amount,admin_rows').eq('brand_id',BRAND).gte('period_month',trendStart).lte('period_month',month).order('period_month',{ascending:true})
+     db().from('ui_administration_detail_v1').select('period_month,item_name,expense_category,total_amount').eq('brand_id',BRAND).gte('period_month',trendStart).lte('period_month',month).order('period_month',{ascending:true})
    ]);
    if(seq!==S.seq)return;
    if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;if(pair[2].error)throw pair[2].error;
    S.overview=pair[0].data&&pair[0].data[0]?pair[0].data[0]:null;S.chart=pair[1].data||[];
-   var monthly={};(pair[2].data||[]).forEach(function(x){monthly[String(x.period_month).slice(0,7)]=n(x.admin_amount)});
-   var end=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-1,1)),running=0;S.trend=[];
-   for(var ti=11;ti>=0;ti--){var d=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-ti,1)),p=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'),amount=monthly[p]||0;running+=amount;S.trend.push({period:p,total:amount,cumulative:running})}
- }catch(e){if(seq!==S.seq)return;S.overview=null;S.chart=[];S.trend=[];S.error='Gagal memuat Administrasi: '+(e&&e.message?e.message:String(e))}
+   var monthly={},structure={};(pair[2].data||[]).forEach(function(x){var p=String(x.period_month||'').slice(0,7);if(!p)return;var amount=n(x.total_amount);monthly[p]=(monthly[p]||0)+amount;if(!structure[p])structure[p]={period:p,fixed:0,variable:0};if(fixedCost(x.item_name,x.expense_category))structure[p].fixed+=amount;else structure[p].variable+=amount});
+   var end=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-1,1)),running=0;S.trend=[];S.monthlyStructure=[];
+   for(var ti=11;ti>=0;ti--){var d=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-ti,1)),p=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'),amount=monthly[p]||0;running+=amount;S.trend.push({period:p,total:amount,cumulative:running});S.monthlyStructure.push(structure[p]||{period:p,fixed:0,variable:0})}
+ }catch(e){if(seq!==S.seq)return;S.overview=null;S.chart=[];S.trend=[];S.monthlyStructure=[];S.error='Gagal memuat Administrasi: '+(e&&e.message?e.message:String(e))}
  finally{if(seq===S.seq){S.loading=false;render()}}
 }
 async function loadDetail(){
@@ -110,7 +119,7 @@ function bind(h){
    if(detail){S.detailOpen=true;loadDetail();return}
  };
  h.onchange=function(e){
-   if(e.target&&e.target.id==='ad5Period'){S.period=key(e.target.value);S.overview=null;S.chart=[];S.trend=[];S.detail=[];S.detailOpen=false;loadSummary(false)}
+   if(e.target&&e.target.id==='ad5Period'){S.period=key(e.target.value);S.overview=null;S.chart=[];S.trend=[];S.monthlyStructure=[];S.detail=[];S.detailOpen=false;loadSummary(false)}
  };
  h.onkeydown=function(e){if(e.key==='Escape'&&S.detailOpen){S.detailOpen=false;render()}};
 }
