@@ -153,7 +153,7 @@ async function syncReport(){
      var selected=S.periods.find(function(x){return key(x.period_start||x.period_key)===p});
      periods=periods.concat([selected||{period_start:p+'-01'}]);
    }
-   var oldOverview=S.overview||{},nextOverview=overview||{},changed=n(oldOverview.admin_amount)!==n(nextOverview.admin_amount)||n(oldOverview.admin_rows)!==n(nextOverview.admin_rows)||n(oldOverview.category_count)!==n(nextOverview.category_count);
+   var oldOverview=S.overview||{},nextOverview=overview||{},changed=!!S.overview&&(n(oldOverview.admin_amount)!==n(nextOverview.admin_amount)||n(oldOverview.admin_rows)!==n(nextOverview.admin_rows)||n(oldOverview.category_count)!==n(nextOverview.category_count));
    S.overview=overview;S.chart=chart;S.periods=periods;S.detail=[];S.detailError='';S.error='';
    if(changed)render();
  }finally{S.syncing=false}
