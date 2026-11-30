@@ -109,8 +109,7 @@ async function loadSummary(force){
 async function loadDetail(){
  if(!S.period||S.detailLoading)return;S.detailLoading=true;S.detailError='';S.detail=[];render();
  try{
-   var q=await db().from('ui_administration_detail_v1').select('*').eq('brand_id',BRAND).eq('period_month',S.period+'-01').order('purchase_date',{ascending:false});
-   if(q.error)throw q.error;S.detail=q.data||[];
+   if(S.opsMode){var oq=await db().from('offline_ops_history').select('source_period,section,item_name,amount,raw_data').eq('brand_id',BRAND).eq('source_period',S.period+'-01').order('item_name');if(oq.error)throw oq.error;S.detail=(oq.data||[]).map(function(x){var d=x.raw_data||{};return{purchase_date:null,item_name:d.item_label||x.item_name,expense_category:d.category_label||x.section,total_amount:n(x.amount),notes:d.source_amount_column||'Workbook Operasional',journal_status:'Riwayat'}})}else{var q=await db().from('ui_administration_detail_v1').select('*').eq('brand_id',BRAND).eq('period_month',S.period+'-01').order('purchase_date',{ascending:false});if(q.error)throw q.error;S.detail=q.data||[]}
  }catch(e){S.detailError=e&&e.message?e.message:String(e)}
  finally{S.detailLoading=false;render()}
 }
