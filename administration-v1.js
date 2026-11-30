@@ -4,7 +4,7 @@ if(window.__HASNARIA_ADMIN_V2&&typeof window.__HASNARIA_ADMIN_V2.mount==='functi
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-var S={periods:[],period:'',overview:null,chart:[],trend:[],monthlyStructure:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,hostId:'administrasi'};
+var S={periods:[],period:'',overview:null,chart:[],trend:[],monthlyStructure:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,opsMode:false,hostId:'administrasi'};
 
 function db(){return window.__HASNARIA_DB}
 function getHost(){return document.getElementById(S.hostId||'administrasi')}
@@ -59,15 +59,15 @@ function modalMarkup(){
 }
 function render(){
  var h=getHost();if(!h)return;ensureCss();
- var v=S.overview||{},sync=v.sync_ok===true;
+ var v=S.overview||{},sync=v.sync_ok===true,opsMode=S.opsMode;
  h.innerHTML='<section class="ad5-shell">'+
-   '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Pengeluaran operasional non-inventory. Nilai berasal dari Pembelian, tidak mengubah stok, dan otomatis masuk Keuangan.</p></div><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div>'+
+   '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Ringkasan biaya operasional dan investasi berdasarkan sumber periode terpilih. Data riwayat operasional terpisah dari jurnal dan stok.</p></div><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div>'+
    (S.error?'<div class="ad5-error">'+esc(S.error)+'</div>':'')+
    '<div class="ad5-cards">'+
      card('Total Pengeluaran',S.loading&&!S.overview?'…':money(v.admin_amount),n(v.admin_rows).toLocaleString('id-ID')+' transaksi','total')+
      card('Kategori',S.loading&&!S.overview?'…':n(v.category_count).toLocaleString('id-ID'),'kategori pengeluaran','category')+
      card('Transaksi',S.loading&&!S.overview?'…':n(v.admin_rows).toLocaleString('id-ID'),cutLabel(),'rows')+
-     card('Sinkron Keuangan',S.loading&&!S.overview?'…':(sync?'OK':'Periksa'),sync?'jurnal sesuai sumber':'butuh rekonsiliasi',sync?'sync':'warn')+
+     card(opsMode?'Sumber Data':'Sinkron Keuangan',S.loading&&!S.overview?'…':(opsMode?'TERSIMPAN':(sync?'OK':'Periksa')),opsMode?'riwayat operasional tersimpan':(sync?'jurnal sesuai sumber':'butuh rekonsiliasi'),opsMode?'sync':(sync?'sync':'warn'))+
    '</div>'+
    '<div class="ad5-grid"><article class="ad5-panel"><div class="ad5-panel-head"><div><h3>Komposisi Pengeluaran</h3><p>Nominal per kategori pada periode terpilih.</p></div></div>'+chartMarkup()+'</article><article class="ad5-panel"><div class="ad5-panel-head"><div><h3>Alur Data</h3><p>Administrasi bukan input keuangan kedua.</p></div></div><div class="ad5-flow"><div><span>1</span><b>Pembelian</b><small>transaksi sumber</small></div><i>→</i><div><span>2</span><b>Pengeluaran</b><small>non-stock</small></div><i>→</i><div><span>3</span><b>Keuangan</b><small>jurnal otomatis</small></div></div><div class="ad5-sync '+(sync?'ok':'warn')+'"><span>Status periode</span><b>'+(sync?'TERSINKRON':'PERLU PERIKSA')+'</b></div></article></div>'+
    '<article class="ad5-panel ad5-trend-panel"><div class="ad5-panel-head"><div><h3>Tren Pengeluaran Bulanan (Akumulasi)</h3><p>Akumulasi pengeluaran berjalan selama 12 bulan.</p></div></div>'+cumulativeTrendMarkup()+'</article>'+'<article class="ad5-panel ad5-structure-panel"><div class="ad5-panel-head"><div><h3>Struktur Biaya Fix Cost vs Variable Cost</h3><p>Perbandingan biaya tetap dan variabel per bulan.</p></div></div>'+monthlyStructureMarkup()+'</article>'+
@@ -78,36 +78,38 @@ function render(){
 }
 async function loadPeriods(){
  var q=await db().rpc('get_ui_period_catalog_fast_v1',{p_brand:BRAND,p_module:'administrasi'});
- if(q.error)throw q.error;S.periods=q.data||[];
- if(!S.period||!S.periods.some(function(x){return key(x.period_start||x.period_key)===S.period}))S.period=S.periods.length?key(S.periods[0].period_start||S.periods[0].period_key):'';
+ if(q.error)throw q.error;var base=q.data||[],ops=await db().from('offline_ops_history').select('source_period').eq('brand_id',BRAND).order('source_period',{ascending:false}).limit(2000);if(ops.error)throw ops.error;var seen={};base.forEach(function(x){var k=key(x.period_start||x.period_key);if(k)seen[k]=x});(ops.data||[]).forEach(function(x){var k=key(x.source_period);if(k&&!seen[k])seen[k]={period_start:k+'-01'} });S.periods=Object.keys(seen).sort().reverse().map(function(k){return seen[k]});
+ var selectedEl=getHost()&&getHost().querySelector('#ad5Period'),globalPeriod=document.getElementById('ad5Period');var selected=S.period||key(selectedEl&&selectedEl.value)||key(globalPeriod&&globalPeriod.value);if(selected&&S.periods.some(function(x){return key(x.period_start||x.period_key)===selected}))S.period=selected;else if(selected&&!S.periods.length)S.period=selected;else if(!selected)S.period=S.periods.length?key(S.periods[0].period_start||S.periods[0].period_key):'';
 }
 async function loadSummary(force){
  if(S.loading&&!force)return;var seq=++S.seq;S.loading=true;S.error='';render();
  try{
    if(!S.periods.length||force)await loadPeriods();
    if(seq!==S.seq)return;
-   if(!S.period){S.overview=null;S.chart=[];return}
+   if(!S.period){var selectedEl=getHost()&&getHost().querySelector('#ad5Period'),globalPeriod=document.getElementById('ad5Period');S.period=key(selectedEl&&selectedEl.value)||key(globalPeriod&&globalPeriod.value)}if(!S.period){S.overview=null;S.chart=[];return}
    var month=S.period+'-01';
    var trendStart=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-12,1)).toISOString().slice(0,10);
    var pair=await Promise.all([
      db().from('ui_administration_overview_v1').select('*').eq('brand_id',BRAND).eq('period_month',month).limit(1),
      db().from('ui_administration_category_chart_v1').select('category,admin_rows,amount').eq('brand_id',BRAND).eq('period_month',month).order('amount',{ascending:false}),
-     db().from('ui_administration_detail_v1').select('period_month,item_name,expense_category,total_amount').eq('brand_id',BRAND).gte('period_month',trendStart).lte('period_month',month).order('period_month',{ascending:true})
+     db().from('ui_administration_detail_v1').select('period_month,item_name,expense_category,total_amount').eq('brand_id',BRAND).gte('period_month',trendStart).lte('period_month',month).order('period_month',{ascending:true}),
+     db().from('offline_ops_history').select('source_period,source_file,section,item_name,amount,raw_data,created_at').eq('brand_id',BRAND).gte('source_period',trendStart).lte('source_period',month).order('source_period',{ascending:true}).limit(5000)
    ]);
    if(seq!==S.seq)return;
-   if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;if(pair[2].error)throw pair[2].error;
+   if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;if(pair[2].error)throw pair[2].error;if(pair[3].error)throw pair[3].error;
+   var opsRows=pair[3].data||[],opsByMonth={};opsRows.forEach(function(x){var k=key(x.source_period);if(!opsByMonth[k])opsByMonth[k]=[];opsByMonth[k].push(x)});S.opsMode=(opsByMonth[S.period]||[]).length>0;
    S.overview=pair[0].data&&pair[0].data[0]?pair[0].data[0]:null;S.chart=pair[1].data||[];
-   var monthly={},structure={};(pair[2].data||[]).forEach(function(x){var p=String(x.period_month||'').slice(0,7);if(!p)return;var amount=n(x.total_amount);monthly[p]=(monthly[p]||0)+amount;if(!structure[p])structure[p]={period:p,fixed:0,variable:0};if(fixedCost(x.item_name,x.expense_category))structure[p].fixed+=amount;else structure[p].variable+=amount});
+   var monthly={},structure={};(pair[2].data||[]).forEach(function(x){var p=key(x.period_month);if(!p)return;var amount=n(x.total_amount);monthly[p]=(monthly[p]||0)+amount;if(!structure[p])structure[p]={period:p,fixed:0,variable:0};if(fixedCost(x.item_name,x.expense_category))structure[p].fixed+=amount;else structure[p].variable+=amount});
+   Object.keys(opsByMonth).forEach(function(p){var rr=opsByMonth[p],total=rr.reduce(function(a,x){return a+n(x.amount)},0),cat={};monthly[p]=total;structure[p]={period:p,fixed:0,variable:0};rr.forEach(function(x){var d=x.raw_data||{},catName=d.category_label||x.item_name||'Operasional',v=n(x.amount);if(!cat[catName])cat[catName]={category:catName,admin_rows:0,amount:0};cat[catName].admin_rows++;cat[catName].amount+=v;if(d.cost_type==='fixed'||d.cost_type==='tetap')structure[p].fixed+=v;else if(d.cost_type!=='investment'&&d.cost_type!=='investasi')structure[p].variable+=v});if(p===S.period){S.overview={admin_amount:total,admin_rows:rr.length,category_count:Object.keys(cat).length,sync_ok:false};S.chart=Object.keys(cat).map(function(k){return cat[k]}).sort(function(a,b){return b.amount-a.amount});S.detail=rr.map(function(x){var d=x.raw_data||{};return{purchase_date:null,item_name:d.item_label||x.item_name,expense_category:d.category_label||x.section,total_amount:n(x.amount),payment_method:'Workbook Operasional',notes:d.source_amount_column||'Sumber workbook',journal_status:'Riwayat'}})}});
    var end=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-1,1)),running=0;S.trend=[];S.monthlyStructure=[];
    for(var ti=11;ti>=0;ti--){var d=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-ti,1)),p=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'),amount=monthly[p]||0;running+=amount;S.trend.push({period:p,total:amount,cumulative:running});S.monthlyStructure.push(structure[p]||{period:p,fixed:0,variable:0})}
- }catch(e){if(seq!==S.seq)return;S.overview=null;S.chart=[];S.trend=[];S.monthlyStructure=[];S.error='Gagal memuat Administrasi: '+(e&&e.message?e.message:String(e))}
+ }catch(e){if(seq!==S.seq)return;S.overview=null;S.chart=[];S.trend=[];S.monthlyStructure=[];S.opsMode=false;S.error='Gagal memuat Administrasi: '+(e&&e.message?e.message:String(e))}
  finally{if(seq===S.seq){S.loading=false;render()}}
 }
 async function loadDetail(){
  if(!S.period||S.detailLoading)return;S.detailLoading=true;S.detailError='';S.detail=[];render();
  try{
-   var q=await db().from('ui_administration_detail_v1').select('*').eq('brand_id',BRAND).eq('period_month',S.period+'-01').order('purchase_date',{ascending:false});
-   if(q.error)throw q.error;S.detail=q.data||[];
+   if(S.opsMode){var oq=await db().from('offline_ops_history').select('source_period,section,item_name,amount,raw_data').eq('brand_id',BRAND).eq('source_period',S.period+'-01').order('item_name');if(oq.error)throw oq.error;S.detail=(oq.data||[]).map(function(x){var d=x.raw_data||{};return{purchase_date:null,item_name:d.item_label||x.item_name,expense_category:d.category_label||x.section,total_amount:n(x.amount),notes:d.source_amount_column||'Workbook Operasional',journal_status:'Riwayat'}})}else{var q=await db().from('ui_administration_detail_v1').select('*').eq('brand_id',BRAND).eq('period_month',S.period+'-01').order('purchase_date',{ascending:false});if(q.error)throw q.error;S.detail=q.data||[]}
  }catch(e){S.detailError=e&&e.message?e.message:String(e)}
  finally{S.detailLoading=false;render()}
 }
@@ -126,13 +128,17 @@ function bind(h){
 async function mount(o){
  S.hostId=o&&o.hostId?String(o.hostId):'administrasi';
  var h=getHost();if(!h||h.classList.contains('hidden'))return;ensureCss();
+ var periodInput=document.getElementById('ad5Period');if(!S.period&&periodInput)S.period=key(periodInput.value);if(S.period&&!S.periods.length)S.periods=[{period_start:S.period+'-01'}];
  if(S.loading)return;
  if(S.overview&&!(o&&o.force)){render();return}
  await loadSummary(!!(o&&o.force));
 }
 function canSyncReport(){var h=getHost(),c=window.__HASNARIA_CONTEXT,s=window.__HASNARIA_DATA_SYNC;return!!(h&&!h.classList.contains('hidden')&&c&&c.role==='owner'&&h.querySelector('.ad5-shell')&&!S.detailOpen&&!S.detailLoading&&s&&s.canRefresh(h,'#ad5Period'))}
 async function syncReport(){
- if(S.loading||S.syncing||!S.period||!db()||!canSyncReport())return;
+ if(S.loading||S.syncing||!db()||!canSyncReport())return;
+ if(!S.period){var selected=getHost()&&getHost().querySelector('#ad5Period'),globalPeriod=document.getElementById('ad5Period');S.period=key(selected&&selected.value)||key(globalPeriod&&globalPeriod.value)||key(S.periods[0]&&(S.periods[0].period_start||S.periods[0].period_key));}
+ if(!S.period){try{await loadPeriods();}catch(e){return;}}
+ if(!S.period)return;
  var p=S.period,seq=S.seq,c=window.__HASNARIA_CONTEXT,h=getHost(),root=h.querySelector('.ad5-shell');S.syncing=true;
  try{
    var all=await Promise.all([
@@ -147,7 +153,7 @@ async function syncReport(){
      var selected=S.periods.find(function(x){return key(x.period_start||x.period_key)===p});
      periods=periods.concat([selected||{period_start:p+'-01'}]);
    }
-   var changed=!!S.error||JSON.stringify([S.overview,S.chart,S.periods])!==JSON.stringify([overview,chart,periods]);
+   var oldOverview=S.overview||{},nextOverview=overview||{},changed=!!S.overview&&(n(oldOverview.admin_amount)!==n(nextOverview.admin_amount)||n(oldOverview.admin_rows)!==n(nextOverview.admin_rows)||n(oldOverview.category_count)!==n(nextOverview.category_count));
    S.overview=overview;S.chart=chart;S.periods=periods;S.detail=[];S.detailError='';S.error='';
    if(changed)render();
  }finally{S.syncing=false}
