@@ -26,6 +26,7 @@ function harness(file, handlerName) {
     ui_administration_overview_v1: [{ admin_amount: 10, admin_rows: 1, category_count: 1, sync_ok: true }],
     ui_administration_category_chart_v1: [{ category: 'Beban Administrasi', admin_rows: 1, amount: 10 }],
     ui_administration_detail_v1: [],
+    offline_ops_history: [],
     finance_journal_view_v1: [{ entry_date: '2026-10-01', debit: 10, credit: 0, account_code: '6100' }]
   };
   function element(id) {
