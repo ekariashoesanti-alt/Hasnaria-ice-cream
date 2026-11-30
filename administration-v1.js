@@ -128,6 +128,7 @@ function bind(h){
 async function mount(o){
  S.hostId=o&&o.hostId?String(o.hostId):'administrasi';
  var h=getHost();if(!h||h.classList.contains('hidden'))return;ensureCss();
+ var periodInput=document.getElementById('ad5Period');if(!S.period&&periodInput)S.period=key(periodInput.value);if(S.period&&!S.periods.length)S.periods=[{period_start:S.period+'-01'}];
  if(S.loading)return;
  if(S.overview&&!(o&&o.force)){render();return}
  await loadSummary(!!(o&&o.force));
