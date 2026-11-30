@@ -134,7 +134,10 @@ async function mount(o){
 }
 function canSyncReport(){var h=getHost(),c=window.__HASNARIA_CONTEXT,s=window.__HASNARIA_DATA_SYNC;return!!(h&&!h.classList.contains('hidden')&&c&&c.role==='owner'&&h.querySelector('.ad5-shell')&&!S.detailOpen&&!S.detailLoading&&s&&s.canRefresh(h,'#ad5Period'))}
 async function syncReport(){
- if(S.loading||S.syncing||!S.period||!db()||!canSyncReport())return;
+ if(S.loading||S.syncing||!db()||!canSyncReport())return;
+ if(!S.period){var selected=getHost()&&getHost().querySelector('#ad5Period');S.period=key(selected&&selected.value)||key(S.periods[0]&&(S.periods[0].period_start||S.periods[0].period_key));}
+ if(!S.period){try{await loadPeriods();}catch(e){return;}}
+ if(!S.period)return;
  var p=S.period,seq=S.seq,c=window.__HASNARIA_CONTEXT,h=getHost(),root=h.querySelector('.ad5-shell');S.syncing=true;
  try{
    var all=await Promise.all([
