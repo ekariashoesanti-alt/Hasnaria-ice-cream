@@ -4,8 +4,8 @@ const js=fs.readFileSync('administration-analytics-v1.js','utf8');
 const css=fs.readFileSync('administration-analytics-v1.css','utf8');
 const admin=fs.readFileSync('administration-v1.js','utf8');
 test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V9 assets',()=>{
- assert.match(admin,/administration-analytics-v1\.js\?v=9/);
- assert.match(admin,/administration-analytics-v1\.css\?v=7/);
+ assert.match(admin,/administration-analytics-v1\\.js\\?v=10/);
+ assert.match(admin,/administration-analytics-v1\\.css\\?v=8/);
  assert.match(js,/HOST='administrasi'/);
  assert.ok(js.includes("document.getElementById('opExpensesHost')||document.getElementById(HOST)"));
  assert.ok(js.includes('p=S.period||sel.value'));
@@ -22,12 +22,12 @@ test('Expense analytics separates fixed, variable and investment costs and build
  assert.match(js,/Biaya Variabel/);
  assert.match(js,/Belanja Investasi/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
- assert.match(admin,/Tren Total Pengeluaran Kumulatif/);
+ assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
 });
 test('Workbook parser uses B OPERASIONAL actual column D and side detail column M',()=>{
  assert.match(js,/B OPERASIONAL/);
- assert.match(js,/actual=n\(r\[3\]\)/);
- assert.match(js,/estimate=n\(r\[2\]\)/);
+ assert.match(js,/amountC=n\(r\[2\]\),amountD=n\(r\[3\]\),actual=amountC\+amountD/);
+ assert.match(js,/estimate:0,amount:actual,amountC:amountC,amountD:amountD/);
  assert.match(js,/sideHeader=clean\(r\[10\]\)/);
  assert.match(js,/sideItem=clean\(r\[11\]\),sideAmount=n\(r\[12\]\)/);
  assert.match(js,/estimate_omset/);
@@ -73,13 +73,13 @@ test('October workbook mapping keeps EST separate and reconciles the actual sour
  const parsed=await context.window.__HASNARIA_ADMIN_ANALYTICS_V1.parseFile({name:'BIAYA OKTOBER 2026.xlsx',arrayBuffer:async()=>new ArrayBuffer(1)});
  const sum=k=>parsed.filter(x=>x.kind===k).reduce((a,x)=>a+x.amount,0);
  assert.equal(parsed.period,'2026-10-01');
- assert.equal(parsed.length,9);
- assert.equal(sum('tetap'),7633000);
- assert.equal(sum('variabel'),1500000);
+ assert.equal(parsed.length,13);
+ assert.equal(sum('tetap'),7763000);
+ assert.equal(sum('variabel'),6326234);
  assert.equal(sum('investasi'),695000);
- assert.equal(sum('tetap')+sum('variabel')+sum('investasi'),9828000);
- assert.equal(parsed.some(x=>x.label==='BELANJA BAHAN'),false,'EST-only summary is not treated as actual spend');
- assert.equal(parsed.some(x=>x.label==='BIAYA PROMOSI'),false,'EST-only promotion summary is not counted with promo detail');
+ assert.equal(sum('tetap')+sum('variabel')+sum('investasi'),14784234);
+ assert.equal(parsed.some(x=>x.label==='BELANJA BAHAN'),true,'Kolom C dan D sama-sama nominal aktual');
+ assert.equal(parsed.some(x=>x.label==='BIAYA PROMOSI'),true,'Nominal biaya promosi di kolom C dipertahankan terpisah dari detail promosi kolom M');
 });
 
 test('Selected-month composition uses all purchase-expense categories in a pie chart',()=>{
@@ -91,7 +91,7 @@ test('Selected-month composition uses all purchase-expense categories in a pie c
 });
 test('Monthly trend is a 12-month cumulative total from the same Pengeluaran source',()=>{
  assert.match(admin,/function cumulativeTrendMarkup\(\)/);
- assert.match(admin,/ui_administration_overview_v1/);
+ assert.match(admin,/ui_administration_detail_v1/);
  assert.match(admin,/running\+=amount/);
  assert.match(admin,/cumulative:running/);
  assert.match(admin,/Tren Total Pengeluaran Kumulatif/);
@@ -99,3 +99,5 @@ test('Monthly trend is a 12-month cumulative total from the same Pengeluaran sou
  assert.match(admin,/Kumulatif:/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
 });
+
+test('Monthly fixed and variable cost structure uses actual expense detail and renders a 12-month table',()=>{\n assert.match(admin,/function fixedCost\(item,category\)/);\n assert.match(admin,/function monthlyStructureMarkup\(\)/);\n assert.match(admin,/Struktur Biaya Fix Cost vs Variable Cost/);\n assert.match(admin,/S\.monthlyStructure\.push/);\n assert.match(admin,/ui_administration_detail_v1/);\n});\n
