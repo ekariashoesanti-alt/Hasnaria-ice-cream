@@ -94,7 +94,7 @@ test('Monthly trend is a 12-month cumulative total from the same Pengeluaran sou
  assert.match(admin,/ui_administration_detail_v1/);
  assert.match(admin,/running\+=amount/);
  assert.match(admin,/cumulative:running/);
- assert.match(admin,/Tren Total Pengeluaran Kumulatif/);
+ assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
  assert.match(admin,/Bulan ini:/);
  assert.match(admin,/Kumulatif:/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
@@ -106,4 +106,4 @@ test('Monthly fixed and variable cost structure uses actual expense detail and r
  assert.match(admin,/Struktur Biaya Fix Cost vs Variable Cost/);
  assert.match(admin,/S\.monthlyStructure\.push/);
  assert.match(admin,/ui_administration_detail_v1/);
-});\n
+});
