@@ -281,6 +281,10 @@ function harness(file, handlerName) {
   assert.match(operational.rendered, /Rp250/, 'investment is excluded from fixed plus variable cost totals');
   assert.match(operational.rendered, /Investasi terpisah/, 'investment has its own visible monthly structure column');
   assert.match(operational.rendered, /Rp50/, 'investment amount is shown separately from operating costs');
+  const legacyOverviewReads = operational.calls.filter(call => call.name === 'ui_administration_overview_v1').length;
+  await operational.refresh(); await operational.settle();
+  assert.match(operational.rendered, /Rp300/, 'background refresh preserves the operational-source summary instead of reverting cards to legacy zero values');
+  assert.equal(operational.calls.filter(call => call.name === 'ui_administration_overview_v1').length, legacyOverviewReads, 'operational-source mode skips the legacy background refresh');
   operational.openModal(); await operational.settle();
   assert.match(operational.rendered, /Rp300/, 'detail totals reconcile to the selected latest import');
   assert.doesNotMatch(operational.rendered, /Old/, 'detail modal excludes rows from superseded imports');
