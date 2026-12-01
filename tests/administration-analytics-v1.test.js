@@ -169,3 +169,11 @@ test('Pengeluaran retains exactly the four agreed analytics panels while adding 
  assert.match(admin,/Analisis Efisiensi Pengeluaran/);
  assert.match(admin,/ad5-grid/);
 });
+
+test('Pengeluaran period dropdown falls back to source tables when catalog RPC fails',()=>{
+ assert.match(admin,/var base=\[\],q=null;try\{q=await db\(\)\.rpc\('get_ui_period_catalog_fast_v1'/);
+ assert.match(admin,/if\(q&&!q\.error&&Array\.isArray\(q\.data\)\)base=q\.data/);
+ assert.match(admin,/from\('offline_ops_history'\)\.select\('source_period'\)/);
+ assert.match(admin,/from\('expenses'\)\.select\('expense_date'\)/);
+ assert.match(admin,/Object\.keys\(seen\)\.sort\(\)\.reverse\(\)/);
+});
