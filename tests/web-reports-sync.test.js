@@ -89,7 +89,7 @@ function harness(file, handlerName) {
         select() { return this; }, eq(key, value) { args[key] = value; return this; }, gte(key, value) { args['gte_'+key] = value; return this; }, lte(key, value) { args['lte_'+key] = value; return this; }, order() { return this; }, limit() { return this; },
         then(resolve, reject) {
           calls.push({ name, args, kind: 'select' });
-          const payload = clone(data[name]), failed = control.fail, gate = control.gate;
+          const payload = clone(data[name]), failed = control.fail || control.failTable === name, gate = control.gate;
           return (async () => {
             if (gate) await gate.promise;
             return failed ? { error: new Error('Read unavailable') } : { data: payload };
@@ -263,6 +263,7 @@ function harness(file, handlerName) {
     assert.match(race.rendered, /September 2026/, file + ': selected period remains unchanged by an older read');
   }
   const operational = harness('administration-v1.js', 'owner-administration-report');
+  operational.control.failTable = 'ui_administration_detail_v1'; // Legacy view may fail while the canonical operational source remains readable.
   operational.data.offline_ops_history = [
     { source_period: '2026-10-01', source_file: 'old-import', amount: 999, item_name: 'Old', created_at: '2026-11-29T08:00:00Z', raw_data: { item_label: 'Old', category_label: 'Lama', cost_type: 'variable', imported_at: '2026-11-29T08:00:00Z' } },
     { source_period: '2026-10-01', source_file: 'latest-import', amount: 100, item_name: 'Gaji', created_at: '2026-11-30T08:00:00Z', raw_data: { item_label: 'Gaji', category_label: 'Biaya karyawan', cost_type: 'fixed', imported_at: '2026-11-30T08:00:00Z' } },
@@ -270,6 +271,7 @@ function harness(file, handlerName) {
     { source_period: '2026-10-01', source_file: 'latest-import', amount: 50, item_name: 'Meja', created_at: '2026-11-30T08:00:00Z', raw_data: { item_label: 'Meja', category_label: 'Investasi', cost_type: 'investment', imported_at: '2026-11-30T08:00:00Z' } }
   ];
   await operational.start();
+  assert.doesNotMatch(operational.rendered, /Gagal memuat Administrasi/, 'legacy detail-view failure does not block canonical operational-source reporting');
   assert.match(operational.rendered, /Workbook/, 'operational history explains the workbook source instead of the purchase-to-finance journal flow');
   assert.match(operational.rendered, /TERSIMPAN/, 'operational history status is shown as saved, not needing reconciliation');
   assert.match(operational.rendered, /Rp300/, 'summary selects only the newest import version for the month');
