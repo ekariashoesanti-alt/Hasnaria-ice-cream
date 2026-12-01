@@ -4,7 +4,7 @@ if(window.__HASNARIA_ADMIN_V2&&typeof window.__HASNARIA_ADMIN_V2.mount==='functi
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-var S={periods:[],period:'',dataPeriod:'',overview:null,chart:[],trend:[],monthlyStructure:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,opsMode:false,hostId:'administrasi'};
+var S={periods:[],period:'',dataPeriod:'',overview:null,chart:[],trend:[],monthlyStructure:[],detail:[],loading:false,error:'',detailOpen:false,detailLoading:false,detailError:'',seq:0,syncing:false,opsMode:false,hostId:'administrasi',lastGood:null};
 
 function db(){return window.__HASNARIA_DB}
 function getHost(){return document.getElementById(S.hostId||'administrasi')}
@@ -123,8 +123,10 @@ function latestOpsByMonth(rows){
  Object.keys(latest).forEach(function(p){result[p]=latest[p].rows});
  return result;
 }
+function rememberGood(){S.lastGood={period:S.period,overview:S.overview,chart:S.chart.slice(),trend:S.trend.slice(),monthlyStructure:S.monthlyStructure.slice(),detail:S.detail.slice(),opsMode:S.opsMode};}
+function restoreGood(){if(!S.lastGood)return false;S.period=S.lastGood.period;S.dataPeriod=S.lastGood.period;S.overview=S.lastGood.overview;S.chart=S.lastGood.chart.slice();S.trend=S.lastGood.trend.slice();S.monthlyStructure=S.lastGood.monthlyStructure.slice();S.detail=S.lastGood.detail.slice();S.opsMode=S.lastGood.opsMode;return true;}
 async function loadSummary(force){
- if(S.loading&&!force)return;var seq=++S.seq;S.loading=true;S.error='';render();
+ if(S.loading&&!force)return;var seq=++S.seq;S.loading=true;S.error='';if(!S.lastGood||S.dataPeriod===S.period)render();
  try{
    if(!S.periods.length||force)await loadPeriods();
    if(seq!==S.seq)return;
@@ -144,8 +146,8 @@ async function loadSummary(force){
    var monthly={},structure={};(pair[2].data||[]).forEach(function(x){var p=key(x.period_month);if(!p)return;var amount=n(x.total_amount);monthly[p]=(monthly[p]||0)+amount;if(!structure[p])structure[p]={period:p,fixed:0,variable:0,investment:0,hasData:true};structure[p].hasData=true;if(fixedCost(x.item_name,x.expense_category))structure[p].fixed+=amount;else structure[p].variable+=amount});
    Object.keys(opsByMonth).forEach(function(p){var rr=opsByMonth[p],total=rr.reduce(function(a,x){return a+n(x.amount)},0),cat={};monthly[p]=total;structure[p]={period:p,fixed:0,variable:0};structure[p].investment=0;structure[p].hasData=true;rr.forEach(function(x){var d=x.raw_data||{},catName=d.category_label||x.item_name||'Operasional',v=n(x.amount);if(!cat[catName])cat[catName]={category:catName,admin_rows:0,amount:0};cat[catName].admin_rows++;cat[catName].amount+=v;if(d.cost_type==='fixed'||d.cost_type==='tetap')structure[p].fixed+=v;else if(d.cost_type==='investment'||d.cost_type==='investasi')structure[p].investment+=v;else structure[p].variable+=v});if(p===S.period){S.overview={admin_amount:total,admin_rows:rr.length,category_count:Object.keys(cat).length,sync_ok:false};S.chart=Object.keys(cat).map(function(k){return cat[k]}).sort(function(a,b){return b.amount-a.amount});S.detail=rr.map(function(x){var d=x.raw_data||{};return{purchase_date:null,item_name:d.item_label||x.item_name,expense_category:d.category_label||x.section,total_amount:n(x.amount),cost_type:d.cost_type||'variable',source_section:x.section,payment_method:'Workbook Operasional',notes:d.source_amount_column||'Sumber workbook',journal_status:'Riwayat'}})}});
    S.dataPeriod=S.period;var end=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-1,1)),running=0;S.trend=[];S.monthlyStructure=[];
-   for(var ti=11;ti>=0;ti--){var d=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-ti,1)),p=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'),amount=monthly[p]||0;running+=amount;S.trend.push({period:p,total:amount,cumulative:running,hasData:Object.prototype.hasOwnProperty.call(monthly,p)});S.monthlyStructure.push(structure[p]||{period:p,fixed:0,variable:0,investment:0,hasData:false})}
- }catch(e){if(seq!==S.seq)return;if(S.dataPeriod!==S.period){S.overview=null;S.chart=[];S.trend=[];S.monthlyStructure=[];S.opsMode=false}S.error='Gagal memuat Administrasi: '+(e&&e.message?e.message:String(e))}
+   for(var ti=11;ti>=0;ti--){var d=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-ti,1)),p=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'),amount=monthly[p]||0;running+=amount;S.trend.push({period:p,total:amount,cumulative:running,hasData:Object.prototype.hasOwnProperty.call(monthly,p)});S.monthlyStructure.push(structure[p]||{period:p,fixed:0,variable:0,investment:0,hasData:false})}rememberGood();
+ }catch(e){if(seq!==S.seq)return;if(S.dataPeriod!==S.period)restoreGood();S.error='Gagal memuat periode yang dipilih: '+(e&&e.message?e.message:String(e))+(S.dataPeriod?' · Data terakhir yang berhasil dimuat tetap ditampilkan.':'')}
  finally{if(seq===S.seq){S.loading=false;render()}}
 }
 async function loadDetail(){
@@ -163,7 +165,7 @@ function bind(h){
    if(detail){S.detailOpen=true;loadDetail();return}
  };
  h.onchange=function(e){
-   if(e.target&&e.target.id==='ad5Period'){S.period=key(e.target.value);S.overview=null;S.chart=[];S.trend=[];S.monthlyStructure=[];S.detail=[];S.detailOpen=false;loadSummary(false)}
+   if(e.target&&e.target.id==='ad5Period'){S.period=key(e.target.value);S.detail=[];S.detailOpen=false;loadSummary(false)}
  };
  h.onkeydown=function(e){if(e.key==='Escape'&&S.detailOpen){S.detailOpen=false;render()}};
 }
@@ -172,7 +174,7 @@ async function mount(o){
  var h=getHost();if(!h||h.classList.contains('hidden'))return;ensureCss();
  var periodInput=document.getElementById('ad5Period');if(!S.period&&periodInput)S.period=key(periodInput.value);if(S.period&&!S.periods.length)S.periods=[{period_start:S.period+'-01'}];
  if(S.loading)return;
- if(S.overview&&!(o&&o.force)){render();return}
+ if(S.dataPeriod===S.period&&!(o&&o.force)){render();return}
  await loadSummary(!!(o&&o.force));
 }
 function canSyncReport(){var h=getHost(),c=window.__HASNARIA_CONTEXT,s=window.__HASNARIA_DATA_SYNC;return!!(h&&!h.classList.contains('hidden')&&c&&c.role==='owner'&&h.querySelector('.ad5-shell')&&!S.detailOpen&&!S.detailLoading&&s&&s.canRefresh(h,'#ad5Period'))}
