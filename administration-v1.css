@@ -98,3 +98,9 @@
 :is(#administrasi, #opExpensesHost) .ad5-structure-table th.num,:is(#administrasi, #opExpensesHost) .ad5-structure-table td.num{text-align:right;white-space:nowrap}
 :is(#administrasi, #opExpensesHost) .ad5-structure-table tfoot th{position:sticky;bottom:0;background:#edf6f1;color:#173f34;border-top:1px solid #dce9e2}
 :is(#administrasi, #opExpensesHost) .ad5-structure-note{display:block;margin-top:8px;color:#82918a;font-size:7.5px;line-height:1.45}
+
+/* Pengeluaran: keep monthly trend directly beneath composition in the left column. */
+:is(#administrasi, #opExpensesHost) .ad5-grid{align-items:start}
+:is(#administrasi, #opExpensesHost) .ad5-left-stack{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;min-width:0}
+:is(#administrasi, #opExpensesHost) .ad5-left-stack>.ad5-panel{min-width:0}
+:is(#administrasi, #opExpensesHost) .ad5-trend-panel{min-width:0}
