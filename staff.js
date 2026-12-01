@@ -58,7 +58,7 @@
   }
 
   function topBar(actionLabel,actionId,title){
-    return '<header class="staff-top"><div class="staff-brand"><img src="/assets/hasnaria-terrace-sidebar.jpg?v=1" alt="Hasnaria"><div class="staff-brand-copy"><b>'+esc(title||'Staff Portal')+'</b><span>Hasnaria · Mobile Workspace</span></div></div>'+(actionLabel?'<button type="button" class="staff-top-action" data-action="'+esc(actionId)+'">'+esc(actionLabel)+'</button>':'')+'</header>';
+    return '<header class="staff-top"><div class="staff-brand"><img src="/assets/hasnaria-terrace-logo-clean.svg?v=2" alt="Hasnaria"><div class="staff-brand-copy"><b>'+esc(title||'Staff Portal')+'</b><span>Hasnaria · Mobile Workspace</span></div></div>'+(actionLabel?'<button type="button" class="staff-top-action" data-action="'+esc(actionId)+'">'+esc(actionLabel)+'</button>':'')+'</header>';
   }
 
   function loginView(){
