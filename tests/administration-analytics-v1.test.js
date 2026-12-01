@@ -126,3 +126,27 @@ test('Monthly cumulative trend is positioned directly below composition in the l
  assert.ok(grid.indexOf('ad5-trend-panel') < grid.indexOf('ad5-costmix-panel'));
  assert.match(css,/\.ad5-left-stack/);
 });
+
+
+test('Pengeluaran replaces the monthly table with an expense efficiency analysis',()=>{
+ assert.match(admin,/function efficiencyAnalysisMarkup\(\)/);
+ assert.match(admin,/Analisis Efisiensi Pengeluaran/);
+ assert.match(admin,/Kontributor biaya terbesar/);
+ assert.doesNotMatch(admin,/Struktur Biaya Bulanan/);
+ assert.match(css,/ad5-efficiency-metrics/);
+});
+
+test('Pengeluaran keeps last successful data when a period refresh fails',()=>{
+ assert.match(admin,/function rememberGood\(\)/);
+ assert.match(admin,/function restoreGood\(\)/);
+ assert.match(admin,/Data terakhir yang berhasil dimuat tetap ditampilkan/);
+ assert.match(admin,/if\(S\.dataPeriod===S\.period&&!\(o&&o\.force\)\)/);
+ assert.match(admin,/administration-oneview-v1\.css\?v=3/);
+ assert.match(fs.readFileSync('operational-v1.js','utf8'),/administration-v1\.js\?v=14/);
+});
+
+
+test('Admin report rerender preserves the live upload form subtree',()=>{
+ assert.match(admin,/var preservedUpload=h\.querySelector\('\.ad6-wrap'\)/);
+ assert.match(admin,/cta\.after\(preservedUpload\)/);
+});
