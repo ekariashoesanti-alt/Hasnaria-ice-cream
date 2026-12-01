@@ -4,7 +4,7 @@
 'use strict';
 if(window.__HASNARIA_CEO_KPI_V1)return;
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
-var state={period:'',loaded:'',loading:false,seq:0,data:{},errors:{},refreshedAt:0};
+var state={period:'',loaded:'',loading:false,seq:0,data:{},errors:{},refreshedAt:0,periodCache:{}};
 var TITLES=['Kondisi Finansial','Kondisi Persediaan','Kondisi Pelanggan','Kondisi Karyawan'];
 function db(){return window.__HASNARIA_DB}
 function owner(){var c=window.__HASNARIA_CONTEXT||{};return c.role==='owner'&&c.brandId===BRAND}
@@ -522,14 +522,25 @@ async function load(){
   });
  }));
  if(seq!==state.seq||period!==state.period||!owner())return;
- state.loading=false;state.loaded=period;state.refreshedAt=Date.now();render();
+ state.loading=false;state.loaded=period;state.refreshedAt=Date.now();
+ state.periodCache[period]={data:state.data,errors:state.errors,at:state.refreshedAt};
+ var cachedPeriods=Object.keys(state.periodCache).sort(function(a,b){return state.periodCache[a].at-state.periodCache[b].at;});
+ while(cachedPeriods.length>6)delete state.periodCache[cachedPeriods.shift()];
+ render();
 }
 function mount(period){
  if(!owner()||!db()||!/^\d{4}-\d{2}$/.test(period||''))return;
- if(state.period!==period){var dlg=document.getElementById('hx7InsightDialog');if(dlg&&dlg.close)dlg.close();state.period=period;state.data={};state.errors={};state.loaded='';state.refreshedAt=0;state.seq++;state.loading=false}
+ if(state.period!==period){
+  var previous=state.period,dlg=document.getElementById('hx7InsightDialog');
+  if(dlg&&dlg.close)dlg.close();
+  if(previous&&state.loaded===previous)state.periodCache[previous]={data:state.data,errors:state.errors,at:state.refreshedAt||Date.now()};
+  state.period=period;state.data={};state.errors={};state.loaded='';state.refreshedAt=0;state.seq++;state.loading=false;
+  var cached=state.periodCache[period];
+  if(cached&&Date.now()-cached.at<180000){state.data=cached.data;state.errors=cached.errors;state.loaded=period;state.refreshedAt=cached.at;}
+ }
  render();if(state.loaded!==period&&!state.loading)load();
 }
-function invalidate(){state.loaded='';state.refreshedAt=0;state.seq++;state.loading=false;if(state.period&&document.getElementById('hx7Cards'))load()}
+function invalidate(){if(state.period)delete state.periodCache[state.period];state.loaded='';state.refreshedAt=0;state.seq++;state.loading=false;if(state.period&&document.getElementById('hx7Cards'))load()}
 function maybeRefresh(){var root=document.getElementById('hx7Cards'),h=document.getElementById('dashboard');if(!root||!h||h.classList.contains('hidden')||!owner()||state.loading||!state.loaded)return; if(Date.now()-state.refreshedAt>=300000)load()}
 window.__HASNARIA_CEO_KPI_V1={mount:mount,invalidate:invalidate,maybeRefresh:maybeRefresh};
 window.__HASNARIA_CEO_KPI_MATH={titles:TITLES,summarizeFinance:summarizeFinance,summarizeStock:summarizeStock,summarizeLoyalty:summarizeLoyalty,summarizeWorkforce:summarizeWorkforce,summarizeDeviceScans:summarizeDeviceScans,businessPriorities:businessPriorities,cardStatus:cardStatus,insightsMarkup:insightsMarkup,summarizeMonthlySales:summarizeMonthlySales,salesTrendSvg:salesTrendSvg,sparkline:sparkline};
