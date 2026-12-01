@@ -18,14 +18,14 @@ try {
   if (!html.includes('/password-reset-bootstrap.js')) throw new Error('password reset bootstrap script missing');
   if (!html.includes('/owner-shell-guard.js?v=18')) throw new Error('owner shell guard missing from production index');
   if (html.indexOf('/owner-shell-guard.js?v=18') > html.indexOf('/app.js')) throw new Error('owner shell guard must load before app runtime');
-  if (!html.includes('/owner-green.css?v=14')) throw new Error('Owner green palette missing from production index');
-  if (html.indexOf('/owner-green.css?v=14') < html.indexOf('/erp.css')) throw new Error('Owner green palette must load after ERP stylesheet');
+  if (!html.includes('/owner-green.css?v=15')) throw new Error('Owner green palette missing from production index');
+  if (html.indexOf('/owner-green.css?v=15') < html.indexOf('/erp.css')) throw new Error('Owner green palette must load after ERP stylesheet');
 
   const ownerPalette = fs.readFileSync(path.join(root, 'owner-green.css'), 'utf8');
   const ownerShell = fs.readFileSync(path.join(root, 'owner-ui-modern.css'), 'utf8');
   const ownerBase = fs.readFileSync(path.join(root, 'owner-green-base.css'), 'utf8');
-  if (!ownerShell.includes('background:#34756f!important')) throw new Error('Desktop Owner sidebar must match sampled Hasnaria Terrace green');
-  if (!ownerBase.includes('background:#34756f!important')) throw new Error('Shared app sidebar must match sampled Hasnaria Terrace green');
+  if (!ownerShell.includes('background:#0b6a5b!important')) throw new Error('Desktop Owner sidebar must match sampled Hasnaria Terrace green');
+  if (!ownerBase.includes('background:#0b6a5b!important')) throw new Error('Shared app sidebar must match sampled Hasnaria Terrace green');
   if (!html.includes('/hasnaria-logo.svg')) throw new Error('Hasnaria Terrace sidebar logo asset missing');
   if (!ownerPalette.includes('--hasnaria-green:#125644')) throw new Error('Hasnaria shell must use the approved #125644 brand green');
   if (!ownerPalette.includes('--hasnaria-accent:#125644')) throw new Error('Hasnaria controls must use the approved brand green');
@@ -41,7 +41,7 @@ try {
   if (!ownerPalette.includes(':not(:has(> .sale-board))::before')) {
     throw new Error('Canonical Sales initial loading placeholder missing');
   }
-  if (html.indexOf('/owner-green.css?v=14') >= html.indexOf('/app.js')) {
+  if (html.indexOf('/owner-green.css?v=15') >= html.indexOf('/app.js')) {
     throw new Error('First-paint Sales CSS must load before core app');
   }
   const salesMarkup = fs.readFileSync(path.join(root, 'sales-board.part1.js'), 'utf8');
