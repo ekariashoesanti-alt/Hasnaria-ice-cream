@@ -73,6 +73,11 @@ const monthCalls=make('2026-04',[],['2026-01','2026-02','2026-03','2026-04'].map
  assert.equal(monthCalls.calls.length,4,'cached year-to-month data is not re-requested');
  assert.match(monthCalls.elem.innerHTML,/Tren pembelian bulanan Januari sampai April 2026/);
  assert.match(source,/get_purchase_control_period_v1/);
+ assert.match(source,/periodDataCache/,'selected Purchase periods are cached in memory');
+ assert.match(source,/function restorePeriodData\(p\)/,'switching back to a recently viewed month restores its cached rows');
+ assert.match(source,/Date\.now\(\)-cached\.at>=180000/,'period cache expires after three minutes');
+ assert.match(source,/while\(keys\.length>6\)/,'period cache remains bounded to six months');
+ assert.match(source,/periodDataCache=\{\}/,'a confirmed Purchase import invalidates cached periods');
  assert.match(source,/Promise\.all\(\[worker\(\),worker\(\),worker\(\)\]\)/,'bounded read concurrency');
  assert.match(source,/function purchasePieMarkup/);
  assert.match(source,/Tren Pembelian Bulanan/);
