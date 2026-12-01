@@ -22,7 +22,7 @@ test('Expense analytics separates fixed, variable and investment costs and build
  assert.match(js,/Biaya Variabel/);
  assert.match(js,/Belanja Investasi/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
- assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
+ assert.match(admin,/Tren Pengeluaran Bulanan/);\n assert.match(admin,/ad5-inline-trend/);\n assert.match(admin,/S\\.trend\\.filter/);
 });
 test('Workbook parser uses B OPERASIONAL actual column D and side detail column M',()=>{
  assert.match(js,/B OPERASIONAL/);
