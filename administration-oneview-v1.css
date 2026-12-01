@@ -57,3 +57,21 @@
 #opExpensesHost .ad5-left-stack,#opExpensesHost .ad5-right-stack{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important}
 #opExpensesHost .ad5-panel{overflow:visible!important}
 }
+/* Expense efficiency analysis: compact and stable within the one-view panel. */
+#opExpensesHost .ad5-efficiency-total{display:flex;flex-direction:column;gap:2px;padding:5px 7px;margin:3px 0;background:#f1f7f4;border-radius:7px;color:#426257;font-size:8px}
+#opExpensesHost .ad5-efficiency-total b{font-size:13px;color:#173f34}
+#opExpensesHost .ad5-efficiency-total small,#opExpensesHost .ad5-efficiency-metrics small,#opExpensesHost .ad5-efficiency-top small{font-size:6.5px;color:#718179}
+#opExpensesHost .ad5-efficiency-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}
+#opExpensesHost .ad5-efficiency-metrics>div{min-width:0;padding:5px;background:#f8faf9;border:1px solid #e7efeb;border-radius:6px;display:flex;flex-direction:column;gap:2px}
+#opExpensesHost .ad5-efficiency-metrics span{font-size:7px;color:#64766f}
+#opExpensesHost .ad5-efficiency-metrics b{font-size:8px;color:#173f34;overflow-wrap:anywhere}
+#opExpensesHost .ad5-efficiency-insight{padding:4px 6px;margin:4px 0;border-left:3px solid #d59a45;background:#fffaf1;border-radius:4px}
+#opExpensesHost .ad5-efficiency-insight b,#opExpensesHost .ad5-efficiency-top>b{font-size:7px;color:#36584c}
+#opExpensesHost .ad5-efficiency-insight p{font-size:7px;line-height:1.25;margin:2px 0;color:#52665e}
+#opExpensesHost .ad5-efficiency-top{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+#opExpensesHost .ad5-efficiency-top>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 5px;padding:3px 5px;background:#f8faf9;border-radius:4px;font-size:7px}
+#opExpensesHost .ad5-efficiency-top>div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#opExpensesHost .ad5-efficiency-top>div strong{font-size:7px}
+#opExpensesHost .ad5-efficiency-top>div small{grid-column:1/-1}
+#opExpensesHost .ad5-efficiency-empty{padding:8px;color:#718179;font-size:8px}
+@media(max-width:999px){#opExpensesHost .ad5-efficiency-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
