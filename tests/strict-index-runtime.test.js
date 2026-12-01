@@ -26,7 +26,10 @@ try {
   const ownerBase = fs.readFileSync(path.join(root, 'owner-green-base.css'), 'utf8');
   if (!ownerShell.includes('background:#0b6a5b!important')) throw new Error('Desktop Owner sidebar must match sampled Hasnaria Terrace green');
   if (!ownerBase.includes('background:#0b6a5b!important')) throw new Error('Shared app sidebar must match sampled Hasnaria Terrace green');
-  if (!html.includes('/assets/hasnaria-terrace-sidebar.jpg')) throw new Error('Hasnaria Terrace sidebar logo asset missing');
+  if (!html.includes('/assets/hasnaria-terrace-logo-clean.svg')) throw new Error('Hasnaria Terrace sidebar logo asset missing');
+  const cleanLogo = fs.readFileSync(path.join(root, 'assets', 'hasnaria-terrace-logo-clean.svg'), 'utf8');
+  if (!cleanLogo.includes('viewBox=\"0 0 1719 878\"')) throw new Error('Clean vector logo viewBox missing');
+  if (!cleanLogo.includes('fill=\"#FFFFFF\"') || !cleanLogo.includes('fill=\"#FFD900\"')) throw new Error('Logo brand colors missing');
   if (!ownerPalette.includes('--hasnaria-green:#125644')) throw new Error('Hasnaria shell must use the approved #125644 brand green');
   if (!ownerPalette.includes('--hasnaria-accent:#125644')) throw new Error('Hasnaria controls must use the approved brand green');
   if (!ownerPalette.includes('--hasnaria-green-bg:#f7faf9')) throw new Error('Hasnaria workspace must use the green-white background system');

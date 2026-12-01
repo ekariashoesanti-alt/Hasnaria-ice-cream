@@ -72,7 +72,7 @@
     var tiles=enabled.map(function(k){return '<button class="mobile-explore-tile" data-mod="'+k+'"><span>'+icon(moduleIcon[k])+'</span><b>'+moduleLabel[k]+'</b></button>';}).join('');
     var parent=card.parentNode;
     parent.innerHTML=''
-      +'<div class="mobile-dashboard-head"><div><span class="mobile-kicker">Hasnaria Team</span><h1>Halo, '+esc(memo.staffName)+'</h1><p>Selamat bekerja. Semua aktivitas utama ada di satu tempat.</p></div><img src="/assets/hasnaria-terrace-sidebar.jpg?v=1" alt="Hasnaria"></div>'
+      +'<div class="mobile-dashboard-head"><div><span class="mobile-kicker">Hasnaria Team</span><h1>Halo, '+esc(memo.staffName)+'</h1><p>Selamat bekerja. Semua aktivitas utama ada di satu tempat.</p></div><img src="/assets/hasnaria-terrace-logo-clean.svg?v=2" alt="Hasnaria"></div>'
       +'<section class="mobile-section"><div class="mobile-section-head"><h2>Informasi Untuk Anda</h2></div><button class="mobile-info-card mobile-info-action" data-mobile-route="att-clock"><span>'+icon('clock')+'</span><div><b>Status Kehadiran</b><small>Buka absensi untuk melihat status dan lokasi hari ini.</small></div><i>›</i></button></section>'
       +'<section class="mobile-section"><div class="mobile-section-head"><h2>Akses Kerja Anda</h2><button data-mobile-target="explore">Lihat Semua</button></div><div class="mobile-home-grid">'+(tiles||'<div class="mobile-empty-card">Belum ada modul yang ditugaskan.</div>')+'</div></section>'
       +'<section class="mobile-section"><div class="mobile-section-head"><h2>Pekerjaan Anda</h2></div><div class="mobile-empty-card">Akses aktif: '+esc(enabled.map(function(k){return moduleLabel[k];}).join(', ')||'belum ada')+'</div></section>';
@@ -148,7 +148,7 @@
     var users=memo.ownerCounts.users||'Pegawai';
     var approvals=memo.ownerCounts.approvals||'0 koreksi';
     var location=memo.ownerCounts.location||'Belum diset';
-    return '<div class="mobile-dashboard-head mobile-owner-dashboard"><div><span class="mobile-kicker">Owner Mobile</span><h1>Beranda</h1><p>Ringkasan operasional staff Hasnaria.</p></div><img src="/assets/hasnaria-terrace-sidebar.jpg?v=1" alt="Hasnaria"></div>'
+    return '<div class="mobile-dashboard-head mobile-owner-dashboard"><div><span class="mobile-kicker">Owner Mobile</span><h1>Beranda</h1><p>Ringkasan operasional staff Hasnaria.</p></div><img src="/assets/hasnaria-terrace-logo-clean.svg?v=2" alt="Hasnaria"></div>'
       +'<section class="mobile-section"><div class="mobile-section-head"><h2>Informasi Untuk Anda</h2></div><div class="mobile-owner-summary"><button data-otab="users"><span>'+icon('user')+'</span><b>'+esc(users)+'</b><small>Akun staff</small></button><button data-otab="approvals"><span>'+icon('check')+'</span><b>'+esc(approvals)+'</b><small>Persetujuan</small></button><button data-otab="location"><span>'+icon('pin')+'</span><b>'+esc(location)+'</b><small>Lokasi absensi</small></button></div></section>'
       +'<section class="mobile-section"><div class="mobile-section-head"><h2>Tindakan Cepat</h2><button data-mobile-target="explore">Lihat Semua</button></div><button class="mobile-info-card mobile-info-action" data-otab="approvals"><span>'+icon('check')+'</span><div><b>Periksa Koreksi Kehadiran</b><small>Setujui atau tolak koreksi manual pegawai.</small></div><i>›</i></button></section>';
   }
