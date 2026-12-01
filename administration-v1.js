@@ -138,14 +138,14 @@ async function loadSummary(force){
    if(!S.periods.length||force)await loadPeriods();
    if(seq!==S.seq)return;
    if(!S.period){var selectedEl=getHost()&&getHost().querySelector('#ad5Period'),globalPeriod=document.getElementById('ad5Period');S.period=key(selectedEl&&selectedEl.value)||key(globalPeriod&&globalPeriod.value)}if(!S.period){S.overview=null;S.chart=[];return}
-   var month=S.period+'-01';
+   var month=S.period+'-01',monthEnd=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7)),0)).toISOString().slice(0,10);
    var trendStart=new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7))-12,1)).toISOString().slice(0,10);
    var pair=await Promise.all([
      db().from('ui_administration_overview_v1').select('*').eq('brand_id',BRAND).eq('period_month',month).limit(1),
      db().from('ui_administration_category_chart_v1').select('category,admin_rows,amount').eq('brand_id',BRAND).eq('period_month',month).order('amount',{ascending:false}),
      db().from('ui_administration_detail_v1').select('period_month,item_name,expense_category,total_amount').eq('brand_id',BRAND).gte('period_month',trendStart).lte('period_month',month).order('period_month',{ascending:true}),
      db().from('offline_ops_history').select('source_period,source_file,section,item_name,amount,raw_data,created_at').eq('brand_id',BRAND).gte('source_period',trendStart).lte('source_period',month).order('source_period',{ascending:true}).limit(5000),
-     db().from('expenses').select('expense_date,category,amount,notes,status').eq('brand_id',BRAND).gte('expense_date',trendStart).lte('expense_date',S.period+'-31').order('expense_date',{ascending:true}).limit(5000)
+     db().from('expenses').select('expense_date,category,amount,notes,status').eq('brand_id',BRAND).gte('expense_date',trendStart).lte('expense_date',monthEnd).order('expense_date',{ascending:true}).limit(5000)
    ]);
    if(seq!==S.seq)return;
    if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;if(pair[3].error)throw pair[3].error;if(pair[4].error)throw pair[4].error;if(pair[2].error&&!((pair[3].data||[]).length)&&!((pair[4].data||[]).length))throw pair[2].error;
@@ -163,7 +163,7 @@ async function loadSummary(force){
 async function loadDetail(){
  if(!S.period||S.detailLoading)return;S.detailLoading=true;S.detailError='';S.detail=[];render();
  try{
-   if(S.opsMode){var oq=await db().from('offline_ops_history').select('source_period,source_file,section,item_name,amount,raw_data,created_at').eq('brand_id',BRAND).eq('source_period',S.period+'-01').order('created_at',{ascending:false});if(oq.error)throw oq.error;var chosen=latestOpsByMonth(oq.data||[]),latestRows=chosen[S.period]||[];S.detail=latestRows.map(function(x){var d=x.raw_data||{};return{purchase_date:null,item_name:d.item_label||x.item_name,expense_category:d.category_label||x.section,total_amount:n(x.amount),cost_type:d.cost_type||'variable',source_section:x.section,notes:d.source_amount_column||'Workbook Operasional',journal_status:'Riwayat'}})}else{var q=await db().from('ui_administration_detail_v1').select('*').eq('brand_id',BRAND).eq('period_month',S.period+'-01').order('purchase_date',{ascending:false});if(q.error)throw q.error;S.detail=q.data||[]}
+   if(S.opsMode){var oq=await db().from('offline_ops_history').select('source_period,source_file,section,item_name,amount,raw_data,created_at').eq('brand_id',BRAND).eq('source_period',S.period+'-01').order('created_at',{ascending:false});if(oq.error)throw oq.error;var chosen=latestOpsByMonth(oq.data||[]),latestRows=chosen[S.period]||[];S.detail=latestRows.map(function(x){var d=x.raw_data||{};return{purchase_date:null,item_name:d.item_label||x.item_name,expense_category:d.category_label||x.section,total_amount:n(x.amount),cost_type:d.cost_type||'variable',source_section:x.section,notes:d.source_amount_column||'Workbook Operasional',journal_status:'Riwayat'}})}else{var pair=await Promise.all([db().from('ui_administration_detail_v1').select('*').eq('brand_id',BRAND).eq('period_month',S.period+'-01').order('purchase_date',{ascending:false}),db().from('expenses').select('expense_date,category,amount,notes,status').eq('brand_id',BRAND).gte('expense_date',S.period+'-01').lte('expense_date',new Date(Date.UTC(Number(S.period.slice(0,4)),Number(S.period.slice(5,7)),0)).toISOString().slice(0,10)).order('expense_date',{ascending:false})]);if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;S.detail=(pair[0].data||[]).concat((pair[1].data||[]).map(function(x){var note=String(x.notes||'');return{purchase_date:x.expense_date,item_name:note.split(' | ')[0]||expenseCategoryLabel(x.category),expense_category:expenseCategoryLabel(x.category),total_amount:n(x.amount),cost_type:fixedCost(x.category,note)?'fixed':'variable',source_section:'Pengeluaran',notes:note,journal_status:x.status||'recorded'}}))}
  }catch(e){S.detailError=e&&e.message?e.message:String(e)}
  finally{S.detailLoading=false;render()}
 }
