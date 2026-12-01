@@ -61,7 +61,7 @@ a:not(.btn-google){color:var(--hasnaria-green)}
 /* Global application shell: applies to Owner and every other role. */
 #app>header,
 body.hasnaria-owner-erp #app>header{
-  background:var(--hasnaria-green)!important;
+  background:#34756f!important;
   border-right-color:var(--hasnaria-green-dark)!important;
 }
 #app>header .hasnaria-header-nav .tab,
