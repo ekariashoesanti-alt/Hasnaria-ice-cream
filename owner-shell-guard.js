@@ -10,8 +10,8 @@
   /* Compatibility marker kept for release tests; this full executive runtime is
      deliberately NOT loaded because it used to take ownership of every tab. */
   var EXEC_SRC='/owner-executive-v1.js?v=1';
-  var DASH_SRC='/owner-dashboard-one-view.js?v=12';
-  var KPI_SRC='/owner-ceo-kpi-v1.js?v=7';
+  var DASH_SRC='/owner-dashboard-one-view.js?v=13';
+  var KPI_SRC='/owner-ceo-kpi-v1.js?v=8';
   var OWNER_TABS=['dashboard','sales','pembelian','stok','operasional','ops','notifikasi'];
   var SECTION_IDS=['dashboard','sales','pembelian','operasional','ops','stok','notifikasi','shift','social','approval','team','sistem','karyawan'];
   var state={active:'dashboard',initialized:false,scheduled:false,salesRetries:0,finStockLoad:null,operationalLoad:null,dashboardLoad:null,dashboardFailed:false,notificationsLoad:null,kpiLoad:null,navEpoch:0};
@@ -143,7 +143,7 @@
     var kpiReady=ensureCeoKpis();
     if(window.__HASNARIA_DASHBOARD_ONE_VIEW&&typeof window.__HASNARIA_DASHBOARD_ONE_VIEW.mount==='function'){
       state.dashboardFailed=false;
-      window.__HASNARIA_DASHBOARD_ONE_VIEW.mount();return;
+      Promise.resolve(kpiReady).then(function(){return window.__HASNARIA_DASHBOARD_ONE_VIEW.mount()}).catch(dashboardLoadError);return;
     }
     if(state.dashboardFailed||state.dashboardLoad)return;
     state.dashboardLoad=new Promise(function(resolve){
