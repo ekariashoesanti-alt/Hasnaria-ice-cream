@@ -109,7 +109,7 @@ jobs:
         run: node --test tests/owner-insights-ui.test.js
 
       - name: Owner progressive data loading performance regression
-        run: node --test tests/owner-first-paint-no-flicker-v2.test.js
+        run: node --test tests/owner-first-paint-no-flicker-v2.test.js tests/owner-progressive-data-load.test.js
 
       - name: Operational expense analytics and upload V1 regression
         run: node --test tests/administration-analytics-v1.test.js
