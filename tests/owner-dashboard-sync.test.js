@@ -74,6 +74,8 @@ function setup() {
     async start() {
       const initial = window.__HASNARIA_DASHBOARD_ONE_VIEW.mount();
       assert.equal(requests.length, 1);
+      assert.match(host.innerHTML, /data-ceo-one-view="1"/, 'the complete CEO dashboard shell paints before the summary RPC resolves');
+      assert.match(host.innerHTML, /Memuat data utama/, 'the first paint clearly signals progressive data loading');
       requests[0].resolve({ data: pack() });
       await initial; await tick();
     }
