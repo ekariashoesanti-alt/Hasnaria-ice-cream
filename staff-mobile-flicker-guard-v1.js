@@ -39,7 +39,7 @@ function installBootCover(){
   box.className='hfg-boot-box';
   var img=document.createElement('img');
   img.className='hfg-boot-logo';
-  img.src='/hasnaria-logo.svg';
+  img.src='/assets/hasnaria-terrace-sidebar.jpg?v=1';
   img.alt='Hasnaria';
   var title=document.createElement('strong');
   title.className='hfg-boot-title';
