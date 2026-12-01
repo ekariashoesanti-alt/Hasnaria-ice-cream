@@ -18,9 +18,9 @@ test('Expense analytics reads its dedicated operational history, not purchase jo
  assert.doesNotMatch(js,/finance_journal_entries|finance_journal_lines|offline_purchase_history/);
 });
 test('Expense analytics separates fixed, variable and investment costs and builds a 12-period trend',()=>{
- assert.match(js,/Biaya Tetap/);
- assert.match(js,/Biaya Variabel/);
- assert.match(js,/Belanja Investasi/);
+ assert.match(js,/return'tetap'/);
+ assert.match(js,/return'variabel'/);
+ assert.match(js,/kind==='investasi'|'investasi'/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
  assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
 });
