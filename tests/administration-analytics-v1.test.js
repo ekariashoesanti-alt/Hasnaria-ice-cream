@@ -103,7 +103,7 @@ test('Monthly trend is a 12-month cumulative total from the same Pengeluaran sou
 test('Monthly fixed and variable cost structure uses actual expense detail and renders a 12-month table',()=>{
  assert.match(admin,/function fixedCost\(item,category\)/);
  assert.match(admin,/function monthlyStructureMarkup\(\)/);
- assert.match(admin,/Struktur Biaya Fix Cost vs Variable Cost/);
+ assert.match(admin,/Struktur Biaya Bulanan/);
  assert.match(admin,/S\.monthlyStructure\.push/);
  assert.match(admin,/ui_administration_detail_v1/);
 });
