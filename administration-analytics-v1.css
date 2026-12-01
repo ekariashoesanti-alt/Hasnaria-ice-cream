@@ -15,3 +15,10 @@
 :is(#administrasi, #opExpensesHost) .ad5-costmix-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e8efeb;margin-top:19px;padding-top:12px;color:#718179;font-size:9px}
 :is(#administrasi, #opExpensesHost) .ad5-costmix-foot b{color:#176b55;font-size:12px}
 :is(#administrasi, #opExpensesHost) .ad5-costmix-empty{padding:32px 12px;text-align:center;color:#82918a;font-size:10px}
+
+:is(#administrasi, #opExpensesHost) .ad5-composition-panel{min-width:0}
+:is(#administrasi, #opExpensesHost) .ad5-inline-trend{border-top:1px solid #e7efeb;margin-top:14px;padding-top:12px}
+:is(#administrasi, #opExpensesHost) .ad5-inline-trend .ad5-panel-head h3{font-size:12px}
+:is(#administrasi, #opExpensesHost) .ad5-inline-trend .ad5-panel-head p{font-size:8px}
+:is(#administrasi, #opExpensesHost) .ad5-monthly-trend-svg{max-height:190px}
+:is(#administrasi, #opExpensesHost) .ad5-inline-trend .ad5-cumulative-summary{font-size:8px;padding:7px 9px}

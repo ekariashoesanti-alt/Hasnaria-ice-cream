@@ -3,9 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const js=fs.readFileSync('administration-analytics-v1.js','utf8');
 const css=fs.readFileSync('administration-analytics-v1.css','utf8');
 const admin=fs.readFileSync('administration-v1.js','utf8');
-test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V9 assets',()=>{
- assert.match(admin,/administration-analytics-v1\.js\?v=10/);
- assert.match(admin,/administration-analytics-v1\.css\?v=8/);
+test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V11 assets',()=>{
+ assert.match(admin,/administration-analytics-v1\.js\?v=11/);
+ assert.match(admin,/administration-analytics-v1\.css\?v=9/);
  assert.match(js,/HOST='administrasi'/);
  assert.ok(js.includes("document.getElementById('opExpensesHost')||document.getElementById(HOST)"));
  assert.ok(js.includes('p=S.period||sel.value'));
@@ -22,7 +22,9 @@ test('Expense analytics separates fixed, variable and investment costs and build
  assert.match(js,/Biaya Variabel/);
  assert.match(js,/Belanja Investasi/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
- assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
+ assert.match(admin,/Tren Pengeluaran Bulanan/);
+ assert.match(admin,/ad5-inline-trend/);
+ assert.match(admin,/S\\.trend\\.filter/);
 });
 test('Workbook parser uses B OPERASIONAL actual column D and side detail column M',()=>{
  assert.match(js,/B OPERASIONAL/);
@@ -94,7 +96,7 @@ test('Monthly trend is a 12-month cumulative total from the same Pengeluaran sou
  assert.match(admin,/ui_administration_detail_v1/);
  assert.match(admin,/running\+=amount/);
  assert.match(admin,/cumulative:running/);
- assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
+ assert.match(admin,/Tren Pengeluaran Bulanan/);
  assert.match(admin,/Bulan ini:/);
  assert.match(admin,/Kumulatif:/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
