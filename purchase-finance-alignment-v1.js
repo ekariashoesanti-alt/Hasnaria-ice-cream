@@ -1,14 +1,14 @@
 (function(){
 'use strict';
-if(window.__HASNARIA_PURCHASE_FINANCE_ALIGNMENT_V12)return;
-window.__HASNARIA_PURCHASE_FINANCE_ALIGNMENT_V12=true;
+if(window.__HASNARIA_PURCHASE_FINANCE_ALIGNMENT_V13)return;
+window.__HASNARIA_PURCHASE_FINANCE_ALIGNMENT_V13=true;
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var CATS=['Beban Administrasi','Beban Pemeliharaan','Beban Bahan Baku','Beban Kepegawaian'];
 var CAT_LABEL={'Beban Administrasi':'6100 · Administrasi','Beban Pemeliharaan':'6110 · Pemeliharaan','Beban Bahan Baku':'6120 · Bahan Baku','Beban Kepegawaian':'6200 · Kepegawaian'};
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 var infographicMode='value';
-var purchaseTrendCache={},trendLoadSequence=0,trendLoadingKey='';
+var purchaseTrendCache={},periodDataCache={},trendLoadSequence=0,trendLoadingKey='';
 var db=null,rows=[],control={},overview=null,chartRows=[],periods=[],loading=false,error='',observer=null,timer=0,loadedAt=0,loadedPeriod='',syncingStock=false,lastStockSync='',category='all',modalOpen=false,requestSeq=0,syncing=false,unitOpen=false,unitBusy=false,unitError='',unitNotice='',unitQueue=[],unitSelected='',unitPreview=null,unitPeriod='',unitDraft={sourceUnit:'',factor:'',evidence:'',reason:''},unitSession=null,unitSeq=0;
 
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -481,10 +481,23 @@ async function loadPeriods(){
   try{var q=await db.rpc('get_ui_period_catalog_fast_v1',{p_brand:BRAND,p_module:'pembelian'});if(q.error)throw q.error;periods=q.data||[];syncPeriodOptions()}catch(e){if(console&&console.warn)console.warn('Purchase period catalog:',e)}
 }
 function purchasePack(period){return db.rpc('get_purchase_control_period_v1',{p_brand:BRAND,p_period:period+'-01'})}
+function rememberPeriodData(p){
+  if(!p||loadedPeriod!==p||!loadedAt)return;
+  periodDataCache[p]={at:Date.now(),rows:rows,control:control};
+  var keys=Object.keys(periodDataCache).sort(function(a,b){return periodDataCache[a].at-periodDataCache[b].at});
+  while(keys.length>6)delete periodDataCache[keys.shift()];
+}
+function restorePeriodData(p){
+  var cached=periodDataCache[p];if(!cached)return false;
+  if(Date.now()-cached.at>=180000){delete periodDataCache[p];return false}
+  rows=cached.rows;control=cached.control;overview=null;chartRows=[];
+  loadedPeriod=p;loadedAt=Date.now();error='';return true;
+}
 async function load(force){
   var p=periodValue();if(!p)return;
   if(loading){if(force)requestSeq++;return}
-  if(!force&&rows.length&&loadedPeriod===p&&Date.now()-loadedAt<60000){render();return}
+  if(!force&&loadedPeriod===p&&loadedAt&&Date.now()-loadedAt<60000){render();return}
+  if(!force&&restorePeriodData(p)){render();ensureMonthlyTrend();return}
   var seq=++requestSeq;db=db||window.__HASNARIA_DB;if(!db)return;loading=true;error='';render();
   try{
     var q=await purchasePack(p);
@@ -494,7 +507,7 @@ async function load(force){
     // Overview and category chart are derived locally from the same selected-month
     // pack. This avoids two expensive aggregate views and keeps one canonical read.
     overview=null;chartRows=[];
-    loadedAt=Date.now();loadedPeriod=p;rememberTrendMonth(p,rows);
+    loadedAt=Date.now();loadedPeriod=p;rememberPeriodData(p);rememberTrendMonth(p,rows);
   }catch(e){if(seq!==requestSeq)return;rows=[];control={};overview=null;chartRows=[];loadedPeriod='';loadedAt=0;error='Gagal memuat ringkasan Pembelian: '+(e&&e.message?e.message:String(e))}
   finally{if(seq===requestSeq){loading=false;render();if(!error)ensureMonthlyTrend()}else{loading=false;setTimeout(function(){if(periodValue())load(true)},0)}}
 }
@@ -519,7 +532,7 @@ async function syncReport(){
       ps=ps.concat([selected||{period_start:p+'-01'}]);
     }
     var changed=!!error||JSON.stringify([rows,control,overview,chartRows,periods])!==JSON.stringify([nr,nc,no,chart,ps]);
-    rows=nr;control=nc;overview=no;chartRows=chart;periods=ps;loadedAt=Date.now();loadedPeriod=p;error='';rememberTrendMonth(p,rows);
+    rows=nr;control=nc;overview=no;chartRows=chart;periods=ps;loadedAt=Date.now();loadedPeriod=p;error='';rememberPeriodData(p);rememberTrendMonth(p,rows);
     if(changed){render();ensureMonthlyTrend()}
   }finally{syncing=false}
 }
@@ -535,7 +548,7 @@ function boot(){
     new MutationObserver(function(){
       if(host.classList.contains('hidden')&&modalOpen){modalOpen=false;syncDetailModal()}
     }).observe(host,{attributes:true,attributeFilter:['class']});
-    document.addEventListener('change',function(e){if(!e.target)return;if(e.target.id==='paPeriod'){resetData();lastStockSync='';load(true);return}if(e.target.id==='pfaCategory'){category=e.target.value;render()}},true);
+    document.addEventListener('change',function(e){if(!e.target)return;if(e.target.id==='paPeriod'){resetData();lastStockSync='';load(false);return}if(e.target.id==='pfaCategory'){category=e.target.value;render()}},true);
     document.addEventListener('click',function(e){
       var mode=e.target&&e.target.closest?e.target.closest('[data-pfa-mode]'):null;
       if(mode){infographicMode=mode.getAttribute('data-pfa-mode')==='count'?'count':'value';render();return}
@@ -558,7 +571,7 @@ function boot(){
     },true);
     document.addEventListener('input',function(e){var key=e.target&&e.target.getAttribute&&e.target.getAttribute('data-pfa-unit-field');if(key&&Object.prototype.hasOwnProperty.call(unitDraft,key)){unitDraft[key]=e.target.value;unitPreview=null;var save=document.querySelector('[data-pfa-unit-apply]');if(save)save.disabled=true;var p=document.querySelector('.pfa-unit-preview');if(p)p.textContent='Input berubah. Jalankan pratinjau ulang sebelum menyimpan.'}},true);
     document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(unitOpen){closeUnitReview();render()}else if(modalOpen){modalOpen=false;render()}}},true);
-    document.addEventListener('hasnaria:purchase-imported',function(e){purchaseTrendCache={};resetData();loadPeriods().then(function(){var p=e&&e.detail&&String(e.detail.period||'').slice(0,7),sel=document.getElementById('paPeriod');if(sel&&p&&Array.from(sel.options).some(function(o){return o.value===p}))sel.value=p;load(true)})},true);
+    document.addEventListener('hasnaria:purchase-imported',function(e){purchaseTrendCache={};periodDataCache={};resetData();loadPeriods().then(function(){var p=e&&e.detail&&String(e.detail.period||'').slice(0,7),sel=document.getElementById('paPeriod');if(sel&&p&&Array.from(sel.options).some(function(o){return o.value===p}))sel.value=p;load(true)})},true);
     loadPeriods().then(function(){load(true)});return
   }if(tries++<150)setTimeout(wait,100)})()
 }
