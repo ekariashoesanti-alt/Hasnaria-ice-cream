@@ -277,6 +277,12 @@ function harness(file, handlerName) {
   assert.match(operational.rendered, /Rp100/, 'fixed cost is retained');
   assert.match(operational.rendered, /Rp150/, 'variable cost is retained');
   assert.match(operational.rendered, /Rp250/, 'investment is excluded from fixed plus variable cost totals');
+  assert.match(operational.rendered, /Investasi terpisah/, 'investment has its own visible monthly structure column');
+  assert.match(operational.rendered, /Rp50/, 'investment amount is shown separately from operating costs');
+  operational.openModal(); await operational.settle();
+  assert.match(operational.rendered, /Rp300/, 'detail totals reconcile to the selected latest import');
+  assert.doesNotMatch(operational.rendered, /Old/, 'detail modal excludes rows from superseded imports');
+  assert.match(operational.rendered, /Investasi/, 'detail modal labels investment rows separately');
   const journal = harness('finance-accuracy-v6.js', 'owner-finance-report'); await journal.start();
   // Use the bound handler with the same attributes as the real detail button.
   const detailTarget = { closest: () => detailTarget, hasAttribute: key => key === 'data-fin-v6-open', getAttribute: () => 'journal' };
