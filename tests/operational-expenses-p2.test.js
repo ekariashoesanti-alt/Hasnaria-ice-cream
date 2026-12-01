@@ -6,6 +6,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 const op=read('operational-v1.js');
 const admin=read('administration-v1.js');
 const adminCss=read('administration-v1.css');
+const analytics=read('administration-analytics-v1.js');
 const nav=read('nav-patch.js');
 
 test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
@@ -49,4 +50,13 @@ test('Legacy standalone Administrasi tab is not recreated by Owner shell',()=>{
  assert.match(shell,/OWNER_TABS=\['dashboard','sales','pembelian','stok','operasional','ops','notifikasi'\]/);
  // The report module remains available only through the Operasional Pengeluaran host.
  assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
+});
+
+
+test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>{
+ assert.doesNotMatch(analytics,/class="ad6-kpis"|ANALISIS BIAYA · HASNARIA/);
+ assert.match(analytics,/class="ad6-upload"/);
+ assert.match(analytics,/id="ad6Choose"/);
+ assert.match(analytics,/id="ad6Save"/);
+ assert.match(analytics,/offline_ops_history/);
 });
