@@ -37,7 +37,7 @@ function cumulativeTrendMarkup(){
  [0,.25,.5,.75,1].forEach(function(t){var yy=yp(max*t);g.push('<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#e7efeb"/><text x="'+(L-8)+'" y="'+(yy+3)+'" text-anchor="end" fill="#718179" font-size="9">'+esc(Math.round(max*t).toLocaleString('id-ID'))+'</text>')});
  rows.forEach(function(r,i){g.push('<text x="'+xp(i)+'" y="'+(H-10)+'" text-anchor="middle" fill="#718179" font-size="9">'+esc(r.period.slice(5,7)+'/'+r.period.slice(2,4))+'</text>')});
  var line=rows.length>1?'<polyline points="'+rows.map(function(r,i){return xp(i)+','+yp(r.total)}).join(' ')+'" fill="none" stroke="#176b55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'';
- var dots=rows.map(function(r,i){return'<circle cx="'+xp(i)+'" cy="'+yp(r.total)+'" r="4" fill="#176b55"><title>'+esc(monthLabel(r.period)+' · '+money(r.total))+'</title></circle>'}).join('');
+ var dots=rows.map(function(r,i){return'<circle cx="'+xp(i)+'" cy="'+yp(r.total)+'" r="4" fill="#176b55"><title>'+esc(monthLabel(r.period)+' · Bulan ini: '+money(r.total))+'</title></circle>'}).join('');
  var last=rows[rows.length-1];
  return'<svg class="ad5-cumulative-svg ad5-monthly-trend-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tren nominal pengeluaran bulanan sampai '+esc(monthLabel(last.period))+'"><g>'+g.join('')+'</g>'+line+dots+'</svg><div class="ad5-cumulative-summary"><span>Data terakhir <b>'+esc(monthLabel(last.period))+'</b></span><span>Pengeluaran bulan terakhir <b>'+money(last.total)+'</b></span></div><small class="ad5-structure-note">Menampilkan bulan yang memiliki riwayat aktual saja; bulan tanpa data tidak dianggap nol.</small>';
 }
