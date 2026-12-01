@@ -82,6 +82,8 @@ function modalMarkup(){
 }
 function render(){
  var h=getHost();if(!h)return;ensureCss();
+ // The analytics/upload module owns this subtree. Preserve its live DOM across report rerenders.
+ var preservedUpload=h.querySelector('.ad6-wrap');
  var v=S.overview||{},sync=v.sync_ok===true,opsMode=S.opsMode;
  h.innerHTML='<section class="ad5-shell">'+
    '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Ringkasan dari Workbook Excel B OPERASIONAL; riwayat terpisah dari jurnal dan stok.</p></div><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div>'+
@@ -96,6 +98,7 @@ function render(){
    '<div class="ad5-cta"><div><b>'+n(v.admin_rows).toLocaleString('id-ID')+' transaksi · '+esc(monthLabel(S.period))+'</b><span>Detail transaksi tidak memenuhi halaman utama.</span></div><button type="button" class="primary" data-ad5-detail="1">Lihat Detail Pengeluaran</button></div>'+
    modalMarkup()+
  '</section>';
+ if(preservedUpload){var shell=h.querySelector('.ad5-shell'),cta=shell&&shell.querySelector('.ad5-cta');if(cta)cta.after(preservedUpload);else if(shell)shell.appendChild(preservedUpload)}
  bind(h);
 }
 async function loadPeriods(){
