@@ -117,7 +117,7 @@ async function loadSummary(force){
      db().from('offline_ops_history').select('source_period,source_file,section,item_name,amount,raw_data,created_at').eq('brand_id',BRAND).gte('source_period',trendStart).lte('source_period',month).order('source_period',{ascending:true}).limit(5000)
    ]);
    if(seq!==S.seq)return;
-   if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;if(pair[2].error)throw pair[2].error;if(pair[3].error)throw pair[3].error;
+   if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;if(pair[3].error)throw pair[3].error;if(pair[2].error&&!((pair[3].data||[]).length))throw pair[2].error;
    var opsRows=pair[3].data||[],opsByMonth=latestOpsByMonth(opsRows);S.opsMode=(opsByMonth[S.period]||[]).length>0;
    S.overview=pair[0].data&&pair[0].data[0]?pair[0].data[0]:null;S.chart=pair[1].data||[];
    var monthly={},structure={};(pair[2].data||[]).forEach(function(x){var p=key(x.period_month);if(!p)return;var amount=n(x.total_amount);monthly[p]=(monthly[p]||0)+amount;if(!structure[p])structure[p]={period:p,fixed:0,variable:0};if(fixedCost(x.item_name,x.expense_category))structure[p].fixed+=amount;else structure[p].variable+=amount});
