@@ -6,6 +6,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 const op=read('operational-v1.js');
 const admin=read('administration-v1.js');
 const adminCss=read('administration-v1.css');
+const analytics=read('administration-analytics-v1.js');
 const nav=read('nav-patch.js');
 
 test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
@@ -14,7 +15,7 @@ test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
  assert.match(op,/id="opExpensesHost"/);
  assert.match(op,/function ensureExpenses\(\)/);
  assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
- assert.match(op,/sc\.src='\/administration-v1\.js\?v=12'/);
+ assert.match(op,/sc\.src='\/administration-v1\.js\?v=13'/);
  assert.match(op,/if\(!isOwner\(\)\|\|!active\(\)\|\|state\.subtab!=='expenses'\)return/);
 });
 
@@ -28,8 +29,8 @@ test('Administration report supports the new host and preserves the legacy host'
  assert.match(admin,/get_ui_period_catalog_fast_v1/);
  assert.match(adminCss,/:is\(#administrasi, #opExpensesHost\)/);
  assert.match(admin,/administration-v1\.css\?v=3/);
- assert.doesNotMatch(read('owner-shell-guard.js'),/administration-v1\.js\?v=12/);
- assert.match(op,/administration-v1\.js\?v=12/);
+ assert.doesNotMatch(read('owner-shell-guard.js'),/administration-v1\.js\?v=13/);
+ assert.match(op,/administration-v1\.js\?v=13/);
  assert.doesNotMatch(admin,/\.from\([^)]*\)\.(?:insert|update|upsert|delete)\s*\(/i);
  assert.doesNotMatch(admin,/\.rpc\(['"](?:create|update|delete|post)_/i);
 });
@@ -49,4 +50,13 @@ test('Legacy standalone Administrasi tab is not recreated by Owner shell',()=>{
  assert.match(shell,/OWNER_TABS=\['dashboard','sales','pembelian','stok','operasional','ops','notifikasi'\]/);
  // The report module remains available only through the Operasional Pengeluaran host.
  assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
+});
+
+
+test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>{
+ assert.doesNotMatch(analytics,/class="ad6-kpis"|ANALISIS BIAYA · HASNARIA/);
+ assert.match(analytics,/class="ad6-upload"/);
+ assert.match(analytics,/id="ad6Choose"/);
+ assert.match(analytics,/id="ad6Save"/);
+ assert.match(analytics,/offline_ops_history/);
 });
