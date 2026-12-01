@@ -16,7 +16,7 @@ assert.match(shell, /Promise\.resolve\(kpiReady\)\.then\(function\(\)\{return wi
   'dashboard mount starts only after KPI runtime is ready');
 assert.match(dashboard, /window\.__HASNARIA_CEO_KPI_V1\.mount\(S\.period\);[\s\S]*?var r=await dashboardPack\(\)/,
   'KPI source requests start before the dashboard pack request');
-assert.match(dashboard, /requestIdleCallback[\s\S]*?loadHpp\(seq\)/,
+assert.match(dashboard, /function scheduleHpp\(seq\)[\s\S]*?loadHpp\(seq\)[\s\S]*?requestIdleCallback/,
   'expensive HPP coverage read is deferred until browser idle time');
 assert.match(kpis, /periodCache[\s\S]*?180000/,
   'KPI data is cached for three minutes by selected period');
