@@ -43,7 +43,7 @@ function fixedCost(item,category){
 }
 function expenseCategoryLabel(v){
  var k=String(v||'').toLowerCase(),map={kitchen_fuel:'Gas / Bahan Bakar',small_equipment:'Peralatan Kecil',delivery_freight:'Pengiriman',admin_printing:'Administrasi & Cetak',cleaning_supplies:'Kebersihan',store_supplies:'Perlengkapan Toko',marketing_printing:'Promosi & Cetak',utilities_electricity:'Listrik'};
- return map[k]||k.replace(/_/g,' ').replace(/\\b\\w/g,function(x){return x.toUpperCase()})||'Pengeluaran';
+ return map[k]||k.replace(/_/g,' ').replace(/\b\w/g,function(x){return x.toUpperCase()})||'Pengeluaran';
 }
 function monthlyStructureMarkup(){
  if(!S.monthlyStructure.length)return'<div class="ad5-empty">Belum ada data bulanan untuk struktur biaya.</div>';
