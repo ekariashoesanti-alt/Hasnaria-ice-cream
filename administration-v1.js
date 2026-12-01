@@ -160,6 +160,10 @@ async function syncReport(){
  if(!S.period){var selected=getHost()&&getHost().querySelector('#ad5Period'),globalPeriod=document.getElementById('ad5Period');S.period=key(selected&&selected.value)||key(globalPeriod&&globalPeriod.value)||key(S.periods[0]&&(S.periods[0].period_start||S.periods[0].period_key));}
  if(!S.period){try{await loadPeriods();}catch(e){return;}}
  if(!S.period)return;
+ // Operational workbook history is the canonical source for this period. Do not let the
+ // legacy journal-backed overview/chart overwrite a correctly rendered operational report
+ // during background refresh; that caused the cards and category chart to revert to zero.
+ if(S.opsMode)return;
  var p=S.period,seq=S.seq,c=window.__HASNARIA_CONTEXT,h=getHost(),root=h.querySelector('.ad5-shell');S.syncing=true;
  try{
    var all=await Promise.all([
