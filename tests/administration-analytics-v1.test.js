@@ -103,8 +103,9 @@ test('Monthly trend is a 12-month cumulative total from the same Pengeluaran sou
 test('Monthly fixed and variable cost structure uses actual expense detail and renders a 12-month table',()=>{
  assert.match(admin,/function fixedCost\(item,category\)/);
  assert.match(admin,/function monthlyStructureMarkup\(\)/);
- assert.match(admin,/Struktur Biaya Bulanan/);
+ assert.match(admin,/function efficiencyAnalysisMarkup\(\)/);
  assert.match(admin,/S\.monthlyStructure\.push/);
+ assert.match(admin,/monthlyStructure\.find/);
  assert.match(admin,/ui_administration_detail_v1/);
 });
 
@@ -149,4 +150,22 @@ test('Pengeluaran keeps last successful data when a period refresh fails',()=>{
 test('Admin report rerender preserves the live upload form subtree',()=>{
  assert.match(admin,/var preservedUpload=h\.querySelector\('\.ad6-wrap'\)/);
  assert.match(admin,/cta\.after\(preservedUpload\)/);
+});
+
+test('Historical expenses table feeds period dropdown, KPI, category chart, monthly trend, structure and detail',()=>{
+ assert.match(admin,/from\('expenses'\)\.select\('expense_date,category,amount,notes,status'\)/);
+ assert.match(admin,/select\('expense_date'\)/);
+ assert.match(admin,/expenseCategoryLabel/);
+ assert.match(admin,/expenseByPeriod/);
+ assert.match(admin,/S\.chart=Object\.keys\(catMap\)/);
+ assert.match(admin,/currentExpense\.amount/);
+ assert.match(admin,/source_section:'Pengeluaran'/);
+ assert.match(admin,/monthEnd/);
+});
+test('Pengeluaran retains exactly the four agreed analytics panels while adding expense source data',()=>{
+ assert.match(admin,/Komposisi Pengeluaran/);
+ assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
+ assert.match(admin,/Struktur Biaya Periode/);
+ assert.match(admin,/Analisis Efisiensi Pengeluaran/);
+ assert.match(admin,/ad5-grid/);
 });
