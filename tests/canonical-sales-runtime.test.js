@@ -12,6 +12,11 @@ try {
   const runtime = buildCanonicalSalesRuntime(root, output);
 
   if (!runtime.includes('window.__HASNARIA_IMPORT_V2')) throw new Error('Majoo importer v2 is missing');
+  if (!runtime.includes('hourlyLoading: false')) throw new Error('Sales hourly loading state is missing');
+  if (!runtime.includes('STATE.loading = false; STATE.fetched = true; STATE.error = \'\';')) throw new Error('Sales daily metrics must unlock first paint before hourly detail completes');
+  if (!runtime.includes('hourlyRequest.then(function (hourly)')) throw new Error('Sales hourly detail must load asynchronously after first paint');
+  if (!runtime.includes('Sedang memuat data jam transaksi')) throw new Error('Sales hourly chart must show a non-blocking loading state');
+  if (!runtime.includes('generation !== STATE.loadGeneration')) throw new Error('Sales background requests must ignore stale generations');
   if (!runtime.includes('window.__HASNARIA_PRODUCT_REPORT_V1')) throw new Error('Monthly SKU parser is missing from canonical runtime');
   if (!runtime.includes('window.__HASNARIA_SALES_RECONCILE_V1')) throw new Error('Read-only reconciler missing from canonical runtime');
   if (!runtime.includes('window.__HASNARIA_SCOPE_BRIDGE_V1')) throw new Error('Evidence-gated revenue scope bridge missing from canonical runtime');
