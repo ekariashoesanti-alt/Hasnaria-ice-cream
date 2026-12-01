@@ -129,7 +129,7 @@ test('Monthly cumulative trend is positioned directly below composition in the l
 
 
 test('Pengeluaran replaces the monthly table with an expense efficiency analysis',()=>{
- assert.match(admin,/function efficiencyAnalysisMarkup\\(\\)/);
+ assert.match(admin,/function efficiencyAnalysisMarkup\(\)/);
  assert.match(admin,/Analisis Efisiensi Pengeluaran/);
  assert.match(admin,/Kontributor biaya terbesar/);
  assert.doesNotMatch(admin,/Struktur Biaya Bulanan/);
@@ -137,10 +137,10 @@ test('Pengeluaran replaces the monthly table with an expense efficiency analysis
 });
 
 test('Pengeluaran keeps last successful data when a period refresh fails',()=>{
- assert.match(admin,/function rememberGood\\(\\)/);
- assert.match(admin,/function restoreGood\\(\\)/);
+ assert.match(admin,/function rememberGood\(\)/);
+ assert.match(admin,/function restoreGood\(\)/);
  assert.match(admin,/Data terakhir yang berhasil dimuat tetap ditampilkan/);
- assert.match(admin,/if\\(S\\.dataPeriod===S\\.period&&!\\(o&&o\\.force\\)\\)/);
- assert.match(admin,/administration-oneview-v1\\.css\\?v=3/);
- assert.match(fs.readFileSync('operational-v1.js','utf8'),/administration-v1\\.js\\?v=14/);
+ assert.match(admin,/if\(S\.dataPeriod===S\.period&&!\(o&&o\.force\)\)/);
+ assert.match(admin,/administration-oneview-v1\.css\?v=3/);
+ assert.match(fs.readFileSync('operational-v1.js','utf8'),/administration-v1\.js\?v=14/);
 });
