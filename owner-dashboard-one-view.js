@@ -122,6 +122,10 @@ async function load(force){
   // Keep already-mounted KPIs visible during a refresh; don't flash an empty shell.
   if(!S.loaded||!h||!h.querySelector('[data-ceo-one-view="1"]'))render();
   try{
+    // Start CEO source groups while the dashboard pack is still in flight.
+    // Responses are retained by the KPI module until its DOM host is mounted.
+    if(!S.period)S.period=new Date(Date.now()+7*3600000).toISOString().slice(0,7);
+    if(window.__HASNARIA_CEO_KPI_V1)window.__HASNARIA_CEO_KPI_V1.mount(S.period);
     var r=await dashboardPack();
     if(seq!==S.seq||!sameView(ctx,h))return;
     if(r.error)throw r.error;
@@ -132,7 +136,12 @@ async function load(force){
     if(S.period&&!S.periods.some(function(x){return key(x.period_start||x.period_key)===S.period}))S.periods=[{period_start:S.period+'-01'}].concat(S.periods);
     S.loaded=true;S.stale=false;
   }catch(e){if(seq!==S.seq||!sameView(ctx,h))return;S.error='Gagal memuat Ringkasan CEO: '+(e&&e.message?e.message:String(e))}
-  finally{if(seq===S.seq){S.loading=false;if(sameView(ctx,h)){render();if(S.loaded&&S.hpp==null)loadHpp(seq)}}}
+  finally{if(seq===S.seq){S.loading=false;if(sameView(ctx,h)){render();if(S.loaded&&S.hpp==null)scheduleHpp(seq)}}}
+}
+function scheduleHpp(seq){
+ var run=function(){if(seq!==S.seq||!S.loaded||S.hppLoading)return;loadHpp(seq)};
+ if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run,{timeout:2500});
+ else setTimeout(run,900);
 }
 function canSync(){var h=$('dashboard'),ctx=window.__HASNARIA_CONTEXT,sync=window.__HASNARIA_DATA_SYNC;return!!(h&&ctx&&ctx.role==='owner'&&!h.classList.contains('hidden')&&h.querySelector('[data-ceo-one-view="1"]')&&S.loaded&&!S.loading&&!S.hppLoading&&!S.detailOpen&&sync&&sync.canRefresh(h,'#hx6Period'))}
 async function syncRefresh(){
