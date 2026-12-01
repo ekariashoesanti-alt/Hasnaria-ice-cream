@@ -72,6 +72,9 @@
     skuMetric: 'qty', // 'qty' | 'rev'
     rows: [],
     hourlySales: [],
+    hourlyLoading: false,
+    hourlyError: '',
+    loadGeneration: 0,
     loading: false,
     fetched: false,
     importing: false,
@@ -353,11 +356,13 @@
 
   async function loadMetrics() {
     if (STATE.loading) return;
-    var t = await getTok();
-    if (!t) return;
-    STATE.loading = true; STATE.error = ''; draw();
+    var generation = ++STATE.loadGeneration;
+    STATE.loading = true; STATE.error = '';
+    STATE.hourlyLoading = false; STATE.hourlyError = '';
+    draw();
     try {
       var rows = await api('daily_metrics?brand_id=eq.' + encodeURIComponent(BRAND) + '&limit=5000&select=metric_date,cash_revenue,transactions,notes,brand_id&order=metric_date.asc');
+      if (generation !== STATE.loadGeneration) return;
       STATE.rows = (rows || []).map(function (r) {
         return Object.assign({}, r, {
           cash_revenue: Number(r.cash_revenue || 0),
@@ -366,12 +371,34 @@
       });
       var minDate = STATE.rows.length ? STATE.rows[0].metric_date : '';
       var maxDate = STATE.rows.length ? STATE.rows[STATE.rows.length - 1].metric_date : '';
-      STATE.hourlySales = minDate && maxDate ? (await api('sales?brand_id=eq.' + encodeURIComponent(BRAND) + '&sold_at=gte.' + encodeURIComponent(minDate) + '&sold_at=lte.' + encodeURIComponent(maxDate) + '&select=sold_at,sold_hour,transaction_count&limit=50000&order=sold_at.asc') || []) : [];
+      STATE.hourlySales = [];
+      // The main dashboard uses daily_metrics. Start the optional hourly series
+      // in the background so a large detail response cannot block first paint.
+      var hourlyRequest = minDate && maxDate
+        ? api('sales?brand_id=eq.' + encodeURIComponent(BRAND) + '&sold_at=gte.' + encodeURIComponent(minDate) + '&sold_at=lte.' + encodeURIComponent(maxDate) + '&select=sold_at,sold_hour,transaction_count&limit=50000&order=sold_at.asc')
+        : null;
+      STATE.hourlyLoading = !!hourlyRequest;
       STATE.loading = false; STATE.fetched = true; STATE.error = '';
       if (!STATE.viewFrom) ensureView();
       draw();
+      if (hourlyRequest) {
+        hourlyRequest.then(function (hourly) {
+          if (generation !== STATE.loadGeneration) return;
+          STATE.hourlySales = hourly || [];
+          STATE.hourlyLoading = false; STATE.hourlyError = '';
+          draw();
+        }).catch(function (hourlyError) {
+          if (generation !== STATE.loadGeneration) return;
+          STATE.hourlyLoading = false;
+          STATE.hourlyError = hourlyError && hourlyError.message ? hourlyError.message : String(hourlyError);
+          // Hourly insight is optional: keep the already-rendered revenue dashboard usable.
+          draw();
+        });
+      }
     } catch (e) {
+      if (generation !== STATE.loadGeneration) return;
       STATE.loading = false; STATE.fetched = false; STATE.error = e.message;
+      STATE.hourlyLoading = false;
       draw();
     }
   }
@@ -506,6 +533,12 @@
 
   function renderHourlyAverageChart(ym) {
     var result = hourlyAverageData(ym);
+    if (!result.hasHourData && STATE.hourlyLoading) {
+      return '<div class="sb-empty-chart sb-hourly-empty" role="status">Sedang memuat data jam transaksi…<br><small>Ringkasan omzet dan KPI sudah bisa digunakan.</small></div>';
+    }
+    if (!result.hasHourData && STATE.hourlyError) {
+      return '<div class="sb-empty-chart sb-hourly-empty">Data jam transaksi belum berhasil dimuat.<br><small>Ringkasan omzet dan KPI tetap tersedia. Muat ulang untuk mencoba kembali.</small></div>';
+    }
     if (!result.hasHourData) {
       return '<div class="sb-empty-chart sb-hourly-empty">Data jam transaksi belum tersedia untuk bulan ini.<br><small>Data jam akan terbentuk dari <b>Detail Transaksi Majoo</b> pada import berikutnya.</small></div>';
     }
