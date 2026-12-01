@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const js=fs.readFileSync('administration-analytics-v1.js','utf8');
 const css=fs.readFileSync('administration-analytics-v1.css','utf8');
 const admin=fs.readFileSync('administration-v1.js','utf8');
-test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V9 assets',()=>{
+test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V10 assets',()=>{
  assert.match(admin,/administration-analytics-v1\.js\?v=10/);
  assert.match(admin,/administration-analytics-v1\.css\?v=8/);
  assert.match(js,/HOST='administrasi'/);
@@ -117,4 +117,12 @@ test('October operational workbook history is merged into period options, KPIs, 
  assert.match(admin,/structure\[p\]=\{period:p,fixed:0,variable:0\}/);
  assert.match(admin,/S\.overview=\{admin_amount:total/);
  assert.match(admin,/S\.periods=Object\.keys\(seen\)\.sort\(\)\.reverse\(\)/);
+});
+
+test('Monthly cumulative trend is positioned directly below composition in the left column',()=>{
+ const grid=admin.slice(admin.indexOf('<div class="ad5-grid">'),admin.indexOf('<article class="ad5-panel ad5-structure-panel">'));
+ assert.match(grid,/ad5-left-stack/);
+ assert.ok(grid.indexOf('Komposisi Pengeluaran') < grid.indexOf('ad5-trend-panel'));
+ assert.ok(grid.indexOf('ad5-trend-panel') < grid.indexOf('ad5-costmix-panel'));
+ assert.match(css,/\.ad5-left-stack/);
 });
