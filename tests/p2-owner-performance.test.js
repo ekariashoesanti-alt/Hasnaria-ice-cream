@@ -61,7 +61,7 @@ assert.doesNotMatch(shell, /\/administration-v1\.js\?v=11/,
   'standalone Administration runtime must not be loaded by Owner shell');
 assert.match(operational, /\/administration-v1\.js\?v=11/,
   'Pengeluaran must load the cache-busted Administration report runtime');
-assert.match(buildIndex, /owner-shell-guard\.js\?v=18/,
+assert.match(buildIndex, /owner-shell-guard\.js\?v=19/,
   'production Owner shell must be cache-busted');
 
 console.log('P2 Owner runtime performance contracts: PASS');
