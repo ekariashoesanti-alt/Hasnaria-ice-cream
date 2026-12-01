@@ -69,7 +69,7 @@ function render(){
  var h=getHost();if(!h)return;ensureCss();
  var v=S.overview||{},sync=v.sync_ok===true,opsMode=S.opsMode;
  h.innerHTML='<section class="ad5-shell">'+
-   '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Ringkasan biaya operasional dan investasi berdasarkan sumber periode terpilih. Data riwayat operasional terpisah dari jurnal dan stok.</p></div><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div>'+
+   '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Ringkasan dari Workbook Excel B OPERASIONAL; riwayat terpisah dari jurnal dan stok.</p></div><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div>'+
    (S.error?'<div class="ad5-error">'+esc(S.error)+'</div>':'')+
    '<div class="ad5-cards">'+
      card('Total Pengeluaran',S.loading&&!S.overview?'…':money(v.admin_amount),n(v.admin_rows).toLocaleString('id-ID')+' transaksi','total')+

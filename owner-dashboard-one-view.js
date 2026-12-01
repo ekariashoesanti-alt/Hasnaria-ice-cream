@@ -80,12 +80,9 @@ function detailMarkup(v){
 function render(){
  var h=$('dashboard');if(!h)return;css();
  var v=current()||{};
- if(S.loading&&!S.loaded){
-  if(!h.querySelector('[data-ceo-boot="1"]'))h.innerHTML='<div class="hx-shell hx6-shell" data-ceo-boot="1" role="status" aria-live="polite"><div class="hx-loading">Menyiapkan Ringkasan CEO…</div></div>';
-  return;
- }
  h.innerHTML='<div class="hx-shell hx6-shell" data-ceo-one-view="1">'+
   '<div class="hx6-toolbar"><div><div class="hx6-eyebrow">RINGKASAN CEO · '+esc(cutLabel())+'</div><h1>Ringkasan CEO</h1><p>Visual singkat lintas Penjualan, Pembelian, Administrasi, Keuangan, dan Stok.</p></div><div class="hx6-tools"><label><span>Bulan</span><select id="hx6Period" data-month-filter="dashboard">'+periodOptions()+'</select></label><button type="button" data-hx6-detail="1">Lihat Detail</button></div></div>'+
+  (S.loading&&!S.loaded?'<div class="hx-loading" role="status" aria-live="polite">Memuat data utama… KPI dimuat bertahap.</div>':'')+
   (S.error?'<div class="hx-error">'+esc(S.error)+'</div>':'')+
   '<div id="hx7Cards" class="hx7-grid" aria-label="Empat kondisi utama bisnis"></div>'+ 
   '<div class="hx8-bottom-grid">'+
@@ -98,8 +95,8 @@ function render(){
    kpi('Administrasi',S.loading&&!S.loaded?'…':money(v.admin_amount),n(v.admin_rows).toLocaleString('id-ID')+' transaksi · subset Pembelian','admin')+
    kpi('Coverage HPP Model',S.loading&&!S.loaded?'…':hppText(),S.hppLoading?'memuat coverage…':'coverage model saat ini','hpp')+
   '</div>'+
-  '<div class="hx6-main"><article class="hx6-panel"><div class="hx6-panel-head"><div><h2>Tren 6 Periode</h2><p>Penjualan dibanding Pembelian. Administrasi tetap bagian dari Pembelian.</p></div></div>'+trendMarkup()+'</article><article class="hx6-panel"><div class="hx6-panel-head"><div><h2>Status Sinkronisasi</h2><p>Hanya mismatch nyata yang ditandai.</p></div></div>'+statusPanel(v)+'</article></div>'+
-  '<article class="hx6-panel hx6-flow-panel"><div class="hx6-panel-head"><div><h2>Alur Bisnis Otomatis</h2><p>Sumber transaksi menuju modul tujuan tanpa input nilai kedua.</p></div></div>'+flowMarkup(v)+'</article>'+
+  '<div class="hx6-main"><article class="hx6-panel"><div class="hx6-panel-head"><div><h2>Tren 6 Periode</h2><p>Penjualan dibanding Pembelian. Administrasi tetap bagian dari Pembelian.</p></div></div>'+(S.loading&&!S.loaded?'<div class="hx-loading">Memuat tren penjualan dan pembelian…</div>':trendMarkup())+'</article><article class="hx6-panel"><div class="hx6-panel-head"><div><h2>Status Sinkronisasi</h2><p>Hanya mismatch nyata yang ditandai.</p></div></div>'+(S.loading&&!S.loaded?'<div class="hx-loading">Memuat status sumber…</div>':statusPanel(v))+'</article></div>'+
+  '<article class="hx6-panel hx6-flow-panel"><div class="hx6-panel-head"><div><h2>Alur Bisnis Otomatis</h2><p>Sumber transaksi menuju modul tujuan tanpa input nilai kedua.</p></div></div>'+(S.loading&&!S.loaded?'<div class="hx-loading">Menyiapkan alur data bisnis…</div>':flowMarkup(v))+'</article>'+
   '</div>'+detailMarkup(v)+
  '</div>';
  bind(h);
@@ -118,8 +115,12 @@ async function loadHpp(seq){
   finally{if(seq===S.seq){S.hppLoading=false;if(sameView(ctx,h)&&S.detailOpen&&S.hpp!==previous)render()}}
 }
 async function load(force){
-  if(S.loading&&!force)return;var seq=++S.seq,ctx=window.__HASNARIA_CONTEXT,h=$('dashboard');S.loading=true;S.error='';
-  // Keep already-mounted KPIs visible during a refresh; don't flash an empty shell.
+  if(S.loading&&!force)return;var seq=++S.seq,ctx=window.__HASNARIA_CONTEXT,h=$('dashboard');
+  if(!S.period)S.period=new Date(Date.now()+7*3600000).toISOString().slice(0,7);
+  if(!S.periods.length)S.periods=[{period_start:S.period+'-01'}];
+  S.loading=true;S.error='';
+  // Paint the real dashboard shell immediately; KPI reads begin from render()
+  // while the summary RPC continues in parallel.
   if(!S.loaded||!h||!h.querySelector('[data-ceo-one-view="1"]'))render();
   try{
     var r=await dashboardPack();
@@ -132,7 +133,12 @@ async function load(force){
     if(S.period&&!S.periods.some(function(x){return key(x.period_start||x.period_key)===S.period}))S.periods=[{period_start:S.period+'-01'}].concat(S.periods);
     S.loaded=true;S.stale=false;
   }catch(e){if(seq!==S.seq||!sameView(ctx,h))return;S.error='Gagal memuat Ringkasan CEO: '+(e&&e.message?e.message:String(e))}
-  finally{if(seq===S.seq){S.loading=false;if(sameView(ctx,h)){render();if(S.loaded&&S.hpp==null)loadHpp(seq)}}}
+  finally{if(seq===S.seq){S.loading=false;if(sameView(ctx,h)){render();if(S.loaded&&S.hpp==null)scheduleHpp(seq)}}}
+}
+function scheduleHpp(seq){
+ var run=function(){if(seq!==S.seq||!S.loaded||S.hppLoading)return;loadHpp(seq)};
+ if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run,{timeout:2500});
+ else setTimeout(run,900);
 }
 function canSync(){var h=$('dashboard'),ctx=window.__HASNARIA_CONTEXT,sync=window.__HASNARIA_DATA_SYNC;return!!(h&&ctx&&ctx.role==='owner'&&!h.classList.contains('hidden')&&h.querySelector('[data-ceo-one-view="1"]')&&S.loaded&&!S.loading&&!S.hppLoading&&!S.detailOpen&&sync&&sync.canRefresh(h,'#hx6Period'))}
 async function syncRefresh(){

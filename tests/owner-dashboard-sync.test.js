@@ -74,6 +74,8 @@ function setup() {
     async start() {
       const initial = window.__HASNARIA_DASHBOARD_ONE_VIEW.mount();
       assert.equal(requests.length, 1);
+      assert.match(host.innerHTML, /data-ceo-one-view="1"/, 'the complete CEO dashboard shell paints before the summary RPC resolves');
+      assert.match(host.innerHTML, /Memuat data utama/, 'the first paint clearly signals progressive data loading');
       requests[0].resolve({ data: pack() });
       await initial; await tick();
     }
@@ -85,16 +87,19 @@ function setup() {
   // CEO opens on current WIB month even if the fixture has no transactions for it.
   // Select October explicitly to test legacy pack synchronization for October data.
   x.changePeriod('2026-10');
+  // The first silent refresh warms the deferred HPP coverage value; after that,
+  // an unchanged pack + coverage pair must preserve the existing DOM.
+  const warm = x.refresh(); x.requests[1].resolve({ data: pack() }); await warm;
   const initial = x.renders;
-  let same = x.refresh(); x.requests[1].resolve({ data: pack() }); await same;
-  assert.equal(x.renders, initial, 'unchanged pack and coverage preserve the existing DOM');
-  const changed = x.refresh(); x.requests[2].resolve({ data: pack(90) }); await changed;
+  let same = x.refresh(); x.requests[2].resolve({ data: pack() }); await same;
+  assert.equal(x.renders, initial, 'unchanged pack and warmed coverage preserve the existing DOM');
+  const changed = x.refresh(); x.requests[3].resolve({ data: pack(90) }); await changed;
   assert.match(x.host.innerHTML, /Rp90/, 'persisted changes reach the current dashboard');
   const updated = x.renders;
   x.safe = false; await x.refresh(); x.safe = true;
   x.hidden = true; await x.refresh(); x.hidden = false;
   x.window.__HASNARIA_CONTEXT.role = 'staff'; await x.refresh(); x.window.__HASNARIA_CONTEXT.role = 'owner';
-  assert.equal(x.requests.length, 3, 'drafts, hidden tabs and other roles defer background reads');
+  assert.equal(x.requests.length, 4, 'drafts, hidden tabs and other roles defer background reads');
   assert.equal(x.renders, updated);
 
   const pending = x.refresh(); await tick();

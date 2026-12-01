@@ -72,7 +72,7 @@ for (const task of data.tasks) {
   }
 }
 
-assert(appSource.includes("var OWNER_SHELL = '/owner-shell-guard.js?v=18';"), 'owner navigation guard cache version is current');
+assert(appSource.includes("var OWNER_SHELL = '/owner-shell-guard.js?v=19';"), 'owner navigation guard cache version is current');
 assert(!appSource.includes("load('/xlsx-preload.js?v=6');"), 'Purchase/XLSX must not load unconditionally at startup');
 assert(appSource.includes('window.__HASNARIA_LOAD_PURCHASE=ensurePurchaseRuntime'), 'Purchase runtime must be exposed as a lazy loader');
 assert(appSource.includes('window.__HASNARIA_LOAD_STOCK=ensureStockRuntime'), 'Stock runtime must be exposed as a lazy loader');
@@ -112,8 +112,8 @@ assert(p1LazyBootstrap.includes('get_ui_monthly_trend_v1') && p1LazyBootstrap.in
 
 assert(ownerShellSource.includes('window.__HASNARIA_OWNER_SHELL_BOOTSTRAPPED'), 'Owner executive guard must remain idempotent');
 assert(ownerShellSource.includes("var EXEC_SRC='/owner-executive-v1.js?v=1'"), 'Owner shell must load the executive one-view runtime');
-assert(ownerShellSource.includes("var DASH_SRC='/owner-dashboard-one-view.js?v=12'"), 'Owner shell must load updated UI-6 dashboard');
-assert(ownerShellSource.includes("var KPI_SRC='/owner-ceo-kpi-v1.js?v=7'"), 'Owner KPI must lazy-load');
+assert(ownerShellSource.includes("var DASH_SRC='/owner-dashboard-one-view.js?v=13'"), 'Owner shell must load updated UI-6 dashboard');
+assert(ownerShellSource.includes("var KPI_SRC='/owner-ceo-kpi-v1.js?v=8'"), 'Owner KPI must lazy-load');
 assert(dashboardSource.includes('__HASNARIA_DASHBOARD_UI6'), 'Dashboard UI-6 runtime marker must be present');
 assert(dashboardSource.includes('get_ui_dashboard_pack_v1') && dashboardSource.includes('p_months:18'), 'Dashboard UI-6 must use the bounded canonical dashboard RPC');
 assert(dashboardSource.includes('async function dashboardPack()') && dashboardSource.includes('statement timeout'), 'Dashboard UI-6 must retry one transient statement timeout without changing data semantics');
@@ -129,8 +129,8 @@ assert(!ownerShellSource.includes('event.stopImmediatePropagation();'), 'Owner g
 assert(ownerShellSource.includes('c.navigate=safeNavigate'), 'Owner context navigation must be redirected to executive safe navigation');
 assert(ownerShellSource.includes('if(++tries<80)setTimeout(boot,100)'), 'Owner executive bootstrap retry must stay bounded');
 assert(!ownerShellSource.includes('owner-finance-stock-v3.js'), 'Owner shell must not load the legacy Finance/Stock shell in executive mode');
-assert(!ownerShellSource.includes("/administration-v1.js?v=11"), 'Owner shell must not load a standalone Administrasi runtime');
-assert(operationalSource.includes("/administration-v1.js?v=11") && operationalSource.includes("hostId:'opExpensesHost'"), 'Operasional Pengeluaran must load the current Administrasi report runtime');
+assert(!ownerShellSource.includes("/administration-v1.js?v=12"), 'Owner shell must not load a standalone Administrasi runtime');
+assert(operationalSource.includes("/administration-v1.js?v=12") && operationalSource.includes("hostId:'opExpensesHost'"), 'Operasional Pengeluaran must load the current Administrasi report runtime');
 assert(administrationSource.includes('__HASNARIA_ADMIN_V2'), 'Administrasi UI-5 runtime marker must be present');
 assert(administrationSource.includes('window.__HASNARIA_ADMIN_V2={mount:mount}') && administrationSource.includes('window.__HASNARIA_ADMIN_V1=window.__HASNARIA_ADMIN_V2'), 'Administrasi UI-5 must expose V2 runtime with V1 compatibility alias');
 assert(administrationSource.includes('get_ui_period_catalog_fast_v1') && administrationSource.includes('ui_administration_overview_v1') && administrationSource.includes('ui_administration_category_chart_v1') && administrationSource.includes('ui_administration_detail_v1'), 'Administrasi must use fast period RPC plus canonical overview, category, and detail views');

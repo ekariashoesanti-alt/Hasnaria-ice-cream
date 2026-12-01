@@ -22,6 +22,16 @@ assert.ok(enter.indexOf('render();') < enter.indexOf('show("app");'),
 assert.match(enter, /__HASNARIA_OWNER_SHELL\.activate\(\)/,
   'first Owner bootstrap must activate canonical navigation synchronously');
 assert.match(guard, /function claimDashboardHost\(\)/);
+assert.match(guard, /function ensureCeoKpis\(\)[\s\S]*?return state\.kpiLoad/,
+  'CEO KPI loader must expose a shared promise so its data requests can start in parallel');
+assert.match(guard, /Promise\.resolve\(kpiReady\)\.then\(function\(\)\{return window\.__HASNARIA_DASHBOARD_ONE_VIEW\.mount\(\)\}/,
+  'dashboard mount must wait until the KPI runtime is ready');
+assert.match(dashboard, /window\.__HASNARIA_CEO_KPI_V1\.mount\(S\.period\);[\s\S]*?var r=await dashboardPack\(\)/,
+  'KPI source reads must start before the slower dashboard pack request completes');
+assert.match(dashboard, /function scheduleHpp\(seq\)[\s\S]*?loadHpp\(seq\)[\s\S]*?requestIdleCallback/,
+  'the expensive HPP coverage read must wait for browser idle time');
+assert.match(kpis, /periodCache[\s\S]*?180000/,
+  'CEO KPI results must be reused for three minutes when revisiting a period');
 assert.match(guard, /\[data-ceo-one-view="1"\],\[data-ceo-boot="1"\]/,
   'claim must preserve existing CEO shell on navigation');
 assert.match(guard, /function dashboardLoadError\(\)/);

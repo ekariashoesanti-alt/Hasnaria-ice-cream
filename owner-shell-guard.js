@@ -10,11 +10,11 @@
   /* Compatibility marker kept for release tests; this full executive runtime is
      deliberately NOT loaded because it used to take ownership of every tab. */
   var EXEC_SRC='/owner-executive-v1.js?v=1';
-  var DASH_SRC='/owner-dashboard-one-view.js?v=12';
-  var KPI_SRC='/owner-ceo-kpi-v1.js?v=7';
+  var DASH_SRC='/owner-dashboard-one-view.js?v=13';
+  var KPI_SRC='/owner-ceo-kpi-v1.js?v=8';
   var OWNER_TABS=['dashboard','sales','pembelian','stok','operasional','ops','notifikasi'];
   var SECTION_IDS=['dashboard','sales','pembelian','operasional','ops','stok','notifikasi','shift','social','approval','team','sistem','karyawan'];
-  var state={active:'dashboard',initialized:false,scheduled:false,salesRetries:0,finStockLoad:null,operationalLoad:null,dashboardLoad:null,dashboardFailed:false,notificationsLoad:null,navEpoch:0};
+  var state={active:'dashboard',initialized:false,scheduled:false,salesRetries:0,finStockLoad:null,operationalLoad:null,dashboardLoad:null,dashboardFailed:false,notificationsLoad:null,kpiLoad:null,navEpoch:0};
   var tries=0;
 
   function context(){return window.__HASNARIA_CONTEXT||null}
@@ -107,12 +107,22 @@
   }
 
   function ensureCeoKpis(){
-    if(window.__HASNARIA_CEO_KPI_V1)return;
-    if(document.getElementById('hasnaria-owner-ceo-kpi-js'))return;
-    var s=document.createElement('script');s.id='hasnaria-owner-ceo-kpi-js';s.src=KPI_SRC;s.async=true;
-    s.onload=function(){var p=document.getElementById('hx6Period');if(p&&window.__HASNARIA_CEO_KPI_V1)window.__HASNARIA_CEO_KPI_V1.mount(p.value)};
-    s.onerror=function(){s.remove();var root=document.getElementById('hx7Cards');if(root)root.textContent='KPI eksekutif gagal dimuat. Pilih tab lain lalu buka Ringkasan CEO untuk mencoba lagi.'};
-    document.head.appendChild(s);
+    if(window.__HASNARIA_CEO_KPI_V1)return Promise.resolve(true);
+    if(state.kpiLoad)return state.kpiLoad;
+    state.kpiLoad=new Promise(function(resolve){
+      var old=document.getElementById('hasnaria-owner-ceo-kpi-js');
+      if(old){
+        if(window.__HASNARIA_CEO_KPI_V1){resolve(true);return}
+        old.addEventListener('load',function(){resolve(!!window.__HASNARIA_CEO_KPI_V1)},{once:true});
+        old.addEventListener('error',function(){old.remove();resolve(false)},{once:true});
+        return;
+      }
+      var s=document.createElement('script');s.id='hasnaria-owner-ceo-kpi-js';s.src=KPI_SRC;s.async=true;
+      s.onload=function(){resolve(!!window.__HASNARIA_CEO_KPI_V1)};
+      s.onerror=function(){s.remove();var root=document.getElementById('hx7Cards');if(root)root.textContent='KPI eksekutif gagal dimuat. Pilih tab lain lalu buka Ringkasan CEO untuk mencoba lagi.';resolve(false)};
+      document.head.appendChild(s);
+    }).finally(function(){state.kpiLoad=null});
+    return state.kpiLoad;
   }
 
   function claimDashboardHost(){
@@ -130,10 +140,10 @@
     var h=section('dashboard');if(!h||h.classList.contains('hidden'))return;
     setExecutiveFlag(true);
     claimDashboardHost();
-    ensureCeoKpis();
+    var kpiReady=ensureCeoKpis();
     if(window.__HASNARIA_DASHBOARD_ONE_VIEW&&typeof window.__HASNARIA_DASHBOARD_ONE_VIEW.mount==='function'){
       state.dashboardFailed=false;
-      window.__HASNARIA_DASHBOARD_ONE_VIEW.mount();return;
+      Promise.resolve(kpiReady).then(function(){return window.__HASNARIA_DASHBOARD_ONE_VIEW.mount()}).catch(dashboardLoadError);return;
     }
     if(state.dashboardFailed||state.dashboardLoad)return;
     state.dashboardLoad=new Promise(function(resolve){
@@ -157,7 +167,7 @@
         dashboardLoadError();return;
       }
       state.dashboardFailed=false;
-      Promise.resolve(window.__HASNARIA_DASHBOARD_ONE_VIEW.mount()).catch(dashboardLoadError);
+      Promise.resolve(kpiReady).then(function(){return window.__HASNARIA_DASHBOARD_ONE_VIEW.mount()}).catch(dashboardLoadError);
     }).catch(function(){state.dashboardLoad=null;dashboardLoadError()});
   }
 
