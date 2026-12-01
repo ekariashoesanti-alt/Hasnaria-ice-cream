@@ -144,3 +144,9 @@ test('Pengeluaran keeps last successful data when a period refresh fails',()=>{
  assert.match(admin,/administration-oneview-v1\.css\?v=3/);
  assert.match(fs.readFileSync('operational-v1.js','utf8'),/administration-v1\.js\?v=14/);
 });
+
+
+test('Admin report rerender preserves the live upload form subtree',()=>{
+ assert.match(admin,/var preservedUpload=h\.querySelector\('\.ad6-wrap'\)/);
+ assert.match(admin,/cta\.after\(preservedUpload\)/);
+});
