@@ -110,7 +110,7 @@ async function loadPeriods(){
  // availability fails, derive the period catalog from the same-brand source tables.
  var base=[],q=null;try{q=await db().rpc('get_ui_period_catalog_fast_v1',{p_brand:BRAND,p_module:'administrasi'});if(q&&!q.error&&Array.isArray(q.data))base=q.data}catch(_){}
  var results=await Promise.all([db().from('offline_ops_history').select('source_period').eq('brand_id',BRAND).order('source_period',{ascending:false}).limit(2000),db().from('expenses').select('expense_date').eq('brand_id',BRAND).order('expense_date',{ascending:false}).limit(5000)]),ops=results[0],exp=results[1];if(ops.error&&exp.error&&!base.length)throw new Error('Tidak dapat membaca sumber periode operasional maupun transaksi: '+ops.error.message+'; '+exp.error.message);var seen={};base.forEach(function(x){var k=key(x.period_start||x.period_key);if(k)seen[k]=x});(ops.data||[]).forEach(function(x){var k=key(x.source_period);if(k&&!seen[k])seen[k]={period_start:k+'-01'} });(exp.data||[]).forEach(function(x){var k=key(x.expense_date);if(k&&!seen[k])seen[k]={period_start:k+'-01'} });S.periods=Object.keys(seen).sort().reverse().map(function(k){return seen[k]});
- var selectedEl=getHost()&&getHost().querySelector('#ad5Period'),globalPeriod=document.getElementById('ad5Period');var selected=S.period||key(selectedEl&&selectedEl.value)||key(globalPeriod&&globalPeriod.value);if(selected&&S.periods.some(function(x){return key(x.period_start||x.period_key)===selected}))S.period=selected;else if(selected&&!S.periods.length)S.period=selected;else if(!selected)S.period=S.periods.length?key(S.periods[0].period_start||S.periods[0].period_key):'';
+ var selectedEl=getHost()&&getHost().querySelector('#ad5Period'),globalPeriod=document.getElementById('ad5Period');var selected=S.period||key(selectedEl&&selectedEl.value)||key(globalPeriod&&globalPeriod.value);if(selected&&S.periods.some(function(x){return key(x.period_start||x.period_key)===selected}))S.period=selected;else S.period=S.periods.length?key(S.periods[0].period_start||S.periods[0].period_key):'';
 }
 function latestOpsByMonth(rows){
  var files={};
@@ -184,7 +184,7 @@ function bind(h){
 async function mount(o){
  S.hostId=o&&o.hostId?String(o.hostId):'administrasi';
  var h=getHost();if(!h||h.classList.contains('hidden'))return;ensureCss();
- var periodInput=document.getElementById('ad5Period');if(!S.period&&periodInput)S.period=key(periodInput.value);if(S.period&&!S.periods.length)S.periods=[{period_start:S.period+'-01'}];
+ var periodInput=document.getElementById('ad5Period');if(!S.period&&periodInput)S.period=key(periodInput.value);
  if(S.loading)return;
  if(S.dataPeriod===S.period&&!(o&&o.force)){render();return}
  await loadSummary(!!(o&&o.force));

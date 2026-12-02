@@ -60,3 +60,9 @@ test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>
  assert.match(analytics,/id="ad6Save"/);
  assert.match(analytics,/offline_ops_history/);
 });
+
+test('Pengeluaran loads actual period catalog and falls back to latest available source period',()=>{
+ assert.match(admin,/if\(!S\.periods\.length\|\|force\)await loadPeriods\(\)/);
+ assert.match(admin,/else S\.period=S\.periods\.length\?key\(S\.periods\[0\]\.period_start\|\|S\.periods\[0\]\.period_key\):''/);
+ assert.doesNotMatch(admin,/if\(S\.period&&!S\.periods\.length\)S\.periods=\[\{period_start:S\.period\+'-01'\}\]/);
+});
