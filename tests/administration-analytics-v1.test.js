@@ -147,9 +147,16 @@ test('Pengeluaran keeps last successful data when a period refresh fails',()=>{
 });
 
 
-test('Admin report rerender preserves the live upload form subtree',()=>{
+test('Admin report rerender preserves the live upload form beside the period selector',()=>{
  assert.match(admin,/var preservedUpload=h\.querySelector\('\.ad6-wrap'\)/);
- assert.match(admin,/cta\.after\(preservedUpload\)/);
+ assert.match(admin,/period\.after\(preservedUpload\)/);
+});
+test('Pengeluaran renders the full transaction detail table inline below analytics',()=>{
+ assert.match(admin,/Rincian Transaksi Pengeluaran/);
+ assert.match(admin,/detailTable\(\)/);
+ assert.doesNotMatch(admin,/Detail transaksi tidak memenuhi halaman utama/);
+ assert.doesNotMatch(admin,/data-ad5-detail/);
+ assert.match(css,/ad5-detail-panel/);
 });
 
 test('Historical expenses table feeds period dropdown, KPI, category chart, monthly trend, structure and detail',()=>{
