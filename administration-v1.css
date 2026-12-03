@@ -110,3 +110,26 @@
 :is(#administrasi, #opExpensesHost) .ad5-table-wrap{height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}
 :is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-table{min-width:860px;width:100%}
 @media(max-width:900px){:is(#administrasi, #opExpensesHost) .ad5-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Compact single-flow report: one toolbar, one analysis panel, one transaction table. */
+:is(#administrasi, #opExpensesHost) .ad5-head{align-items:center!important;gap:14px!important}
+:is(#administrasi, #opExpensesHost) .ad5-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;min-width:0}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-panel{margin:10px 0!important}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start;margin-top:10px}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-layout>section{min-width:0}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-layout h4{margin:0 0 7px;color:#587068;font-size:10px}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-chart .ad5-pie-layout{min-height:0;margin-top:4px;grid-template-columns:minmax(150px,190px) minmax(0,1fr);gap:10px}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-chart .ad5-pie-svg{max-width:185px}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-breakdown .ad5-efficiency-total{margin-top:0}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-breakdown .ad5-efficiency-metrics{margin-top:8px}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-breakdown .ad5-efficiency-insight{margin-top:8px}
+:is(#administrasi, #opExpensesHost) .ad5-analysis-breakdown .ad5-efficiency-top{margin-top:8px}
+@media(max-width:900px){
+ :is(#administrasi, #opExpensesHost) .ad5-head{align-items:flex-start!important;flex-wrap:wrap}
+ :is(#administrasi, #opExpensesHost) .ad5-head-actions{width:100%;justify-content:flex-start}
+ :is(#administrasi, #opExpensesHost) .ad5-analysis-layout{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ :is(#administrasi, #opExpensesHost) .ad5-head-actions{align-items:flex-start}
+ :is(#administrasi, #opExpensesHost) .ad5-analysis-chart .ad5-pie-layout{grid-template-columns:1fr}
+}
