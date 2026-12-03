@@ -193,7 +193,7 @@ async function syncReport(){
      periods=periods.concat([selected||{period_start:p+'-01'}]);
    }
    var oldOverview=S.overview||{},nextOverview=overview||{},changed=!!S.overview&&(n(oldOverview.admin_amount)!==n(nextOverview.admin_amount)||n(oldOverview.admin_rows)!==n(nextOverview.admin_rows)||n(oldOverview.category_count)!==n(nextOverview.category_count));
-   S.overview=overview;S.chart=chart;S.periods=periods;S.detail=[];S.detailError='';S.error='';
+   S.overview=overview;S.chart=chart;S.periods=periods;S.detail=[];S.error='';
    if(changed)render();
  }finally{S.syncing=false}
 }
