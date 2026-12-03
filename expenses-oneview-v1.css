@@ -181,3 +181,14 @@
 }
 @media(max-width:1100px){#opExpensesHost .e1-analysis{grid-template-columns:1fr 1fr!important}#opExpensesHost .e1-analysis article:last-child{grid-column:1/-1}}
 @media(max-width:760px){#opExpensesHost .e1-header{align-items:flex-start!important;flex-direction:column!important}#opExpensesHost .e1-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}#opExpensesHost .e1-analysis{grid-template-columns:1fr!important}#opExpensesHost .e1-analysis article:last-child{grid-column:auto!important}#opExpensesHost .e1-table-scroll{max-height:180px!important}}
+
+/* Header controls compact refinement: month selector + Excel upload */
+#opExpensesHost .e1-header{gap:10px!important}
+#opExpensesHost .e1-controls{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;flex-wrap:nowrap!important;margin:0!important}
+#opExpensesHost .e1-controls label{font-size:7px!important;line-height:1.1!important;gap:3px!important}
+#opExpensesHost .e1-controls select{height:28px!important;min-width:138px!important;width:138px!important;padding:0 7px!important;border-radius:7px!important;font-size:9px!important}
+#opExpensesHost .e1-controls .e1-upload{display:flex!important;align-items:center!important;justify-content:center!important}
+#opExpensesHost .e1-controls button{height:28px!important;min-height:28px!important;padding:0 10px!important;border-radius:7px!important;font-size:9px!important;white-space:nowrap!important}
+#opExpensesHost .e1-filename{font-size:7px!important;max-width:76px!important;line-height:1.1!important;text-align:left!important}
+#opExpensesHost .e1-controls #e1Save{height:28px!important;padding:0 9px!important}
+@media(max-width:760px){#opExpensesHost .e1-controls{justify-content:flex-start!important;flex-wrap:wrap!important;gap:5px!important}#opExpensesHost .e1-controls select{width:128px!important;min-width:128px!important}#opExpensesHost .e1-filename{max-width:110px!important}}
