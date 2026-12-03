@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 const op=read('operational-v1.js');
 const admin=read('administration-v1.js');
+const oneview=read('expenses-oneview-v1.js');
 const adminCss=read('administration-v1.css');
 const analytics=read('administration-analytics-v1.js');
 const nav=read('nav-patch.js');
@@ -14,10 +15,10 @@ test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
  assert.match(op,/state\.subtab==='expenses'/);
  assert.match(op,/id="opExpensesHost"/);
  assert.match(op,/function ensureExpenses\(\)/);
- assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
- assert.ok(op.includes('administration-v1.js?v=20'));
- assert.match(admin,/Rincian Transaksi Pengeluaran/);
- assert.match(admin,/detailTable\(\)/);
+ assert.match(op,/window\.__HASNARIA_EXPENSES_ONEVIEW\.mount\(\{hostId:'opExpensesHost'\}\)/);
+ assert.ok(op.includes('expenses-oneview-v1.js?v=1'));
+ assert.match(oneview,/04\. Rincian Transaksi Pengeluaran/);
+ assert.match(oneview,/detailsMarkup\(\)/);
  assert.doesNotMatch(admin,/Detail transaksi tidak memenuhi halaman utama/);
  assert.doesNotMatch(admin.slice(admin.indexOf('function render(){'),admin.indexOf('async function loadPeriods')),/data-ad5-detail/);
  assert.match(op,/if\(!isOwner\(\)\|\|!active\(\)\|\|state\.subtab!=='expenses'\)return/);
@@ -35,7 +36,8 @@ test('Administration report supports the new host and preserves the legacy host'
  assert.match(adminCss,/:is\(#administrasi, #opExpensesHost\)/);
  assert.match(admin,/administration-v1\.css\?v=6/);
  assert.ok(!read('owner-shell-guard.js').includes('administration-v1.js?v=14'));
- assert.ok(op.includes('administration-v1.js?v=20'));
+ assert.ok(op.includes('expenses-oneview-v1.js?v=1'));
+ assert.doesNotMatch(op,/administration-v1\.js\?v=20/);
  assert.doesNotMatch(admin,/\.from\([^)]*\)\.(?:insert|update|upsert|delete)\s*\(/i);
  assert.doesNotMatch(admin,/\.rpc\(['"](?:create|update|delete|post)_/i);
 });
@@ -53,22 +55,19 @@ test('Legacy standalone Administrasi tab is not recreated by Owner shell',()=>{
  assert.doesNotMatch(shell,/state\.active==='administrasi'/);
  assert.doesNotMatch(shell,/ensureAdministration|mountAdministration|adminRuntime/);
  assert.match(shell,/OWNER_TABS=\['dashboard','sales','pembelian','stok','operasional','ops','notifikasi'\]/);
- // The report module remains available only through the Operasional Pengeluaran host.
- assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
+ // The new standalone report module is available only through the Operasional Pengeluaran host.
+ assert.match(op,/window\.__HASNARIA_EXPENSES_ONEVIEW\.mount\(\{hostId:'opExpensesHost'\}\)/);
 });
 
 
-test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>{
- assert.doesNotMatch(analytics,/class="ad6-kpis"|ANALISIS BIAYA · HASNARIA/);
- assert.match(analytics,/class="ad6-toolbar"/);
- assert.match(analytics,/id="ad6Choose"/);
- assert.match(analytics,/id="ad6Save"/);
- assert.match(analytics,/class="ad6-file-name"/);
- assert.doesNotMatch(analytics,/class="ad6-upload"/);
- assert.match(admin,/actions\.appendChild\(preservedUpload\)/);
- assert.match(admin,/administration-analytics-v1\.css\?v=13/);
- assert.match(admin,/administration-analytics-v1\.js\?v=13/);
- assert.match(analytics,/offline_ops_history/);
+test('Independent Pengeluaran page preserves Excel upload and owner-only persistence',()=>{
+ assert.match(oneview,/id="e1File"/);
+ assert.match(oneview,/id="e1Choose"/);
+ assert.match(oneview,/id="e1Save"/);
+ assert.match(oneview,/function parseFile\(file\)/);
+ assert.match(oneview,/offline_ops_history/);
+ assert.match(oneview,/onConflict:'brand_id,source_file,section,item_name'/);
+ assert.match(oneview,/Akses simpan hanya tersedia untuk Owner/);
 });
 
 test('Pengeluaran initial mount must load periods when both period states start empty',()=>{
@@ -94,15 +93,13 @@ test('Pengeluaran uses one document-flow renderer without legacy modal or fixed-
  assert.match(adminCss,/\.ad5-table-wrap\{[\s\S]*?max-height:none!important/);
 });
 
-test('Pengeluaran renders one compact analysis section and keeps upload beside period',()=>{
- const render=admin.slice(admin.indexOf('function render(){'),admin.indexOf('async function loadPeriods()'));
- assert.match(render,/ad5-head-actions/);
- assert.match(render,/ad5-analysis-panel/);
- assert.match(render,/chartMarkup\(\)/);
- assert.match(render,/efficiencyAnalysisMarkup\(\)/);
- assert.match(render,/Rincian Transaksi Pengeluaran/);
- assert.doesNotMatch(render,/ad5-trend-panel|ad5-costmix-panel|ad5-structure-panel/);
- assert.match(adminCss,/\.ad5-analysis-layout\{display:grid/);
- assert.match(analytics,/id="ad6Choose"/);
- assert.match(analytics,/id="ad6Save"/);
+test('Independent Pengeluaran page renders the complete one-view and keeps upload beside period',()=>{
+ assert.match(oneview,/e1-controls/);
+ assert.match(oneview,/e1-analysis/);
+ assert.match(oneview,/01\. Komposisi Pengeluaran/);
+ assert.match(oneview,/02\. Tren Pengeluaran \(Akumulasi 12 Bulan\)/);
+ assert.match(oneview,/03\. Struktur Biaya Periode/);
+ assert.match(oneview,/04\. Rincian Transaksi Pengeluaran/);
+ assert.match(oneview,/id="e1Choose"/);
+ assert.match(oneview,/id="e1Save"/);
 });
