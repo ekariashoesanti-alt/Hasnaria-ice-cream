@@ -91,7 +91,7 @@ test('Selected-month composition uses all purchase-expense categories in a pie c
 });
 test('Monthly trend is a 12-month cumulative total from the same Pengeluaran source',()=>{
  assert.match(admin,/function cumulativeTrendMarkup\(\)/);
- assert.match(admin,/ui_administration_detail_v1/);
+ assert.match(admin,/offline_ops_history/);
  assert.match(admin,/running\+=amount/);
  assert.match(admin,/cumulative:running/);
  assert.match(admin,/function cumulativeTrendMarkup\(\)/);
@@ -106,7 +106,7 @@ test('Monthly fixed and variable cost structure uses actual expense detail and r
  assert.match(admin,/function efficiencyAnalysisMarkup\(\)/);
  assert.match(admin,/S\.monthlyStructure\.push/);
  assert.match(admin,/monthlyStructure\.find/);
- assert.match(admin,/ui_administration_detail_v1/);
+ assert.match(admin,/offline_ops_history/);
 });
 
 test('October operational workbook history is merged into period options, KPIs, donut, trend and fixed-variable table',()=>{
