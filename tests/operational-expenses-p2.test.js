@@ -65,7 +65,7 @@ test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>
  assert.match(analytics,/class="ad6-file-name"/);
  assert.doesNotMatch(analytics,/class="ad6-upload"/);
  assert.match(admin,/period\.after\(preservedUpload\)/);
- assert.match(admin,/administration-analytics-v1\.css\?v=11/);
+ assert.match(admin,/administration-analytics-v1\.css\?v=12/);
  assert.match(admin,/administration-analytics-v1\.js\?v=11/);
  assert.match(analytics,/offline_ops_history/);
 });
