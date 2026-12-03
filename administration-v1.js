@@ -15,7 +15,7 @@ function key(v){var s=String(v||'');return /^\d{4}-\d{2}/.test(s)?s.slice(0,7):'
 function monthLabel(v){var k=key(v);return k?MONTHS[Number(k.slice(5,7))-1]+' '+k.slice(0,4):'Periode belum tersedia'}
 function cutLabel(){var k=key(S.period);if(!k)return'Periode belum tersedia';var y=Number(k.slice(0,4)),m=Number(k.slice(5,7)),last=new Date(Date.UTC(y,m,0)).getUTCDate();return'1–'+last+' '+monthLabel(k)}
 function dateLabel(v){var s=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—'}
-function ensureCss(){if(!document.head)return;if(!document.getElementById('administration-ui5-css')){var l=document.createElement('link');l.id='administration-ui5-css';l.rel='stylesheet';l.href='/administration-v1.css?v=5';document.head.appendChild(l)}if(!document.getElementById('administration-analytics-v1-css')){var a=document.createElement('link');a.id='administration-analytics-v1-css';a.rel='stylesheet';a.href='/administration-analytics-v1.css?v=12';document.head.appendChild(a)}if(!document.getElementById('administration-analytics-v1-js')){var s=document.createElement('script');s.id='administration-analytics-v1-js';s.src='/administration-analytics-v1.js?v=12';s.async=true;document.head.appendChild(s)}if(!document.getElementById('administration-oneview-v1-css')){var ov=document.createElement('link');ov.id='administration-oneview-v1-css';ov.rel='stylesheet';ov.href='/administration-oneview-v1.css?v=3';document.head.appendChild(ov)}}
+function ensureCss(){if(!document.head)return;if(!document.getElementById('administration-ui5-css')){var l=document.createElement('link');l.id='administration-ui5-css';l.rel='stylesheet';l.href='/administration-v1.css?v=6';document.head.appendChild(l)}if(!document.getElementById('administration-analytics-v1-css')){var a=document.createElement('link');a.id='administration-analytics-v1-css';a.rel='stylesheet';a.href='/administration-analytics-v1.css?v=13';document.head.appendChild(a)}if(!document.getElementById('administration-analytics-v1-js')){var s=document.createElement('script');s.id='administration-analytics-v1-js';s.src='/administration-analytics-v1.js?v=13';s.async=true;document.head.appendChild(s)}if(!document.getElementById('administration-oneview-v1-css')){var ov=document.createElement('link');ov.id='administration-oneview-v1-css';ov.rel='stylesheet';ov.href='/administration-oneview-v1.css?v=3';document.head.appendChild(ov)}}
 
 function periodOptions(){
  return S.periods.map(function(x){var k=key(x.period_start||x.period_key);return'<option value="'+esc(k)+'"'+(k===S.period?' selected':'')+'>'+esc(monthLabel(k))+'</option>'}).join('');
@@ -80,11 +80,11 @@ function detailTable(){
 }
 function render(){
  var h=getHost();if(!h)return;ensureCss();
- // The analytics/upload module owns this subtree. Preserve its live DOM across report rerenders.
+ // Keep the upload control mounted while the report content is refreshed.
  var preservedUpload=h.querySelector('.ad6-wrap');
  var v=S.overview||{},sync=v.sync_ok===true,opsMode=S.opsMode;
  h.innerHTML='<section class="ad5-shell">'+
-   '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Ringkasan dari Workbook Excel B OPERASIONAL; riwayat terpisah dari jurnal dan stok.</p></div><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div>'+
+   '<div class="ad5-head"><div><div class="ad5-eyebrow">PENGELUARAN · '+esc(cutLabel())+'</div><h2>Pengeluaran</h2><p>Ringkasan dari Workbook Excel B OPERASIONAL; riwayat terpisah dari jurnal dan stok.</p></div><div class="ad5-head-actions"><div class="ad5-period"><label><span>Bulan</span><select id="ad5Period" data-month-filter="administrasi">'+periodOptions()+'</select></label></div></div></div>'+
    (S.error?'<div class="ad5-error">'+esc(S.error)+'</div>':'')+
    '<div class="ad5-cards">'+
      card('Total Pengeluaran',S.loading&&!S.overview?'…':money(v.admin_amount),n(v.admin_rows).toLocaleString('id-ID')+' transaksi','total')+
@@ -92,10 +92,10 @@ function render(){
      card('Transaksi',S.loading&&!S.overview?'…':n(v.admin_rows).toLocaleString('id-ID'),cutLabel(),'rows')+
      card(opsMode?'Sumber Data':'Sinkron Keuangan',S.loading&&!S.overview?'…':(opsMode?'TERSIMPAN':(sync?'OK':'Periksa')),opsMode?'riwayat operasional tersimpan':(sync?'jurnal sesuai sumber':'butuh rekonsiliasi'),opsMode?'sync':(sync?'sync':'warn'))+
    '</div>'+
-   '<div class="ad5-grid"><div class="ad5-left-stack"><article class="ad5-panel ad5-composition-panel"><div class="ad5-panel-head"><div><h3>Komposisi Pengeluaran</h3><p>Nominal per kategori pada periode terpilih.</p></div></div>'+chartMarkup()+'</article><article class="ad5-panel ad5-trend-panel"><div class="ad5-panel-head"><div><h3>Tren Pengeluaran Bulanan (Akumulasi)</h3><p>Akumulasi pengeluaran berjalan selama 12 bulan.</p></div></div>'+cumulativeTrendMarkup()+'</article></div><div class="ad5-right-stack"><article class="ad5-panel ad5-costmix-panel"><div class="ad5-panel-head"><div><h3>Struktur Biaya Periode</h3><p>Proporsi Fix Cost, Variable Cost, dan Investasi pada bulan terpilih.</p></div></div>'+costStructureInfographic()+'</article><article class="ad5-panel ad5-structure-panel"><div class="ad5-panel-head"><div><h3>Analisis Efisiensi Pengeluaran</h3><p>Komposisi biaya dan kontributor terbesar pada periode terpilih.</p></div></div>'+efficiencyAnalysisMarkup()+'</article></div></div>'+
+   '<article class="ad5-panel ad5-analysis-panel"><div class="ad5-panel-head"><div><h3>Analisis Biaya & Komposisi</h3><p>Distribusi pengeluaran per kategori, struktur biaya, dan kontributor terbesar pada periode terpilih.</p></div></div><div class="ad5-analysis-layout"><section class="ad5-analysis-chart"><h4>Komposisi per Kategori</h4>'+chartMarkup()+'</section><section class="ad5-analysis-breakdown"><h4>Struktur & Efisiensi Biaya</h4>'+efficiencyAnalysisMarkup()+'</section></div></article>'+
    '<article class="ad5-panel ad5-detail-panel"><div class="ad5-panel-head"><div><h3>Rincian Transaksi Pengeluaran</h3><p>'+n(v.admin_rows).toLocaleString('id-ID')+' transaksi · '+esc(monthLabel(S.period))+' · seluruh rincian ditampilkan langsung di halaman</p></div></div>'+detailTable()+'</article>'+
  '</section>';
- if(preservedUpload){var shell=h.querySelector('.ad5-shell'),head=shell&&shell.querySelector('.ad5-head'),period=head&&head.querySelector('.ad5-period');if(period)period.after(preservedUpload);else if(head)head.appendChild(preservedUpload);else if(shell)shell.appendChild(preservedUpload)}
+ if(preservedUpload){var shell=h.querySelector('.ad5-shell'),head=shell&&shell.querySelector('.ad5-head'),actions=head&&head.querySelector('.ad5-head-actions');if(actions)actions.appendChild(preservedUpload);else if(head)head.appendChild(preservedUpload);else if(shell)shell.appendChild(preservedUpload)}
  bind(h);
 }
 async function loadPeriods(){
