@@ -93,6 +93,6 @@ patch('stock-control-v3.js',s=>{
 const ownerNav=fs.readFileSync(fp('owner-shell-guard.js'),'utf8');
 const operational=fs.readFileSync(fp('operational-v1.js'),'utf8');
 if(ownerNav.includes("if(id==='administrasi')ensureAdministration(true);"))throw new Error('P0 legacy standalone Administrasi navigation survived');
-if(!operational.includes("document.getElementById('opExpensesHost')")||!operational.includes("window.__HASNARIA_ADMIN_V2.mount({hostId:'opExpensesHost'})"))throw new Error('P0 Pengeluaran lost Administrasi report mount');
+if(!operational.includes("document.getElementById('opExpensesHost')")||!operational.includes("window.__HASNARIA_EXPENSES_ONEVIEW.mount({hostId:'opExpensesHost'})"))throw new Error('P0 Pengeluaran lost independent one-view mount');
 
 console.log('P0 desktop stability: PASS');
