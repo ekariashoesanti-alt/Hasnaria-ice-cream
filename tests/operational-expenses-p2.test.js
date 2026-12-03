@@ -29,10 +29,11 @@ test('Administration report supports the new host and preserves the legacy host'
  assert.match(admin,/S\.hostId=o&&o\.hostId\?String\(o\.hostId\):'administrasi'/);
  assert.match(admin,/ui_administration_overview_v1/);
  assert.match(admin,/ui_administration_category_chart_v1/);
- assert.match(admin,/from\('offline_ops_history'\)/);\n assert.match(admin,/from\('expenses'\)/);
+ assert.match(admin,/from\('offline_ops_history'\)/);
+ assert.match(admin,/from\('expenses'\)/);
  assert.match(admin,/get_ui_period_catalog_fast_v1/);
  assert.match(adminCss,/:is\(#administrasi, #opExpensesHost\)/);
- assert.match(admin,/administration-v1\.css\?v=4/);
+ assert.match(admin,/administration-v1\.css\?v=5/);
  assert.ok(!read('owner-shell-guard.js').includes('administration-v1.js?v=14'));
  assert.ok(op.includes('administration-v1.js?v=19'));
  assert.doesNotMatch(admin,/\.from\([^)]*\)\.(?:insert|update|upsert|delete)\s*\(/i);
