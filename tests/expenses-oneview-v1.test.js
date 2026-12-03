@@ -34,3 +34,19 @@ test('Dashboard distinguishes fixed, variable and investment costs and keeps his
  assert.match(page,/hasData:has/);
  assert.match(page,/Bulan tanpa data tidak dianggap nol/);
 });
+
+test('October workbook categories are mapped from item labels and structure shows 12 monthly rows',()=>{
+ assert.match(page,/function categoryOf\(item,raw\)/);
+ assert.match(page,/Karyawan/);
+ assert.match(page,/Bahan Baku/);
+ assert.match(page,/Investasi/);
+ assert.match(page,/state\.structure\.map/);
+ assert.match(page,/Fix Cost/);
+ assert.match(page,/Variable Cost/);
+ assert.match(page,/investment/);
+});
+test('Month-end query uses the actual last calendar day and legend avoids inline style attributes',()=>{
+ assert.match(page,/new Date\(Date\.UTC\(\+state\.period\.slice\(0,4\),\+state\.period\.slice\(5,7\),0\)\)/);
+ assert.doesNotMatch(page,/style="background:/);
+ assert.match(css,/e1-color-0/);
+});
