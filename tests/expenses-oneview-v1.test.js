@@ -5,7 +5,7 @@ const css=fs.readFileSync('expenses-oneview-v1.css','utf8');
 const operational=fs.readFileSync('operational-v1.js','utf8');
 
 test('Pengeluaran tab mounts the independent one-view page, not the legacy administration renderer',()=>{
- assert.match(operational,/expenses-oneview-v1\.js\?v=3/);
+ assert.match(operational,/expenses-oneview-v1\.js\?v=4/);
  assert.match(operational,/__HASNARIA_EXPENSES_ONEVIEW\.mount/);
  assert.doesNotMatch(operational,/administration-v1\.js\?v=20/);
 });
@@ -59,4 +59,13 @@ test('KPI cards use separate icons and mockup color treatments; month-end filter
  assert.match(css,/e1-kpi-variable/);
  assert.match(css,/e1-kpi-investment/);
  assert.match(page,/new Date\(Date\.UTC\(\+state\.period\.slice\(0,4\),\+state\.period\.slice\(5,7\),0\)\)/);
+});
+
+test('Desktop Pengeluaran layout is compact enough for one 100% zoom view',()=>{
+ assert.match(css,/Compact desktop one-view/);
+ assert.match(css,/e1-analysis article\{min-height:205px!important/);
+ assert.match(css,/e1-kpis article b\{font-size:16px!important/);
+ assert.match(css,/max-height:820px/);
+ assert.match(css,/e1-table-scroll\{max-height:128px!important/);
+ assert.match(page,/expenses-oneview-v1\.css\?v=4/);
 });
