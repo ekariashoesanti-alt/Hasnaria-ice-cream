@@ -37,7 +37,7 @@ test('Categories are grouped into the seven mockup legend groups and show percen
 });
 test('Structure panel is the compact four-row summary, not a monthly scroll table',()=>{
  assert.match(page,/function structureMarkup\(\)/);
- assert.match(page,/Komponen<\\/th><th>Nilai<\\/th><th>% Total/);
+ assert.ok(page.includes('<th>Komponen</th><th>Nilai</th><th>% Total</th>'));
  assert.match(page,/Investasi \(terpisah\)/);
  assert.match(page,/Total Pengeluaran/);
  assert.doesNotMatch(page,/state\.structure\.map/);
