@@ -15,7 +15,7 @@ function key(v){var s=String(v||'');return /^\d{4}-\d{2}/.test(s)?s.slice(0,7):'
 function monthLabel(v){var k=key(v);return k?MONTHS[Number(k.slice(5,7))-1]+' '+k.slice(0,4):'Periode belum tersedia'}
 function cutLabel(){var k=key(S.period);if(!k)return'Periode belum tersedia';var y=Number(k.slice(0,4)),m=Number(k.slice(5,7)),last=new Date(Date.UTC(y,m,0)).getUTCDate();return'1–'+last+' '+monthLabel(k)}
 function dateLabel(v){var s=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—'}
-function ensureCss(){if(!document.head)return;if(!document.getElementById('administration-ui5-css')){var l=document.createElement('link');l.id='administration-ui5-css';l.rel='stylesheet';l.href='/administration-v1.css?v=3';document.head.appendChild(l)}if(!document.getElementById('administration-analytics-v1-css')){var a=document.createElement('link');a.id='administration-analytics-v1-css';a.rel='stylesheet';a.href='/administration-analytics-v1.css?v=10';document.head.appendChild(a)}if(!document.getElementById('administration-analytics-v1-js')){var s=document.createElement('script');s.id='administration-analytics-v1-js';s.src='/administration-analytics-v1.js?v=10';s.async=true;document.head.appendChild(s)}if(!document.getElementById('administration-oneview-v1-css')){var ov=document.createElement('link');ov.id='administration-oneview-v1-css';ov.rel='stylesheet';ov.href='/administration-oneview-v1.css?v=3';document.head.appendChild(ov)}}
+function ensureCss(){if(!document.head)return;if(!document.getElementById('administration-ui5-css')){var l=document.createElement('link');l.id='administration-ui5-css';l.rel='stylesheet';l.href='/administration-v1.css?v=4';document.head.appendChild(l)}if(!document.getElementById('administration-analytics-v1-css')){var a=document.createElement('link');a.id='administration-analytics-v1-css';a.rel='stylesheet';a.href='/administration-analytics-v1.css?v=11';document.head.appendChild(a)}if(!document.getElementById('administration-analytics-v1-js')){var s=document.createElement('script');s.id='administration-analytics-v1-js';s.src='/administration-analytics-v1.js?v=11';s.async=true;document.head.appendChild(s)}if(!document.getElementById('administration-oneview-v1-css')){var ov=document.createElement('link');ov.id='administration-oneview-v1-css';ov.rel='stylesheet';ov.href='/administration-oneview-v1.css?v=3';document.head.appendChild(ov)}}
 
 function periodOptions(){
  return S.periods.map(function(x){var k=key(x.period_start||x.period_key);return'<option value="'+esc(k)+'"'+(k===S.period?' selected':'')+'>'+esc(monthLabel(k))+'</option>'}).join('');
@@ -102,7 +102,7 @@ function render(){
    '<div class="ad5-cta"><div><b>'+n(v.admin_rows).toLocaleString('id-ID')+' transaksi · '+esc(monthLabel(S.period))+'</b><span>Detail transaksi tidak memenuhi halaman utama.</span></div><button type="button" class="primary" data-ad5-detail="1">Lihat Detail Pengeluaran</button></div>'+
    modalMarkup()+
  '</section>';
- if(preservedUpload){var shell=h.querySelector('.ad5-shell'),cta=shell&&shell.querySelector('.ad5-cta');if(cta)cta.after(preservedUpload);else if(shell)shell.appendChild(preservedUpload)}
+ if(preservedUpload){var shell=h.querySelector('.ad5-shell'),head=shell&&shell.querySelector('.ad5-head'),period=head&&head.querySelector('.ad5-period');if(period)period.after(preservedUpload);else if(head)head.appendChild(preservedUpload);else if(shell)shell.appendChild(preservedUpload)}
  bind(h);
 }
 async function loadPeriods(){
