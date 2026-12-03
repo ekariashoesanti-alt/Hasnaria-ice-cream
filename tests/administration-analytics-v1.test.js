@@ -4,8 +4,8 @@ const js=fs.readFileSync('administration-analytics-v1.js','utf8');
 const css=fs.readFileSync('administration-analytics-v1.css','utf8');
 const admin=fs.readFileSync('administration-v1.js','utf8');
 test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V10 assets',()=>{
- assert.match(admin,/administration-analytics-v1\.js\?v=12/);
- assert.match(admin,/administration-analytics-v1\.css\?v=12/);
+ assert.match(admin,/administration-analytics-v1\.js\?v=13/);
+ assert.match(admin,/administration-analytics-v1\.css\?v=13/);
  assert.match(js,/HOST='administrasi'/);
  assert.ok(js.includes("document.getElementById('opExpensesHost')||document.getElementById(HOST)"));
  assert.ok(js.includes('p=S.period||sel.value'));
@@ -22,7 +22,7 @@ test('Expense analytics separates fixed, variable and investment costs and build
  assert.match(js,/return'variabel'/);
  assert.match(js,/kind==='investasi'|'investasi'/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
- assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
+ assert.match(admin,/function cumulativeTrendMarkup\(\)/);
 });
 test('Workbook parser uses B OPERASIONAL actual column D and side detail column M',()=>{
  assert.match(js,/B OPERASIONAL/);
@@ -120,15 +120,14 @@ test('October operational workbook history is merged into period options, KPIs, 
  assert.match(admin,/S\.periods=Object\.keys\(seen\)\.sort\(\)\.reverse\(\)/);
 });
 
-test('Monthly cumulative trend is positioned directly below composition in the left column',()=>{
- const grid=admin.slice(admin.indexOf('<div class="ad5-grid">'),admin.indexOf('<article class="ad5-panel ad5-structure-panel">'));
- assert.match(grid,/ad5-left-stack/);
- assert.ok(grid.indexOf('Komposisi Pengeluaran') < grid.indexOf('ad5-trend-panel'));
- assert.ok(grid.indexOf('ad5-trend-panel') < grid.indexOf('ad5-costmix-panel'));
- assert.match(css,/\.ad5-left-stack/);
+test('Pengeluaran presents one combined analysis panel instead of repeated trend and cost panels',()=>{
+ const render=admin.slice(admin.indexOf('function render(){'),admin.indexOf('async function loadPeriods()'));
+ assert.match(render,/ad5-analysis-panel/);
+ assert.match(render,/chartMarkup\(\)/);
+ assert.match(render,/efficiencyAnalysisMarkup\(\)/);
+ assert.doesNotMatch(render,/ad5-trend-panel|ad5-costmix-panel|ad5-structure-panel/);
+ assert.match(css,/ad5-analysis-layout/);
 });
-
-
 test('Pengeluaran replaces the monthly table with an expense efficiency analysis',()=>{
  assert.match(admin,/function efficiencyAnalysisMarkup\(\)/);
  assert.match(admin,/Struktur & Efisiensi Biaya/);
@@ -143,13 +142,13 @@ test('Pengeluaran keeps last successful data when a period refresh fails',()=>{
  assert.match(admin,/Data terakhir yang berhasil dimuat tetap ditampilkan/);
  assert.match(admin,/if\(S\.dataPeriod&&S\.period&&S\.dataPeriod===S\.period&&S\.periods\.length&&!\(o&&o\.force\)\)/);
  assert.match(admin,/administration-oneview-v1\.css\?v=3/);
- assert.match(fs.readFileSync('operational-v1.js','utf8'),/administration-v1\.js\?v=18/);
+ assert.match(fs.readFileSync('operational-v1.js','utf8'),/administration-v1\.js\?v=20/);
 });
 
 
-test('Admin report rerender preserves the live upload form beside the period selector',()=>{
+test('Admin report rerender preserves the live upload toolbar beside the period selector',()=>{
  assert.match(admin,/var preservedUpload=h\.querySelector\('\.ad6-wrap'\)/);
- assert.match(admin,/period\.after\(preservedUpload\)/);
+ assert.match(admin,/actions\.appendChild\(preservedUpload\)/);
 });
 test('Pengeluaran renders the full transaction detail table inline below analytics',()=>{
  assert.match(admin,/Rincian Transaksi Pengeluaran/);
@@ -169,14 +168,14 @@ test('Historical expenses table feeds period dropdown, KPI, category chart, mont
  assert.match(admin,/source_section:'Pengeluaran'/);
  assert.match(admin,/monthEnd/);
 });
-test('Pengeluaran retains exactly the four agreed analytics panels while adding expense source data',()=>{
- assert.match(admin,/Komposisi Pengeluaran/);
- assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
- assert.match(admin,/Struktur Biaya Periode/);
- assert.match(admin,/Analisis Efisiensi Pengeluaran/);
- assert.match(admin,/ad5-grid/);
+test('Pengeluaran keeps one combined analysis panel with composition and efficiency detail',()=>{
+ const render=admin.slice(admin.indexOf('function render(){'),admin.indexOf('async function loadPeriods()'));
+ assert.match(render,/Komposisi Pengeluaran/);
+ assert.match(render,/Struktur & Efisiensi Biaya/);
+ assert.match(render,/ad5-analysis-panel/);
+ assert.match(render,/ad5-detail-panel/);
+ assert.doesNotMatch(render,/ad5-trend-panel|ad5-costmix-panel|ad5-structure-panel/);
 });
-
 test('Pengeluaran period dropdown falls back to source tables when catalog RPC fails',()=>{
  assert.match(admin,/var base=\[\],q=null;try\{q=await db\(\)\.rpc\('get_ui_period_catalog_fast_v1'/);
  assert.match(admin,/if\(q&&!q\.error&&Array\.isArray\(q\.data\)\)base=q\.data/);
