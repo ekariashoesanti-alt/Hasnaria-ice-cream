@@ -126,7 +126,7 @@ test('Pengeluaran presents one combined analysis panel instead of repeated trend
  assert.match(render,/chartMarkup\(\)/);
  assert.match(render,/efficiencyAnalysisMarkup\(\)/);
  assert.doesNotMatch(render,/ad5-trend-panel|ad5-costmix-panel|ad5-structure-panel/);
- assert.match(css,/ad5-analysis-layout/);
+ assert.match(fs.readFileSync('administration-v1.css','utf8'),/ad5-analysis-layout/);
 });
 test('Pengeluaran replaces the monthly table with an expense efficiency analysis',()=>{
  assert.match(admin,/function efficiencyAnalysisMarkup\(\)/);
