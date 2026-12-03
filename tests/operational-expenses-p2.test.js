@@ -15,7 +15,7 @@ test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
  assert.match(op,/id="opExpensesHost"/);
  assert.match(op,/function ensureExpenses\(\)/);
  assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
- assert.ok(op.includes('administration-v1.js?v=16'));
+ assert.ok(op.includes('administration-v1.js?v=17'));
  assert.match(op,/if\(!isOwner\(\)\|\|!active\(\)\|\|state\.subtab!=='expenses'\)return/);
 });
 
@@ -55,9 +55,9 @@ test('Legacy standalone Administrasi tab is not recreated by Owner shell',()=>{
 
 test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>{
  assert.doesNotMatch(analytics,/class="ad6-kpis"|ANALISIS BIAYA · HASNARIA/);
- assert.match(analytics,/class="ad6-upload"/);
+ assert.match(analytics,/class="ad6-toolbar"/);
  assert.match(analytics,/id="ad6Choose"/);
- assert.match(analytics,/id="ad6Save"/);
+ assert.match(analytics,/id="ad6Save"/);\n assert.match(analytics,/class="ad6-file-name"/);\n assert.doesNotMatch(analytics,/class="ad6-upload"/);\n assert.match(admin,/period\.after\(preservedUpload\)/);\n assert.match(admin,/administration-analytics-v1\\.css\\?v=11/);\n assert.match(admin,/administration-analytics-v1\\.js\\?v=11/);
  assert.match(analytics,/offline_ops_history/);
 });
 
