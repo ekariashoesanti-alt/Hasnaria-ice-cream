@@ -50,13 +50,6 @@
 :is(#administrasi, #opExpensesHost) .ad5-cta button{min-height:34px;border:1px solid #176b55;border-radius:9px;background:#176b55;color:#fff;padding:0 12px;font-size:8.5px;font-weight:850}
 :is(#administrasi, #opExpensesHost) .ad5-error{margin-bottom:10px;border:1px solid #efcec7;border-radius:9px;background:#fff7f5;color:#963827;padding:8px 10px;font-size:8.5px}
 :is(#administrasi, #opExpensesHost) .ad5-empty{padding:24px 10px;text-align:center;color:#84928c;font-size:8.5px}
-:is(#administrasi, #opExpensesHost) .ad5-modal-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(10,29,23,.48);padding:18px}
-:is(#administrasi, #opExpensesHost) .ad5-modal{width:min(1120px,96vw);max-height:90vh;overflow:hidden;display:flex;flex-direction:column;background:#fff;border:1px solid #dbe7e2;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.22)}
-:is(#administrasi, #opExpensesHost) .ad5-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 15px;border-bottom:1px solid #e8eeeb}
-:is(#administrasi, #opExpensesHost) .ad5-modal-head h3{margin:2px 0 4px;font-size:15px;color:#173f34}
-:is(#administrasi, #opExpensesHost) .ad5-modal-head p{margin:0;font-size:8.5px;color:#74847d}
-:is(#administrasi, #opExpensesHost) .ad5-close{min-width:36px;height:36px;border:0;border-radius:999px;background:#eef3f1;color:#315e4f;font-size:19px;line-height:1}
-:is(#administrasi, #opExpensesHost) .ad5-modal-body{padding:12px;overflow:auto;min-height:0}
 :is(#administrasi, #opExpensesHost) .ad5-table-wrap{overflow:auto;max-height:64vh;border:1px solid #e2ebe7;border-radius:10px}
 :is(#administrasi, #opExpensesHost) .ad5-table{width:100%;min-width:920px;border-collapse:collapse;font-size:8.5px}
 :is(#administrasi, #opExpensesHost) .ad5-table th{position:sticky;top:0;z-index:1;background:#f7faf8;color:#587068;text-transform:uppercase;letter-spacing:.03em;font-size:7px}
@@ -88,7 +81,6 @@
 :is(#administrasi, #opExpensesHost) .ad5-cta button{min-height:28px;height:28px;font-size:7px}
 }
 @media(max-width:900px){:is(#administrasi, #opExpensesHost) .ad5-cards{grid-template-columns:repeat(2,minmax(0,1fr))}:is(#administrasi, #opExpensesHost) .ad5-grid{grid-template-columns:1fr}}
-@media(max-width:600px){:is(#administrasi, #opExpensesHost) .ad5-head{flex-direction:column}:is(#administrasi, #opExpensesHost) .ad5-period,:is(#administrasi, #opExpensesHost) .ad5-period label,:is(#administrasi, #opExpensesHost) .ad5-period select{width:100%}:is(#administrasi, #opExpensesHost) .ad5-cards{grid-template-columns:1fr 1fr}:is(#administrasi, #opExpensesHost) .ad5-flow{grid-template-columns:1fr}:is(#administrasi, #opExpensesHost) .ad5-flow i{transform:rotate(90deg);text-align:center}:is(#administrasi, #opExpensesHost) .ad5-cta button{width:100%}:is(#administrasi, #opExpensesHost) .ad5-modal-backdrop{padding:7px}:is(#administrasi, #opExpensesHost) .ad5-modal{width:100%;max-height:95vh;border-radius:12px}}
 
 :is(#administrasi, #opExpensesHost) .ad5-structure-panel{margin-bottom:12px}
 :is(#administrasi, #opExpensesHost) .ad5-structure-summary{display:flex;gap:18px;flex-wrap:wrap;padding:9px 2px 10px;font-size:8px;color:#718179}
@@ -106,134 +98,15 @@
 :is(#administrasi, #opExpensesHost) .ad5-trend-panel{min-width:0}
 
 
-/* ONE VIEW 100% — Pengeluaran */
-@media (min-width: 1100px) and (min-height: 700px) {
-  :is(#administrasi, #opExpensesHost) .ad5-shell{height:min(680px,calc(100dvh - 190px));min-height:500px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
-  :is(#administrasi, #opExpensesHost) .ad5-head{flex:0 0 auto;margin:0;gap:10px;align-items:center}
-  :is(#administrasi, #opExpensesHost) .ad5-head h2{font-size:16px;margin:0 0 2px;line-height:1.15}
-  :is(#administrasi, #opExpensesHost) .ad5-head p{font-size:8px;line-height:1.25}
-  :is(#administrasi, #opExpensesHost) .ad5-eyebrow{font-size:7px}
-  :is(#administrasi, #opExpensesHost) .ad5-period label{min-width:130px;gap:2px}
-  :is(#administrasi, #opExpensesHost) .ad5-period select{height:26px;padding:0 7px;font-size:8px}
-  :is(#administrasi, #opExpensesHost) .ad5-cards{flex:0 0 auto;gap:6px;margin:0}
-  :is(#administrasi, #opExpensesHost) .ad5-card{padding:5px 8px;border-radius:8px}
-  :is(#administrasi, #opExpensesHost) .ad5-card span{font-size:7px}
-  :is(#administrasi, #opExpensesHost) .ad5-card strong{font-size:13px;margin:2px 0 0;line-height:1.15}
-  :is(#administrasi, #opExpensesHost) .ad5-card small{font-size:6.5px}
-  :is(#administrasi, #opExpensesHost) .ad5-grid{flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:7px;margin:0;align-items:stretch}
-  :is(#administrasi, #opExpensesHost) .ad5-left-stack,:is(#administrasi, #opExpensesHost) .ad5-right-stack{display:grid;min-width:0;min-height:0;gap:7px;align-content:stretch}
-  :is(#administrasi, #opExpensesHost) .ad5-left-stack{grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr)}
-  :is(#administrasi, #opExpensesHost) .ad5-right-stack{grid-template-rows:minmax(0,.82fr) minmax(0,1.18fr)}
-  :is(#administrasi, #opExpensesHost) .ad5-panel{min-height:0;padding:7px 8px;border-radius:9px;overflow:hidden}
-  :is(#administrasi, #opExpensesHost) .ad5-panel-head h3{font-size:10px;margin:0 0 2px}
-  :is(#administrasi, #opExpensesHost) .ad5-panel-head p{font-size:7px;line-height:1.2}
-  :is(#administrasi, #opExpensesHost) .ad5-pie-layout{display:grid;grid-template-columns:minmax(100px,.72fr) minmax(0,1.28fr);align-items:center;gap:5px;margin-top:3px}
-  :is(#administrasi, #opExpensesHost) .ad5-pie-svg{width:100%;max-width:145px;height:auto;max-height:145px}
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend{gap:3px;min-width:0}
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend-item{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:2px 4px;align-items:center;min-width:0}
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend-item span{font-size:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend-item b{font-size:7px;white-space:nowrap}
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend-item small{grid-column:2/4;font-size:6px}
-  :is(#administrasi, #opExpensesHost) .ad5-cumulative-svg{display:block;width:100%;height:clamp(82px,13vh,112px);margin-top:2px}
-  :is(#administrasi, #opExpensesHost) .ad5-cumulative-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:6.5px;margin-top:2px}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-note{margin-top:3px;font-size:6px;line-height:1.2}
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-total{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0;font-size:7px}
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-total b{font-size:11px}
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-bars{display:grid;gap:5px}
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-label{display:flex;justify-content:space-between;gap:6px;font-size:7px}
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-label strong{font-size:7px;white-space:nowrap}
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-row small{font-size:6px}
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-track{height:5px}
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-foot{display:flex;justify-content:space-between;gap:6px;margin-top:4px;padding-top:4px;font-size:7px}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-panel{display:flex;flex-direction:column;gap:3px;margin:0}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-summary{flex:0 0 auto;gap:3px 10px;padding:3px 0;font-size:6px}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-summary b{font-size:7px;margin-left:2px}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-wrap{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table{min-width:0;font-size:6px}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table th{font-size:5.5px;white-space:normal}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table th,:is(#administrasi, #opExpensesHost) .ad5-structure-table td{padding:3px;line-height:1.1}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table td b{font-size:6px}
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table tfoot th{position:static}
-  :is(#administrasi, #opExpensesHost) .ad5-cta{flex:0 0 auto;min-height:28px;padding:4px 7px;border-radius:8px}
-  :is(#administrasi, #opExpensesHost) .ad5-cta b{font-size:7px}
-  :is(#administrasi, #opExpensesHost) .ad5-cta span{font-size:6px;margin-top:0}
-  :is(#administrasi, #opExpensesHost) .ad5-cta button{min-height:23px;height:23px;padding:0 8px;font-size:6.5px}
-}
-@media (min-width: 1100px) and (max-height: 699px) {
-  :is(#administrasi, #opExpensesHost) .ad5-shell{gap:5px}
-  :is(#administrasi, #opExpensesHost) .ad5-panel{padding:6px}
-}
 
 
-/* ONE VIEW 100% — responsive desktop/tablet landscape, independent of 1100px breakpoint */
-@media (min-width: 901px) and (min-height: 650px) {
-  :is(#administrasi, #opExpensesHost) .ad5-shell {
-    height: min(590px, calc(100dvh - 155px));
-    min-height: 490px;
-    max-height: 590px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    overflow: hidden;
-  }
-  :is(#administrasi, #opExpensesHost) .ad5-head { flex: 0 0 auto; margin: 0; gap: 8px; align-items: center; }
-  :is(#administrasi, #opExpensesHost) .ad5-head h2 { font-size: 15px; line-height: 1.1; margin: 0 0 2px; }
-  :is(#administrasi, #opExpensesHost) .ad5-head p { font-size: 7.5px; line-height: 1.2; }
-  :is(#administrasi, #opExpensesHost) .ad5-eyebrow { font-size: 6.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-period label { min-width: 120px; gap: 2px; }
-  :is(#administrasi, #opExpensesHost) .ad5-period select { height: 25px; font-size: 7.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-cards { flex: 0 0 auto; gap: 5px; margin: 0; }
-  :is(#administrasi, #opExpensesHost) .ad5-card { padding: 4px 7px; border-radius: 7px; }
-  :is(#administrasi, #opExpensesHost) .ad5-card span { font-size: 6.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-card strong { font-size: 12px; line-height: 1.1; margin: 2px 0 0; }
-  :is(#administrasi, #opExpensesHost) .ad5-card small { font-size: 6px; }
-  :is(#administrasi, #opExpensesHost) .ad5-grid {
-    flex: 1 1 auto; min-height: 0; margin: 0; gap: 6px;
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
-    align-items: stretch;
-  }
-  :is(#administrasi, #opExpensesHost) .ad5-left-stack,
-  :is(#administrasi, #opExpensesHost) .ad5-right-stack {
-    display: grid; min-width: 0; min-height: 0; gap: 6px; align-content: stretch;
-  }
-  :is(#administrasi, #opExpensesHost) .ad5-left-stack { grid-template-rows: minmax(0, 1.05fr) minmax(0, .95fr); }
-  :is(#administrasi, #opExpensesHost) .ad5-right-stack { grid-template-rows: minmax(0, .72fr) minmax(0, 1.28fr); }
-  :is(#administrasi, #opExpensesHost) .ad5-panel { min-height: 0; padding: 6px 7px; border-radius: 8px; overflow: hidden; }
-  :is(#administrasi, #opExpensesHost) .ad5-panel-head h3 { font-size: 9px; margin: 0 0 2px; }
-  :is(#administrasi, #opExpensesHost) .ad5-panel-head p { font-size: 6.5px; line-height: 1.15; }
-  :is(#administrasi, #opExpensesHost) .ad5-pie-layout {
-    display: grid; grid-template-columns: minmax(82px, .62fr) minmax(0, 1.38fr);
-    align-items: center; gap: 4px; margin-top: 2px;
-  }
-  :is(#administrasi, #opExpensesHost) .ad5-pie-svg { width: 100%; max-width: 112px; max-height: 112px; }
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend { gap: 2px; min-width: 0; }
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend-item { grid-template-columns: 6px minmax(0, 1fr) auto; gap: 1px 3px; }
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend-item span,
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend-item b { font-size: 6px; }
-  :is(#administrasi, #opExpensesHost) .ad5-pie-legend-item small { font-size: 5.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-cumulative-svg { display: block; width: 100%; height: clamp(68px, 10vh, 88px); margin-top: 1px; }
-  :is(#administrasi, #opExpensesHost) .ad5-cumulative-summary { gap: 2px 6px; font-size: 6px; margin-top: 1px; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-note { margin-top: 2px; font-size: 5.5px; line-height: 1.1; }
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-total { margin: 3px 0; font-size: 6.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-total b { font-size: 10px; }
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-bars { gap: 3px; }
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-label { gap: 4px; font-size: 6px; }
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-label strong { font-size: 6px; }
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-row small { font-size: 5.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-track { height: 4px; }
-  :is(#administrasi, #opExpensesHost) .ad5-costmix-foot { margin-top: 3px; padding-top: 3px; font-size: 6px; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-panel { display: flex; flex-direction: column; gap: 2px; margin: 0; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-summary { flex: 0 0 auto; gap: 2px 7px; padding: 2px 0; font-size: 5.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-summary b { font-size: 6px; margin-left: 2px; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-wrap { flex: 1 1 auto; min-height: 0; max-height: none; overflow: hidden; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table { min-width: 0; font-size: 5.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table th { font-size: 5px; white-space: normal; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table th,
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table td { padding: 2px 3px; line-height: 1.05; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table td b { font-size: 5.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-structure-table tfoot th { position: static; }
-  :is(#administrasi, #opExpensesHost) .ad5-cta { flex: 0 0 auto; min-height: 25px; padding: 3px 6px; border-radius: 7px; }
-  :is(#administrasi, #opExpensesHost) .ad5-cta b { font-size: 6.5px; }
-  :is(#administrasi, #opExpensesHost) .ad5-cta span { font-size: 5.5px; margin-top: 0; }
-  :is(#administrasi, #opExpensesHost) .ad5-cta button { min-height: 21px; height: 21px; padding: 0 7px; font-size: 6px; }
-}
+/* Single-flow Pengeluaran layout: no fixed-height shell or clipped detail section */
+:is(#administrasi, #opExpensesHost) .ad5-shell{height:auto!important;min-height:0!important;max-height:none!important;display:block!important;overflow:visible!important;gap:0!important}
+:is(#administrasi, #opExpensesHost) .ad5-head,:is(#administrasi, #opExpensesHost) .ad5-cards,:is(#administrasi, #opExpensesHost) .ad5-grid,:is(#administrasi, #opExpensesHost) .ad5-detail-panel{flex:none!important;min-height:0!important}
+:is(#administrasi, #opExpensesHost) .ad5-grid{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);align-items:stretch!important;gap:10px!important;margin:10px 0 0!important;overflow:visible!important}
+:is(#administrasi, #opExpensesHost) .ad5-left-stack,:is(#administrasi, #opExpensesHost) .ad5-right-stack{display:grid!important;grid-template-rows:auto auto!important;align-content:start!important;min-width:0!important;min-height:0!important;gap:10px!important;overflow:visible!important}
+:is(#administrasi, #opExpensesHost) .ad5-panel{min-height:0!important;height:auto!important;overflow:visible!important}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel{display:block!important;position:static!important;width:100%!important;margin:10px 0 0!important;overflow:visible!important}
+:is(#administrasi, #opExpensesHost) .ad5-table-wrap{height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-table{min-width:860px;width:100%}
+@media(max-width:900px){:is(#administrasi, #opExpensesHost) .ad5-grid{grid-template-columns:minmax(0,1fr)!important}}
