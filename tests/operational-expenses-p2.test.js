@@ -63,8 +63,8 @@ test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>
 
 test('Pengeluaran initial mount must load periods when both period states start empty',()=>{
  const mount=admin.slice(admin.indexOf('async function mount(o)'),admin.indexOf('function canSyncReport'));
- assert.match(mount,/if\(S\.dataPeriod&&S\.period&&S\.dataPeriod===S\.period&&S\.periods\.length&&!(o&&o\.force)\)\{render\(\);return\}/);
- assert.doesNotMatch(mount,/if\(S\.dataPeriod===S\.period&&/);
+ assert.ok(mount.includes("if(S.dataPeriod&&S.period&&S.dataPeriod===S.period&&S.periods.length&&!(o&&o.force)){render();return}"));
+ assert.ok(!mount.includes("if(S.dataPeriod===S.period&&"));
 });
 
 test('Pengeluaran loads actual period catalog and falls back to latest available source period',()=>{
