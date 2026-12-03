@@ -161,3 +161,16 @@
  :is(#administrasi, #opExpensesHost) .ad6-wrap{width:100%;flex-basis:100%;justify-content:flex-start}
  :is(#administrasi, #opExpensesHost) .ad6-toolbar{justify-content:flex-start;flex-wrap:wrap}
 }
+
+
+/* Full-width transaction details remain in document flow below the dashboard */
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel{margin-top:10px;min-width:0}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-panel-head{padding-bottom:8px}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-panel-head h3{font-size:11px}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-panel-head p{font-size:8px}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-table-wrap{max-height:none;overflow-x:auto;overflow-y:visible}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-table{min-width:860px;font-size:8px}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-table th,:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-table td{padding:7px 8px}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-detail-totals{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-detail-totals span{padding:6px 9px;border:1px solid #e3ece7;border-radius:7px;background:#f7faf8;font-size:8px;color:#63766e}
+:is(#administrasi, #opExpensesHost) .ad5-detail-panel .ad5-detail-totals b{margin-left:5px;color:#173f34;font-size:9px}
