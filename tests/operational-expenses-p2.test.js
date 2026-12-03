@@ -81,3 +81,14 @@ test('Pengeluaran loads actual period catalog and falls back to latest available
  assert.match(admin,/else S\.period=S\.periods\.length\?key\(S\.periods\[0\]\.period_start\|\|S\.periods\[0\]\.period_key\):''/);
  assert.doesNotMatch(admin,/if\(S\.period&&!S\.periods\.length\)S\.periods=\[\{period_start:S\.period\+'-01'\}\]/);
 });
+
+
+test('Pengeluaran uses one document-flow renderer without legacy modal or fixed-height clipping',()=>{
+ assert.doesNotMatch(admin,/function modalMarkup\(\)|data-ad5-close|async function loadDetail\(\)/);
+ assert.doesNotMatch(admin,/detailOpen|detailLoading|detailError/);
+ assert.match(admin,/Rincian Transaksi Pengeluaran/);
+ assert.match(admin,/function bind\(h\)\{\s*h\.onchange/);
+ assert.doesNotMatch(adminCss,/ONE VIEW 100%|height:min\(590px|height:min\(680px/);
+ assert.match(adminCss,/\.ad5-shell\{[\s\S]*?height:auto!important[\s\S]*?overflow:visible!important/);
+ assert.match(adminCss,/\.ad5-table-wrap\{[\s\S]*?max-height:none!important/);
+});
