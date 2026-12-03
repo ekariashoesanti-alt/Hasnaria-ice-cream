@@ -15,7 +15,7 @@ test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
  assert.match(op,/id="opExpensesHost"/);
  assert.match(op,/function ensureExpenses\(\)/);
  assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
- assert.ok(op.includes('administration-v1.js?v=19'));
+ assert.ok(op.includes('administration-v1.js?v=20'));
  assert.match(admin,/Rincian Transaksi Pengeluaran/);
  assert.match(admin,/detailTable\(\)/);
  assert.doesNotMatch(admin,/Detail transaksi tidak memenuhi halaman utama/);
@@ -33,9 +33,9 @@ test('Administration report supports the new host and preserves the legacy host'
  assert.match(admin,/from\('expenses'\)/);
  assert.match(admin,/get_ui_period_catalog_fast_v1/);
  assert.match(adminCss,/:is\(#administrasi, #opExpensesHost\)/);
- assert.match(admin,/administration-v1\.css\?v=5/);
+ assert.match(admin,/administration-v1\.css\?v=6/);
  assert.ok(!read('owner-shell-guard.js').includes('administration-v1.js?v=14'));
- assert.ok(op.includes('administration-v1.js?v=19'));
+ assert.ok(op.includes('administration-v1.js?v=20'));
  assert.doesNotMatch(admin,/\.from\([^)]*\)\.(?:insert|update|upsert|delete)\s*\(/i);
  assert.doesNotMatch(admin,/\.rpc\(['"](?:create|update|delete|post)_/i);
 });
@@ -65,9 +65,9 @@ test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>
  assert.match(analytics,/id="ad6Save"/);
  assert.match(analytics,/class="ad6-file-name"/);
  assert.doesNotMatch(analytics,/class="ad6-upload"/);
- assert.match(admin,/period\.after\(preservedUpload\)/);
- assert.match(admin,/administration-analytics-v1\.css\?v=12/);
- assert.match(admin,/administration-analytics-v1\.js\?v=12/);
+ assert.match(admin,/actions\.appendChild\(preservedUpload\)/);
+ assert.match(admin,/administration-analytics-v1\.css\?v=13/);
+ assert.match(admin,/administration-analytics-v1\.js\?v=13/);
  assert.match(analytics,/offline_ops_history/);
 });
 
@@ -92,4 +92,17 @@ test('Pengeluaran uses one document-flow renderer without legacy modal or fixed-
  assert.doesNotMatch(adminCss,/ONE VIEW 100%|height:min\(590px|height:min\(680px/);
  assert.match(adminCss,/\.ad5-shell\{[\s\S]*?height:auto!important[\s\S]*?overflow:visible!important/);
  assert.match(adminCss,/\.ad5-table-wrap\{[\s\S]*?max-height:none!important/);
+});
+
+test('Pengeluaran renders one compact analysis section and keeps upload beside period',()=>{
+ const render=admin.slice(admin.indexOf('function render(){'),admin.indexOf('async function loadPeriods()'));
+ assert.match(render,/ad5-head-actions/);
+ assert.match(render,/ad5-analysis-panel/);
+ assert.match(render,/chartMarkup\(\)/);
+ assert.match(render,/efficiencyAnalysisMarkup\(\)/);
+ assert.match(render,/Rincian Transaksi Pengeluaran/);
+ assert.doesNotMatch(render,/ad5-trend-panel|ad5-costmix-panel|ad5-structure-panel/);
+ assert.match(adminCss,/\.ad5-analysis-layout\{display:grid/);
+ assert.match(analytics,/id="ad6Choose"/);
+ assert.match(analytics,/id="ad6Save"/);
 });
