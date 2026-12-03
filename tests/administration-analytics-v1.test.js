@@ -94,7 +94,7 @@ test('Monthly trend is a 12-month cumulative total from the same Pengeluaran sou
  assert.match(admin,/ui_administration_detail_v1/);
  assert.match(admin,/running\+=amount/);
  assert.match(admin,/cumulative:running/);
- assert.match(admin,/Tren Pengeluaran Bulanan \(Akumulasi\)/);
+ assert.match(admin,/function cumulativeTrendMarkup\(\)/);
  assert.match(admin,/Bulan ini:/);
  assert.match(admin,/Kumulatif:/);
  assert.match(admin,/for\(var ti=11;ti>=0;ti--\)/);
