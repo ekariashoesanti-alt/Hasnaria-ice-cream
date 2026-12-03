@@ -33,7 +33,7 @@ test('Administration report supports the new host and preserves the legacy host'
  assert.match(admin,/from\('expenses'\)/);
  assert.match(admin,/get_ui_period_catalog_fast_v1/);
  assert.match(adminCss,/:is\(#administrasi, #opExpensesHost\)/);
- assert.match(admin,/administration-v1\.css\?v=5/);
+ assert.match(admin,/administration-v1\.css\?v=6/);
  assert.ok(!read('owner-shell-guard.js').includes('administration-v1.js?v=14'));
  assert.ok(op.includes('administration-v1.js?v=20'));
  assert.doesNotMatch(admin,/\.from\([^)]*\)\.(?:insert|update|upsert|delete)\s*\(/i);
@@ -66,7 +66,7 @@ test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>
  assert.match(analytics,/class="ad6-file-name"/);
  assert.doesNotMatch(analytics,/class="ad6-upload"/);
  assert.match(admin,/period\.after\(preservedUpload\)/);
- assert.match(admin,/administration-analytics-v1\.css\?v=12/);
+ assert.match(admin,/administration-analytics-v1\.css\?v=13/);
  assert.match(admin,/administration-analytics-v1\.js\?v=12/);
  assert.match(analytics,/offline_ops_history/);
 });
