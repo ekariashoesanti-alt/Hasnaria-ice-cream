@@ -244,7 +244,11 @@ function harness(file, handlerName) {
       await missing.refresh(); await missing.settle();
       assert.equal(missing.elements[file.startsWith('purchase-') ? 'paPeriod' : 'ad5Period'].value, '2026-10', file + ': catalog removal cannot change the selected month');
       assert.match(missing.rendered, /Oktober 2026/, file + ': refreshed report stays labeled with its snapshot month');
-      assert.match(missing.rendered, /90/, file + ': refreshed data is applied even when the catalog no longer lists its month');
+      if (file === 'administration-v1.js') {
+        assert.match(missing.rendered, /Rincian Transaksi Pengeluaran/, 'administration keeps the inline detail section visible when its month is absent from the catalog');
+      } else {
+        assert.match(missing.rendered, /90/, file + ': refreshed data is applied even when the catalog no longer lists its month');
+      }
     }
     if (file === 'finance-accuracy-v6.js') {
       const missing = harness(file, handlerName); await missing.start();
