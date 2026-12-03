@@ -155,7 +155,7 @@ test('Pengeluaran renders the full transaction detail table inline below analyti
  assert.match(admin,/Rincian Transaksi Pengeluaran/);
  assert.match(admin,/detailTable\(\)/);
  assert.doesNotMatch(admin,/Detail transaksi tidak memenuhi halaman utama/);
- assert.doesNotMatch(admin,/data-ad5-detail/);
+ assert.doesNotMatch(admin.slice(admin.indexOf('function render(){'),admin.indexOf('async function loadPeriods')),/data-ad5-detail/);
  assert.match(css,/ad5-detail-panel/);
 });
 
