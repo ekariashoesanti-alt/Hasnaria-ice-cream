@@ -130,12 +130,12 @@ assert(ownerShellSource.includes('c.navigate=safeNavigate'), 'Owner context navi
 assert(ownerShellSource.includes('if(++tries<80)setTimeout(boot,100)'), 'Owner executive bootstrap retry must stay bounded');
 assert(!ownerShellSource.includes('owner-finance-stock-v3.js'), 'Owner shell must not load the legacy Finance/Stock shell in executive mode');
 assert(!ownerShellSource.includes("/administration-v1.js?v=12"), 'Owner shell must not load a standalone Administrasi runtime');
-assert(operationalSource.includes("/administration-v1.js?v=18") && operationalSource.includes("hostId:'opExpensesHost'"), 'Operasional Pengeluaran must load the current Administrasi report runtime');
+assert(operationalSource.includes("/administration-v1.js?v=19") && operationalSource.includes("hostId:'opExpensesHost'"), 'Operasional Pengeluaran must load the current Administrasi report runtime');
 assert(administrationSource.includes('__HASNARIA_ADMIN_V2'), 'Administrasi UI-5 runtime marker must be present');
 assert(administrationSource.includes('window.__HASNARIA_ADMIN_V2={mount:mount}') && administrationSource.includes('window.__HASNARIA_ADMIN_V1=window.__HASNARIA_ADMIN_V2'), 'Administrasi UI-5 must expose V2 runtime with V1 compatibility alias');
-assert(administrationSource.includes('get_ui_period_catalog_fast_v1') && administrationSource.includes('ui_administration_overview_v1') && administrationSource.includes('ui_administration_category_chart_v1') && administrationSource.includes('ui_administration_detail_v1'), 'Administrasi must use fast period RPC plus canonical overview, category, and detail views');
-assert(administrationSource.includes('data-ad5-detail') && administrationSource.includes('ad5-modal'), 'Administrasi UI-5 must keep transaction detail behind a modal action');
-assert(administrationCss.includes('.ad5-chart') && administrationCss.includes('.ad5-modal'), 'Administrasi UI-5 styles must include chart and modal layouts');
+assert(administrationSource.includes('get_ui_period_catalog_fast_v1') && administrationSource.includes('ui_administration_overview_v1') && administrationSource.includes('ui_administration_category_chart_v1') && administrationSource.includes("from('offline_ops_history')") && administrationSource.includes("from('expenses')"), 'Administrasi must use fast period RPC, summary views, and canonical transaction source tables');
+assert(administrationSource.includes('Rincian Transaksi Pengeluaran') && administrationSource.includes('detailTable()') && !administrationSource.includes('modalMarkup'), 'Pengeluaran must render transaction details inline through one renderer without a legacy modal');
+assert(administrationCss.includes('.ad5-chart') && !administrationCss.includes('.ad5-modal'), 'Administrasi UI-5 styles must retain charts and remove legacy modal layout');
 assert(!ownerShellSource.includes('finance-hpp-p3.js'), 'HPP workbench must not be loaded by Owner shell');
 assert(!/\.(?:from|insert|update|delete|rpc)\s*\(/.test(ownerShellSource), 'Owner navigation guard contains no database mutation/query path');
 

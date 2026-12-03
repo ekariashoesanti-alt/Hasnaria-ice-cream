@@ -123,7 +123,7 @@ function harness(file, handlerName) {
     const target = { closest: query => query === selector ? target : null,
       getAttribute: () => value, hasAttribute: name => selector.includes('[' + name + ']') };
     for (const callback of events.click || []) callback({ target });
-    if (file === 'administration-v1.js') elements.administrasi.onclick({ target });
+    if (file === 'administration-v1.js' && typeof elements.administrasi.onclick === 'function') elements.administrasi.onclick({ target });
   }
   return {
     elements, events, data, calls, control, window, settle, click,
@@ -145,7 +145,7 @@ function harness(file, handlerName) {
       const id = file.startsWith('finance-') ? 'financeV6Period' : file.startsWith('purchase-') ? 'paPeriod' : 'ad5Period';
       const target = elements[id]; target.value = value;
       for (const callback of events.change || []) callback({ target });
-      if (file === 'administration-v1.js') elements.administrasi.onchange({ target });
+      if (file === 'administration-v1.js' && typeof elements.administrasi.onchange === 'function') elements.administrasi.onchange({ target });
     },
     replaceRoot() {
       if (file.startsWith('finance-')) activeRoot = element('new-finance-root');
@@ -301,8 +301,8 @@ function harness(file, handlerName) {
   assert.equal(operational.calls.filter(call => call.name === 'ui_administration_overview_v1').length, legacyOverviewReads, 'operational-source mode skips the legacy background refresh');
   operational.openModal(); await operational.settle();
   assert.match(operational.rendered, /Rp300/, 'detail totals reconcile to the selected latest import');
-  assert.doesNotMatch(operational.rendered, /Old/, 'detail modal excludes rows from superseded imports');
-  assert.match(operational.rendered, /Investasi/, 'detail modal labels investment rows separately');
+  assert.doesNotMatch(operational.rendered, /Old/, 'inline detail table excludes rows from superseded imports');
+  assert.match(operational.rendered, /Investasi/, 'inline detail table labels investment rows separately');
   const journal = harness('finance-accuracy-v6.js', 'owner-finance-report'); await journal.start();
   // Use the bound handler with the same attributes as the real detail button.
   const detailTarget = { closest: () => detailTarget, hasAttribute: key => key === 'data-fin-v6-open', getAttribute: () => 'journal' };

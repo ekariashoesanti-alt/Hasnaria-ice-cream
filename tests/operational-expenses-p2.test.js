@@ -15,7 +15,7 @@ test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
  assert.match(op,/id="opExpensesHost"/);
  assert.match(op,/function ensureExpenses\(\)/);
  assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
- assert.ok(op.includes('administration-v1.js?v=18'));
+ assert.ok(op.includes('administration-v1.js?v=19'));
  assert.match(admin,/Rincian Transaksi Pengeluaran/);
  assert.match(admin,/detailTable\(\)/);
  assert.doesNotMatch(admin,/Detail transaksi tidak memenuhi halaman utama/);
@@ -29,12 +29,13 @@ test('Administration report supports the new host and preserves the legacy host'
  assert.match(admin,/S\.hostId=o&&o\.hostId\?String\(o\.hostId\):'administrasi'/);
  assert.match(admin,/ui_administration_overview_v1/);
  assert.match(admin,/ui_administration_category_chart_v1/);
- assert.match(admin,/ui_administration_detail_v1/);
+ assert.match(admin,/from\('offline_ops_history'\)/);
+ assert.match(admin,/from\('expenses'\)/);
  assert.match(admin,/get_ui_period_catalog_fast_v1/);
  assert.match(adminCss,/:is\(#administrasi, #opExpensesHost\)/);
- assert.match(admin,/administration-v1\.css\?v=4/);
+ assert.match(admin,/administration-v1\.css\?v=5/);
  assert.ok(!read('owner-shell-guard.js').includes('administration-v1.js?v=14'));
- assert.ok(op.includes('administration-v1.js?v=18'));
+ assert.ok(op.includes('administration-v1.js?v=19'));
  assert.doesNotMatch(admin,/\.from\([^)]*\)\.(?:insert|update|upsert|delete)\s*\(/i);
  assert.doesNotMatch(admin,/\.rpc\(['"](?:create|update|delete|post)_/i);
 });
@@ -80,4 +81,15 @@ test('Pengeluaran loads actual period catalog and falls back to latest available
  assert.match(admin,/if\(!S\.periods\.length\|\|force\)await loadPeriods\(\)/);
  assert.match(admin,/else S\.period=S\.periods\.length\?key\(S\.periods\[0\]\.period_start\|\|S\.periods\[0\]\.period_key\):''/);
  assert.doesNotMatch(admin,/if\(S\.period&&!S\.periods\.length\)S\.periods=\[\{period_start:S\.period\+'-01'\}\]/);
+});
+
+
+test('Pengeluaran uses one document-flow renderer without legacy modal or fixed-height clipping',()=>{
+ assert.doesNotMatch(admin,/function modalMarkup\(\)|data-ad5-close|async function loadDetail\(\)/);
+ assert.doesNotMatch(admin,/detailOpen|detailLoading|detailError/);
+ assert.match(admin,/Rincian Transaksi Pengeluaran/);
+ assert.match(admin,/function bind\(h\)\{\s*h\.onchange/);
+ assert.doesNotMatch(adminCss,/ONE VIEW 100%|height:min\(590px|height:min\(680px/);
+ assert.match(adminCss,/\.ad5-shell\{[\s\S]*?height:auto!important[\s\S]*?overflow:visible!important/);
+ assert.match(adminCss,/\.ad5-table-wrap\{[\s\S]*?max-height:none!important/);
 });
