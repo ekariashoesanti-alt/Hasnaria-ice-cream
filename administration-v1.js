@@ -186,7 +186,7 @@ async function mount(o){
  var h=getHost();if(!h||h.classList.contains('hidden'))return;ensureCss();
  var periodInput=document.getElementById('ad5Period');if(!S.period&&periodInput)S.period=key(periodInput.value);
  if(S.loading)return;
- if(S.dataPeriod===S.period&&!(o&&o.force)){render();return}
+ if(S.dataPeriod&&S.period&&S.dataPeriod===S.period&&S.periods.length&&!(o&&o.force)){render();return}
  await loadSummary(!!(o&&o.force));
 }
 function canSyncReport(){var h=getHost(),c=window.__HASNARIA_CONTEXT,s=window.__HASNARIA_DATA_SYNC;return!!(h&&!h.classList.contains('hidden')&&c&&c.role==='owner'&&h.querySelector('.ad5-shell')&&!S.detailOpen&&!S.detailLoading&&s&&s.canRefresh(h,'#ad5Period'))}
