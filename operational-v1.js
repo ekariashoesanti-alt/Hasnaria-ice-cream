@@ -102,10 +102,10 @@
   function ensureExpenses(){
     if(!isOwner()||!active()||state.subtab!=='expenses')return;
     var target=document.getElementById('opExpensesHost');if(!target)return;
-    if(window.__HASNARIA_ADMIN_V2&&typeof window.__HASNARIA_ADMIN_V2.mount==='function'){window.__HASNARIA_ADMIN_V2.mount({hostId:'opExpensesHost'});return}
+    if(window.__HASNARIA_EXPENSES_ONEVIEW&&typeof window.__HASNARIA_EXPENSES_ONEVIEW.mount==='function'){window.__HASNARIA_EXPENSES_ONEVIEW.mount({hostId:'opExpensesHost'});return}
     if(state.expensesLoad)return;
-    state.expensesLoad=new Promise(function(resolve){var sc=document.createElement('script');sc.id='hasnaria-administration-v1-js';sc.src='/administration-v1.js?v=20';sc.async=true;sc.onload=resolve;sc.onerror=function(){state.expensesLoad=null;resolve()};document.head.appendChild(sc)});
-    state.expensesLoad.then(function(){if(active()&&state.subtab==='expenses'&&window.__HASNARIA_ADMIN_V2&&typeof window.__HASNARIA_ADMIN_V2.mount==='function')window.__HASNARIA_ADMIN_V2.mount({hostId:'opExpensesHost'})});
+    state.expensesLoad=new Promise(function(resolve){var sc=document.createElement('script');sc.id='hasnaria-expenses-oneview-v1-js';sc.src='/expenses-oneview-v1.js?v=1';sc.async=true;sc.onload=resolve;sc.onerror=function(){state.expensesLoad=null;resolve()};document.head.appendChild(sc)});
+    state.expensesLoad.then(function(){if(active()&&state.subtab==='expenses'&&window.__HASNARIA_EXPENSES_ONEVIEW&&typeof window.__HASNARIA_EXPENSES_ONEVIEW.mount==='function')window.__HASNARIA_EXPENSES_ONEVIEW.mount({hostId:'opExpensesHost'})});
   }
   function ensureAttendance(){
     if(!isOwner()||!active()||state.subtab!=='attendance')return;
