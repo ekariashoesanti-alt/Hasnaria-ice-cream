@@ -27,6 +27,7 @@ function harness(file, handlerName) {
     ui_administration_category_chart_v1: [{ category: 'Beban Administrasi', admin_rows: 1, amount: 10 }],
     ui_administration_detail_v1: [],
     offline_ops_history: [],
+    expenses: [],
     finance_journal_view_v1: [{ entry_date: '2026-10-01', debit: 10, credit: 0, account_code: '6100' }]
   };
   function element(id) {
@@ -192,12 +193,18 @@ function harness(file, handlerName) {
     h.control.fail = false;
     await h.refresh();
 
-    h.openModal(); await h.settle();
-    const modalCount = h.calls.length, modalWrites = h.writes;
-    await h.refresh();
-    assert.equal(h.calls.length, modalCount, file + ': open detail modal defers reads');
-    assert.equal(h.writes, modalWrites);
-    h.closeModal(); await h.settle();
+    if (file === 'administration-v1.js') {
+      assert.match(h.rendered, /Rincian Transaksi Pengeluaran/, 'administration renders transaction details inline without a modal');
+      await h.refresh(); await h.settle();
+      assert.match(h.rendered, /Rincian Transaksi Pengeluaran/, 'inline transaction details remain visible after refresh');
+    } else {
+      h.openModal(); await h.settle();
+      const modalCount = h.calls.length, modalWrites = h.writes;
+      await h.refresh();
+      assert.equal(h.calls.length, modalCount, file + ': open detail modal defers reads');
+      assert.equal(h.writes, modalWrites);
+      h.closeModal(); await h.settle();
+    }
     if (file.startsWith('finance-')) {
       for (const modal of ['finP4Modal', 'finP4ActionModal', 'finP5Modal', 'finP5Reopen']) {
         h.elements[modal] = { writes: 0 };
@@ -233,10 +240,16 @@ function harness(file, handlerName) {
     if (file.startsWith('purchase-') || file.startsWith('administration-')) {
       const missing = harness(file, handlerName); await missing.start();
       missing.data.ui_period_catalog_v1 = [{ period_start: '2026-09-01', period_key: '2026-09' }];
-      change(missing.data[table]); await missing.refresh(); await missing.settle();
+      change(missing.data[table]);
+      if (file === 'administration-v1.js') missing.data.expenses = [{ expense_date: '2026-10-01', category: 'Beban Administrasi', amount: 90, notes: 'Biaya uji sinkronisasi', status: 'recorded' }];
+      await missing.refresh(); await missing.settle();
       assert.equal(missing.elements[file.startsWith('purchase-') ? 'paPeriod' : 'ad5Period'].value, '2026-10', file + ': catalog removal cannot change the selected month');
       assert.match(missing.rendered, /Oktober 2026/, file + ': refreshed report stays labeled with its snapshot month');
-      assert.match(missing.rendered, /90/, file + ': refreshed data is applied even when the catalog no longer lists its month');
+      if (file === 'administration-v1.js') {
+        assert.match(missing.rendered, /Rincian Transaksi Pengeluaran/, 'administration keeps the inline detail section visible when its month is absent from the catalog');
+      } else {
+        assert.match(missing.rendered, /90/, file + ': refreshed data is applied even when the catalog no longer lists its month');
+      }
     }
     if (file === 'finance-accuracy-v6.js') {
       const missing = harness(file, handlerName); await missing.start();
@@ -257,6 +270,7 @@ function harness(file, handlerName) {
     race.control.gate = deferred();
     const oldPeriod = race.refresh(); await flush();
     change(race.data[table]);
+    if (file === 'administration-v1.js') race.data.expenses = [{ expense_date: '2026-09-01', category: 'Beban Administrasi', amount: 90, notes: 'Biaya uji periode terpilih', status: 'recorded' }];
     race.changePeriod(file.startsWith('finance-') ? '2026-09-01' : '2026-09');
     race.control.gate.resolve(); await oldPeriod; race.control.gate = null; await race.settle();
     assert.match(race.rendered, /90/, file + ': old-period response cannot overwrite the selected-period load');

@@ -4,8 +4,8 @@ const js=fs.readFileSync('administration-analytics-v1.js','utf8');
 const css=fs.readFileSync('administration-analytics-v1.css','utf8');
 const admin=fs.readFileSync('administration-v1.js','utf8');
 test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V10 assets',()=>{
- assert.match(admin,/administration-analytics-v1\.js\?v=10/);
- assert.match(admin,/administration-analytics-v1\.css\?v=10/);
+ assert.match(admin,/administration-analytics-v1\.js\?v=12/);
+ assert.match(admin,/administration-analytics-v1\.css\?v=12/);
  assert.match(js,/HOST='administrasi'/);
  assert.ok(js.includes("document.getElementById('opExpensesHost')||document.getElementById(HOST)"));
  assert.ok(js.includes('p=S.period||sel.value'));
@@ -141,15 +141,22 @@ test('Pengeluaran keeps last successful data when a period refresh fails',()=>{
  assert.match(admin,/function rememberGood\(\)/);
  assert.match(admin,/function restoreGood\(\)/);
  assert.match(admin,/Data terakhir yang berhasil dimuat tetap ditampilkan/);
- assert.match(admin,/if\(S\.dataPeriod===S\.period&&!\(o&&o\.force\)\)/);
+ assert.match(admin,/if\(S\.dataPeriod&&S\.period&&S\.dataPeriod===S\.period&&S\.periods\.length&&!\(o&&o\.force\)\)/);
  assert.match(admin,/administration-oneview-v1\.css\?v=3/);
- assert.match(fs.readFileSync('operational-v1.js','utf8'),/administration-v1\.js\?v=14/);
+ assert.match(fs.readFileSync('operational-v1.js','utf8'),/administration-v1\.js\?v=18/);
 });
 
 
-test('Admin report rerender preserves the live upload form subtree',()=>{
+test('Admin report rerender preserves the live upload form beside the period selector',()=>{
  assert.match(admin,/var preservedUpload=h\.querySelector\('\.ad6-wrap'\)/);
- assert.match(admin,/cta\.after\(preservedUpload\)/);
+ assert.match(admin,/period\.after\(preservedUpload\)/);
+});
+test('Pengeluaran renders the full transaction detail table inline below analytics',()=>{
+ assert.match(admin,/Rincian Transaksi Pengeluaran/);
+ assert.match(admin,/detailTable\(\)/);
+ assert.doesNotMatch(admin,/Detail transaksi tidak memenuhi halaman utama/);
+ assert.doesNotMatch(admin.slice(admin.indexOf('function render(){'),admin.indexOf('async function loadPeriods')),/data-ad5-detail/);
+ assert.match(css,/ad5-detail-panel/);
 });
 
 test('Historical expenses table feeds period dropdown, KPI, category chart, monthly trend, structure and detail',()=>{
