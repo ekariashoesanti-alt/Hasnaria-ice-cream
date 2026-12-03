@@ -5,7 +5,7 @@ const css=fs.readFileSync('expenses-oneview-v1.css','utf8');
 const operational=fs.readFileSync('operational-v1.js','utf8');
 
 test('Pengeluaran tab mounts the independent one-view page, not the legacy administration renderer',()=>{
- assert.match(operational,/expenses-oneview-v1\.js\?v=3/);
+ assert.match(operational,/expenses-oneview-v1\.js\?v=4/);
  assert.match(operational,/__HASNARIA_EXPENSES_ONEVIEW\.mount/);
  assert.doesNotMatch(operational,/administration-v1\.js\?v=20/);
 });
