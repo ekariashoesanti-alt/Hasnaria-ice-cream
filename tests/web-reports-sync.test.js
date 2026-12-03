@@ -27,6 +27,7 @@ function harness(file, handlerName) {
     ui_administration_category_chart_v1: [{ category: 'Beban Administrasi', admin_rows: 1, amount: 10 }],
     ui_administration_detail_v1: [],
     offline_ops_history: [],
+    expenses: [],
     finance_journal_view_v1: [{ entry_date: '2026-10-01', debit: 10, credit: 0, account_code: '6100' }]
   };
   function element(id) {
@@ -269,6 +270,7 @@ function harness(file, handlerName) {
     race.control.gate = deferred();
     const oldPeriod = race.refresh(); await flush();
     change(race.data[table]);
+    if (file === 'administration-v1.js') race.data.expenses = [{ expense_date: '2026-09-01', category: 'Beban Administrasi', amount: 90, notes: 'Biaya uji periode terpilih', status: 'recorded' }];
     race.changePeriod(file.startsWith('finance-') ? '2026-09-01' : '2026-09');
     race.control.gate.resolve(); await oldPeriod; race.control.gate = null; await race.settle();
     assert.match(race.rendered, /90/, file + ': old-period response cannot overwrite the selected-period load');
