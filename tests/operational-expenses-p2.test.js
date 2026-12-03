@@ -15,7 +15,7 @@ test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
  assert.match(op,/id="opExpensesHost"/);
  assert.match(op,/function ensureExpenses\(\)/);
  assert.match(op,/window\.__HASNARIA_ADMIN_V2\.mount\(\{hostId:'opExpensesHost'\}\)/);
- assert.ok(op.includes('administration-v1.js?v=18'));
+ assert.ok(op.includes('administration-v1.js?v=19'));
  assert.match(admin,/Rincian Transaksi Pengeluaran/);
  assert.match(admin,/detailTable\(\)/);
  assert.doesNotMatch(admin,/Detail transaksi tidak memenuhi halaman utama/);
@@ -34,7 +34,7 @@ test('Administration report supports the new host and preserves the legacy host'
  assert.match(adminCss,/:is\(#administrasi, #opExpensesHost\)/);
  assert.match(admin,/administration-v1\.css\?v=4/);
  assert.ok(!read('owner-shell-guard.js').includes('administration-v1.js?v=14'));
- assert.ok(op.includes('administration-v1.js?v=18'));
+ assert.ok(op.includes('administration-v1.js?v=19'));
  assert.doesNotMatch(admin,/\.from\([^)]*\)\.(?:insert|update|upsert|delete)\s*\(/i);
  assert.doesNotMatch(admin,/\.rpc\(['"](?:create|update|delete|post)_/i);
 });
