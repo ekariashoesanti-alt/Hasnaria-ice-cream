@@ -131,7 +131,7 @@ assert(ownerShellSource.includes('c.navigate=safeNavigate'), 'Owner context navi
 assert(ownerShellSource.includes('if(++tries<80)setTimeout(boot,100)'), 'Owner executive bootstrap retry must stay bounded');
 assert(!ownerShellSource.includes('owner-finance-stock-v3.js'), 'Owner shell must not load the legacy Finance/Stock shell in executive mode');
 assert(!ownerShellSource.includes("/administration-v1.js?v=12"), 'Owner shell must not load a standalone Administrasi runtime');
-assert(operationalSource.includes("/expenses-oneview-v1.js?v=2") && operationalSource.includes("hostId:'opExpensesHost'") && operationalSource.includes("__HASNARIA_EXPENSES_ONEVIEW.mount"), 'Operasional Pengeluaran must load its independent one-view runtime');
+assert(operationalSource.includes("/expenses-oneview-v1.js?v=3") && operationalSource.includes("hostId:'opExpensesHost'") && operationalSource.includes("__HASNARIA_EXPENSES_ONEVIEW.mount"), 'Operasional Pengeluaran must load its independent one-view runtime');
 assert(expensesOneViewSource.includes('01. Komposisi Pengeluaran') && expensesOneViewSource.includes('02. Tren Pengeluaran (Akumulasi 12 Bulan)') && expensesOneViewSource.includes('03. Struktur Biaya Periode') && expensesOneViewSource.includes('04. Rincian Transaksi Pengeluaran'), 'Independent Pengeluaran page must retain the four agreed one-view sections');
 assert(administrationSource.includes('__HASNARIA_ADMIN_V2'), 'Administrasi UI-5 runtime marker must be present');
 assert(administrationSource.includes('window.__HASNARIA_ADMIN_V2={mount:mount}') && administrationSource.includes('window.__HASNARIA_ADMIN_V1=window.__HASNARIA_ADMIN_V2'), 'Administrasi UI-5 must expose V2 runtime with V1 compatibility alias');
