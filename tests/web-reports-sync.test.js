@@ -239,7 +239,9 @@ function harness(file, handlerName) {
     if (file.startsWith('purchase-') || file.startsWith('administration-')) {
       const missing = harness(file, handlerName); await missing.start();
       missing.data.ui_period_catalog_v1 = [{ period_start: '2026-09-01', period_key: '2026-09' }];
-      change(missing.data[table]); await missing.refresh(); await missing.settle();
+      change(missing.data[table]);
+      if (file === 'administration-v1.js') missing.data.expenses = [{ expense_date: '2026-10-01', category: 'Beban Administrasi', amount: 90, notes: 'Biaya uji sinkronisasi', status: 'recorded' }];
+      await missing.refresh(); await missing.settle();
       assert.equal(missing.elements[file.startsWith('purchase-') ? 'paPeriod' : 'ad5Period'].value, '2026-10', file + ': catalog removal cannot change the selected month');
       assert.match(missing.rendered, /Oktober 2026/, file + ': refreshed report stays labeled with its snapshot month');
       assert.match(missing.rendered, /90/, file + ': refreshed data is applied even when the catalog no longer lists its month');
