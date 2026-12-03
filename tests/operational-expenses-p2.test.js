@@ -61,7 +61,7 @@ test('Pengeluaran keeps one analytics dashboard and preserves Excel upload',()=>
  assert.match(analytics,/offline_ops_history/);
 });
 
-test('Pengeluaran loads actual period catalog and falls back to latest available source period',()=>{
+test('Pengeluaran initial mount must load periods when both period states start empty',()=>{\n const mount=admin.slice(admin.indexOf('async function mount(o)'),admin.indexOf('function canSyncReport'));\n assert.match(mount,/if\\(S\\.dataPeriod&&S\\.period&&S\\.dataPeriod===S\\.period&&S\\.periods\\.length&&!\\(o&&o\\.force\\)\\)\\{render\\(\\);return\\}/);\n assert.doesNotMatch(mount,/if\\(S\\.dataPeriod===S\\.period&&/);\n});\n\ntest('Pengeluaran loads actual period catalog and falls back to latest available source period',()=>{
  assert.match(admin,/if\(!S\.periods\.length\|\|force\)await loadPeriods\(\)/);
  assert.match(admin,/else S\.period=S\.periods\.length\?key\(S\.periods\[0\]\.period_start\|\|S\.periods\[0\]\.period_key\):''/);
  assert.doesNotMatch(admin,/if\(S\.period&&!S\.periods\.length\)S\.periods=\[\{period_start:S\.period\+'-01'\}\]/);
