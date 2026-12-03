@@ -2,7 +2,7 @@
 'use strict';
 if(window.__HASNARIA_EXPENSES_ONEVIEW&&window.__HASNARIA_EXPENSES_ONEVIEW.version===1)return;
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4',M=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-var state={hostId:'opExpensesHost',period:'',periods:[],rows:[],trend:[],structure:[],categories:[],loading:false,busy:false,file:'',fileObj:null,preview:[],error:'',notice:'',seq:0};
+var state={hostId:'opExpensesHost',period:'',periods:[],rows:[],summary:{fixed:0,variable:0,investment:0,total:0,categories:{}},trend:[],structure:[],categories:[],loading:false,busy:false,file:'',fileObj:null,preview:[],error:'',notice:'',seq:0};
 function db(){return window.__HASNARIA_DB}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function num(v){if(typeof v==='number')return Number.isFinite(v)?v:0;var x=Number(String(v==null?'':v).replace(/rp/ig,'').replace(/\s/g,'').replace(/\./g,'').replace(',','.').replace(/[^0-9.-]/g,''));return Number.isFinite(x)?x:0}
