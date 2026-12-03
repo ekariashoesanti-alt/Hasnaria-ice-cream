@@ -192,12 +192,18 @@ function harness(file, handlerName) {
     h.control.fail = false;
     await h.refresh();
 
-    h.openModal(); await h.settle();
-    const modalCount = h.calls.length, modalWrites = h.writes;
-    await h.refresh();
-    assert.equal(h.calls.length, modalCount, file + ': open detail modal defers reads');
-    assert.equal(h.writes, modalWrites);
-    h.closeModal(); await h.settle();
+    if (file === 'administration-v1.js') {
+      assert.match(h.rendered, /Rincian Transaksi Pengeluaran/, 'administration renders transaction details inline without a modal');
+      await h.refresh(); await h.settle();
+      assert.match(h.rendered, /Rincian Transaksi Pengeluaran/, 'inline transaction details remain visible after refresh');
+    } else {
+      h.openModal(); await h.settle();
+      const modalCount = h.calls.length, modalWrites = h.writes;
+      await h.refresh();
+      assert.equal(h.calls.length, modalCount, file + ': open detail modal defers reads');
+      assert.equal(h.writes, modalWrites);
+      h.closeModal(); await h.settle();
+    }
     if (file.startsWith('finance-')) {
       for (const modal of ['finP4Modal', 'finP4ActionModal', 'finP5Modal', 'finP5Reopen']) {
         h.elements[modal] = { writes: 0 };
