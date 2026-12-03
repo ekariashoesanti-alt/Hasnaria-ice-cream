@@ -16,7 +16,7 @@ test('P2 Pengeluaran is mounted lazily inside Operasional for owners',()=>{
  assert.match(op,/id="opExpensesHost"/);
  assert.match(op,/function ensureExpenses\(\)/);
  assert.match(op,/window\.__HASNARIA_EXPENSES_ONEVIEW\.mount\(\{hostId:'opExpensesHost'\}\)/);
- assert.ok(op.includes('expenses-oneview-v1.js?v=1'));
+ assert.ok(op.includes('expenses-oneview-v1.js?v=2'));
  assert.match(oneview,/04\. Rincian Transaksi Pengeluaran/);
  assert.match(oneview,/detailsMarkup\(\)/);
  assert.doesNotMatch(admin,/Detail transaksi tidak memenuhi halaman utama/);
@@ -36,7 +36,7 @@ test('Administration report supports the new host and preserves the legacy host'
  assert.match(adminCss,/:is\(#administrasi, #opExpensesHost\)/);
  assert.match(admin,/administration-v1\.css\?v=6/);
  assert.ok(!read('owner-shell-guard.js').includes('administration-v1.js?v=14'));
- assert.ok(op.includes('expenses-oneview-v1.js?v=1'));
+ assert.ok(op.includes('expenses-oneview-v1.js?v=2'));
  assert.doesNotMatch(op,/administration-v1\.js\?v=20/);
  assert.doesNotMatch(admin,/\.from\([^)]*\)\.(?:insert|update|upsert|delete)\s*\(/i);
  assert.doesNotMatch(admin,/\.rpc\(['"](?:create|update|delete|post)_/i);
