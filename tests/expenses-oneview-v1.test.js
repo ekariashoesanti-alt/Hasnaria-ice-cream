@@ -4,7 +4,7 @@ const page=fs.readFileSync('expenses-oneview-v1.js','utf8');
 const css=fs.readFileSync('expenses-oneview-v1.css','utf8');
 const operational=fs.readFileSync('operational-v1.js','utf8');
 test('Pengeluaran tab mounts the independent one-view page, not the legacy administration renderer',()=>{
- assert.match(operational,/expenses-oneview-v1\.js\?v=1/);
+ assert.match(operational,/expenses-oneview-v1\.js\?v=3/);
  assert.match(operational,/__HASNARIA_EXPENSES_ONEVIEW\.mount/);
  assert.doesNotMatch(operational,/administration-v1\.js\?v=20/);
 });
@@ -30,17 +30,17 @@ test('Excel upload remains owner-only and persists idempotently to offline opera
 });
 test('Dashboard distinguishes fixed, variable and investment costs and keeps historical no-data months distinct',()=>{
  assert.match(page,/fixed:0,variable:0,investment:0,total:0/);
- assert.match(page,/investment/);
+ assert.match(page,/function pie\(a\)/);\n assert.match(page,/Lainnya/);
  assert.match(page,/hasData:has/);
  assert.match(page,/Bulan tanpa data tidak dianggap nol/);
 });
 
-test('October workbook categories are mapped from item labels and structure shows 12 monthly rows',()=>{
+test('October workbook categories are grouped into the agreed seven legend groups and structure is a compact period summary',()=>{
  assert.match(page,/function categoryOf\(item,raw\)/);
  assert.match(page,/Karyawan/);
  assert.match(page,/Bahan Baku/);
  assert.match(page,/Investasi/);
- assert.match(page,/state\.structure\.map/);
+ assert.match(page,/function structureMarkup\(\)/);
  assert.match(page,/Fix Cost/);
  assert.match(page,/Variable Cost/);
  assert.match(page,/investment/);
@@ -49,4 +49,17 @@ test('Month-end query uses the actual last calendar day and legend avoids inline
  assert.match(page,/new Date\(Date\.UTC\(\+state\.period\.slice\(0,4\),\+state\.period\.slice\(5,7\),0\)\)/);
  assert.doesNotMatch(page,/style="background:/);
  assert.match(css,/e1-color-0/);
+});
+
+test('Mockup uses icon-led colored KPI cards, percentage legend, compact structure and numbered detail rows',()=>{
+ for(const token of ['iconSvg(\'wallet\')','iconSvg(\'coins\')','iconSvg(\'layers\')','iconSvg(\'bars\')','pct(x[1],sum)','<th>No</th>','<th>Tanggal</th>'])assert.ok(page.includes(token),token);
+ assert.match(page,/Komponen<\\/th><th>Nilai<\\/th><th>% Total/);
+ assert.match(page,/Total Pengeluaran/);
+ assert.match(css,/e1-kpi-fixed/);
+ assert.match(css,/e1-kpi-variable/);
+ assert.match(css,/e1-kpi-investment/);
+});
+test('Trend plots only months with source data and does not invent intermediate monthly values',()=>{
+ assert.match(page,/state\.trend\.filter\(function\(x\)\{return x\.hasData\}\)/);
+ assert.match(page,/max=24000000/);
 });
