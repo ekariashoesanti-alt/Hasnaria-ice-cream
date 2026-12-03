@@ -143,3 +143,21 @@
   :is(#administrasi, #opExpensesHost) .ad5-shell { height: auto; max-height: none; min-height: 0; }
   :is(#administrasi, #opExpensesHost) .ad5-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Pengeluaran upload: compact inline control beside month selector */
+:is(#administrasi, #opExpensesHost) .ad5-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+:is(#administrasi, #opExpensesHost) .ad5-period{margin-left:auto}
+:is(#administrasi, #opExpensesHost) .ad6-wrap{display:flex;align-items:center;gap:5px;margin:0;min-width:0;flex:0 0 auto}
+:is(#administrasi, #opExpensesHost) .ad6-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+:is(#administrasi, #opExpensesHost) .ad6-toolbar button{height:27px;min-height:27px;padding:0 10px;border:1px solid #176b55;border-radius:7px;background:#176b55;color:#fff;font-size:8px;font-weight:800;white-space:nowrap;cursor:pointer}
+:is(#administrasi, #opExpensesHost) .ad6-toolbar button:disabled{opacity:.5;cursor:wait}
+:is(#administrasi, #opExpensesHost) .ad6-file-name{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#718179;font-size:7px}
+:is(#administrasi, #opExpensesHost) .ad6-inline-status{font-size:7px;color:#176b55;line-height:1.25}
+:is(#administrasi, #opExpensesHost) .ad6-inline-status .ad6-error{display:block;padding:3px 6px;border-radius:5px}
+:is(#administrasi, #opExpensesHost) .ad6-inline-status .ad6-success{display:block;padding:3px 6px;border-radius:5px}
+@media(max-width:700px){
+ :is(#administrasi, #opExpensesHost) .ad5-head{flex-wrap:wrap;align-items:flex-start}
+ :is(#administrasi, #opExpensesHost) .ad6-wrap{width:100%;flex-basis:100%;justify-content:flex-start}
+ :is(#administrasi, #opExpensesHost) .ad6-toolbar{justify-content:flex-start;flex-wrap:wrap}
+}
