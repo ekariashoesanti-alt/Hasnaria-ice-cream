@@ -131,7 +131,7 @@ test('Monthly cumulative trend is positioned directly below composition in the l
 
 test('Pengeluaran replaces the monthly table with an expense efficiency analysis',()=>{
  assert.match(admin,/function efficiencyAnalysisMarkup\(\)/);
- assert.match(admin,/Analisis Efisiensi Pengeluaran/);
+ assert.match(admin,/Struktur & Efisiensi Biaya/);
  assert.match(admin,/Kontributor biaya terbesar/);
  assert.doesNotMatch(admin,/Struktur Biaya Bulanan/);
  assert.match(css,/ad5-efficiency-metrics/);
