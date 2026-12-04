@@ -164,6 +164,9 @@ function harness(file, handlerName) {
     ['administration-v1.js', 'owner-administration-report', 'ui_administration_overview_v1', x => x[0].admin_amount = 90]
   ];
   for (const [file, handlerName, table, change] of modules) {
+    if (file === 'finance-accuracy-v6.js') {
+      assert.match(fs.readFileSync(path.join(__dirname, '..', 'owner-finance-stock-v3.js'), 'utf8'), /finance-accuracy-v6\\.js\\?v=8/, 'finance loader cache-busts the current report runtime');
+    }
     const h = harness(file, handlerName); await h.start();
     if (file === 'finance-accuracy-v6.js') {
       assert.match(h.rendered, /Kontrol Keuangan/, 'Finance exposes a dedicated control-center page');
