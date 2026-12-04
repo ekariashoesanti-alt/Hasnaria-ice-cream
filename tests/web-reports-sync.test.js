@@ -274,6 +274,7 @@ function harness(file, handlerName) {
       const missing = harness(file, handlerName); await missing.start();
       missing.data.get_finance_reporting_pack_v1.periods = [{ period_month: '2026-09-01', period_status: 'closed' }];
       change(missing.data[table]); await missing.refresh(); await missing.settle();
+      missing.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
       assert.equal(missing.elements.financeV6Period.value, '2026-10-01', 'Finance catalog removal cannot relabel the selected-month report');
       assert.match(missing.rendered, /Oktober 2026/, 'Finance keeps the selected snapshot month visible');
       assert.match(missing.rendered, /90/, 'Finance still applies refreshed selected-month detail data');
