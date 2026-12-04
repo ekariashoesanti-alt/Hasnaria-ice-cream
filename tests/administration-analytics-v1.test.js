@@ -5,7 +5,7 @@ const css=fs.readFileSync('administration-analytics-v1.css','utf8');
 const admin=fs.readFileSync('administration-v1.js','utf8');
 test('Expense analytics mounts inside the real Pengeluaran tab and cache-refreshes V10 assets',()=>{
  assert.match(admin,/administration-analytics-v1\.js\?v=13/);
- assert.match(admin,/administration-analytics-v1\.css\?v=13/);
+ assert.match(admin,/administration-analytics-v1\\.css\\?v=14/);
  assert.match(js,/HOST='administrasi'/);
  assert.ok(js.includes("document.getElementById('opExpensesHost')||document.getElementById(HOST)"));
  assert.ok(js.includes('p=S.period||sel.value'));
