@@ -18,7 +18,7 @@ function harness(file, handlerName) {
     get_finance_reporting_pack_v1: { periods: [{ period_month: '2026-10-01', period_status: 'closed' }] },
     get_finance_period_pack_v1: { period: '2026-10-01', income_current: { revenue_sales: 10 }, income_previous: {}, readiness: {} },
     get_finance_management_period_v1: { period: '2026-10-01', previous_period: '2026-09-01', current: { revenue_sales: 10 }, previous: {} },
-    get_owner_finance_management_monthly_v1: [{ month: '2026-10-01', sales_revenue: 10, total_purchase_expense: 2, known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
+    get_owner_finance_management_monthly_v2: [{ month: '2026-10-01', sales_revenue: 10, total_purchase_expense: 2, known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
     get_purchase_control_period_v1: { rows: [{ total_amount: 10, expense_account_code: '6100', expense_category: 'Beban Administrasi' }], control: { finance_link_status: 'MATCH' } },
     ui_finance_alerts: [],
     ui_period_catalog_v1: [{ period_start: '2026-10-01', period_key: '2026-10' }],
@@ -170,7 +170,8 @@ function harness(file, handlerName) {
       assert.match(h.rendered, /Kesehatan Keuangan/, 'control page contains the owner health dashboard');
       assert.doesNotMatch(h.rendered, /Laporan Posisi Keuangan|Laporan Laba Rugi/, 'control page does not mix financial statements into its content');
       h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
-      assert.match(h.rendered, /Laporan Keuangan/, 'second top-level page opens the financial reports workspace');
+      assert.match(h.rendered, /Laporan Keuangan/, 'second top-level page retains the reports tab label');
+      assert.doesNotMatch(h.rendered, /FINANCIAL STATEMENTS|finv7-page-heading/, 'reports page removes the redundant heading panel');
       assert.match(h.rendered, /Posisi Keuangan/, 'financial reports retain the statement sub-tabs');
       assert.doesNotMatch(h.rendered, /Kesehatan Keuangan/, 'reports page does not repeat the control-center dashboard');
       h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'control');
