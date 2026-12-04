@@ -81,3 +81,27 @@
 .finmg-dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.finmg-panel{background:#fff;border:1px solid #e2ece8;border-radius:12px;padding:10px}.finmg-panel-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}.finmg-panel-head b{font-size:10px;color:#173f34}.finmg-panel-head span{font-size:8.5px;color:#87958f}.finmg-cash-list>div{display:grid;grid-template-columns:75px 1fr 75px;gap:6px;align-items:center;margin:7px 0;font-size:8.5px}.finmg-cash-list i{height:6px;background:#edf3f0;border-radius:99px;overflow:hidden}.finmg-cash-list em{display:block;height:100%;background:#4c8d77;border-radius:99px}.finmg-cash-list strong{text-align:right;font-size:9px}.finmg-cash-list strong.neg{color:#a93434}.finmg-budget-list>div{display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid #edf3f0;font-size:8.5px}.finmg-budget-list b{font-size:9px}.finmg-budget-list small{font-size:8px;color:#6d8179}.finmg-budget-list .neg{color:#a93434}.finmg-empty{padding:18px 4px;text-align:center;color:#87958f;font-size:9px}.finmg-dash-actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:9px;color:#6f827a;font-size:8.5px}.finmg-dash-actions b{color:#355f51}
 @media(max-width:800px){.finmg-dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.finmg-dash-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.finmg-dash-kpis{grid-template-columns:1fr 1fr}.finmg-dash-head{flex-direction:column}.finmg-cash-list>div{grid-template-columns:62px 1fr 68px}}
+
+
+/* Finance workspace: two independent top-level pages */
+#ops [data-finance-v6="1"] .finv7-main-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 12px;padding:5px;border:1px solid #dce9e3;border-radius:14px;background:#f2f8f5}
+#ops [data-finance-v6="1"] .finv7-main-tabs button{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:9px;text-align:left;min-height:54px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#315e4f;cursor:pointer}
+#ops [data-finance-v6="1"] .finv7-main-tabs button>b{grid-row:1/3;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#e0eee7;color:#176b55;font-size:10px}
+#ops [data-finance-v6="1"] .finv7-main-tabs button>span{font-size:12px;font-weight:900;line-height:1.2}
+#ops [data-finance-v6="1"] .finv7-main-tabs button>small{font-size:9px;color:#71867c;margin-top:2px}
+#ops [data-finance-v6="1"] .finv7-main-tabs button.on{background:#176b55;border-color:#176b55;color:#fff;box-shadow:0 2px 7px rgba(23,107,85,.12)}
+#ops [data-finance-v6="1"] .finv7-main-tabs button.on>b{background:rgba(255,255,255,.17);color:#fff}
+#ops [data-finance-v6="1"] .finv7-main-tabs button.on>small{color:#d8eee5}
+#ops [data-finance-v6="1"] .finv7-page{min-width:0;animation:finv7-page-in .16s ease-out}
+#ops [data-finance-v6="1"] .finv7-control-page{display:grid;gap:9px}
+#ops [data-finance-v6="1"] .finv7-control-page .finmg-dashboard{margin:0}
+#ops [data-finance-v6="1"] .finv7-control-page .finv7-health{margin:0}
+#ops [data-finance-v6="1"] .finv7-control-page .finv7-blocker{margin:0}
+#ops [data-finance-v6="1"] .finv7-page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:2px 0 10px;padding:13px 15px;border:1px solid #dce9e3;border-radius:14px;background:#f8fcfa}
+#ops [data-finance-v6="1"] .finv7-page-heading>div>span{font-size:9px;font-weight:900;letter-spacing:.1em;color:#0d7b61}
+#ops [data-finance-v6="1"] .finv7-page-heading h2{font-size:17px;margin:3px 0;color:#173f34}
+#ops [data-finance-v6="1"] .finv7-page-heading p{font-size:10px;margin:0;color:#71847c}
+#ops [data-finance-v6="1"] .finv7-reports-page .finv7-report-tabs{margin:0 0 10px}
+#ops [data-finance-v6="1"] .finv7-reports-page .fsv2-pl-grid{margin-top:0}
+@keyframes finv7-page-in{from{opacity:.75;transform:translateY(2px)}to{opacity:1;transform:none}}
+@media(max-width:560px){#ops [data-finance-v6="1"] .finv7-main-tabs{grid-template-columns:1fr}#ops [data-finance-v6="1"] .finv7-page-heading{flex-direction:column}}
