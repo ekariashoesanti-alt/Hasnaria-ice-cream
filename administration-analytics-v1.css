@@ -195,3 +195,12 @@
 :is(#administrasi, #opExpensesHost) #ad6Result{min-width:0}
 :is(#administrasi, #opExpensesHost) .ad6-inline-status{font-size:8px;color:#176b55}
 @media(max-width:600px){:is(#administrasi, #opExpensesHost) .ad6-wrap{width:100%;flex-wrap:wrap}:is(#administrasi, #opExpensesHost) .ad6-file-name{max-width:120px}}
+
+
+/* Pengeluaran controls: force the month selector and Excel action to identical 32px control height. */
+:is(#administrasi, #opExpensesHost) .ad5-head-actions{display:flex;align-items:flex-end;gap:8px;min-width:0}
+:is(#administrasi, #opExpensesHost) .ad5-period label{align-self:flex-end;gap:4px}
+:is(#administrasi, #opExpensesHost) #ad5Period{display:block;box-sizing:border-box!important;height:32px!important;min-height:32px!important;max-height:32px!important;line-height:30px!important;padding:0 10px!important;margin:0!important;vertical-align:middle}
+:is(#administrasi, #opExpensesHost) .ad6-wrap{align-self:flex-end;display:flex!important;align-items:flex-end!important;height:32px;min-height:32px}
+:is(#administrasi, #opExpensesHost) .ad6-toolbar{display:flex;align-items:center;height:32px;min-height:32px}
+:is(#administrasi, #opExpensesHost) .ad6-toolbar button{box-sizing:border-box!important;height:32px!important;min-height:32px!important;max-height:32px!important;line-height:30px!important;padding:0 12px!important;margin:0!important;display:inline-flex;align-items:center;justify-content:center}
