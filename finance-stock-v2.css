@@ -113,3 +113,53 @@
 #ops [data-finance-v6="1"] .finv7-page-heading h2{font-size:14px;line-height:1.15;margin:2px 0}
 #ops [data-finance-v6="1"] .finv7-page-heading p{font-size:9px;line-height:1.25;margin:0}
 #ops [data-finance-v6="1"] .finv7-page-heading>.fsv2-badge{font-size:9px;padding:4px 8px}
+
+
+/* Financial workspace: fit report and controls into one desktop viewport at 100% */
+@media (min-width: 1100px) and (min-height: 700px){
+  #ops [data-finance-v6="1"] .fsv2-head{gap:10px;margin:0 0 7px;align-items:center}
+  #ops [data-finance-v6="1"] .fsv2-head h1{font-size:21px;line-height:1;margin:1px 0 3px}
+  #ops [data-finance-v6="1"] .fsv2-head p{font-size:10px;line-height:1.2}
+  #ops [data-finance-v6="1"] .fsv2-eyebrow{font-size:9px}
+  #ops [data-finance-v6="1"] .fsv2-field{gap:2px;min-width:150px}
+  #ops [data-finance-v6="1"] .fsv2-field span{font-size:9px}
+  #ops [data-finance-v6="1"] .fsv2-field select{height:34px;font-size:12px}
+  #ops [data-finance-v6="1"] .fsv2-head-right .fsv2-btn{min-height:34px;padding:6px 11px;font-size:11px}
+  #ops [data-finance-v6="1"] .finv7-main-tabs{gap:6px;margin:0 0 7px;padding:3px;border-radius:11px}
+  #ops [data-finance-v6="1"] .finv7-main-tabs button{min-height:43px;padding:5px 9px;column-gap:7px}
+  #ops [data-finance-v6="1"] .finv7-main-tabs button>b{width:24px;height:24px;font-size:9px}
+  #ops [data-finance-v6="1"] .finv7-main-tabs button>span{font-size:10.5px}
+  #ops [data-finance-v6="1"] .finv7-main-tabs button>small{font-size:8px;margin-top:1px}
+  #ops [data-finance-v6="1"] .finv7-reports-page .finv7-report-tabs{gap:6px;margin:0 0 7px}
+  #ops [data-finance-v6="1"] .finv7-report-tabs button{min-height:36px;padding:6px 10px;font-size:10.5px;border-radius:9px}
+  #ops [data-finance-v6="1"] .fsv2-note{margin:0 0 6px;padding:5px 8px;font-size:9px;line-height:1.2}
+  #ops [data-finance-v6="1"] .fsv2-pl-grid{grid-template-columns:minmax(0,1fr) 205px;gap:8px}
+  #ops [data-finance-v6="1"] .fsv2-report{min-height:0;padding:10px 12px;border-radius:13px}
+  #ops [data-finance-v6="1"] .fsv2-report-title{gap:10px;padding-bottom:6px}
+  #ops [data-finance-v6="1"] .fsv2-report-title small{font-size:8px}
+  #ops [data-finance-v6="1"] .fsv2-report-title h2{font-size:16px;line-height:1.1;margin:2px 0}
+  #ops [data-finance-v6="1"] .fsv2-report-title p{font-size:9px}
+  #ops [data-finance-v6="1"] .fsv2-badge{font-size:8px;padding:4px 7px}
+  #ops [data-finance-v6="1"] .fsv2-kpis{gap:5px;margin:7px 0}
+  #ops [data-finance-v6="1"] .fsv2-kpi{padding:6px 8px;border-radius:9px}
+  #ops [data-finance-v6="1"] .fsv2-kpi span{font-size:8.5px}
+  #ops [data-finance-v6="1"] .fsv2-kpi strong{font-size:13px;margin-top:1px}
+  #ops [data-finance-v6="1"] .fsv2-pl{border-radius:9px}
+  #ops [data-finance-v6="1"] .finv7-compare-head{padding:4px 8px;font-size:7px}
+  #ops [data-finance-v6="1"] .finv7-row{grid-template-columns:minmax(0,1fr) 112px 112px;gap:5px;padding:5px 8px;font-size:9px;line-height:1.15}
+  #ops [data-finance-v6="1"] .finv7-row.total{font-size:10px}
+  #ops [data-finance-v6="1"] .fsv2-note.warn{margin-top:6px;padding:5px 8px;font-size:8.5px}
+  #ops [data-finance-v6="1"] .fsv2-side{gap:5px;grid-template-rows:auto auto auto auto 1fr}
+  #ops [data-finance-v6="1"] .fsv2-side .fsv2-btn{min-height:0;padding:7px 9px;border-radius:9px}
+  #ops [data-finance-v6="1"] .fsv2-side .fsv2-btn b{font-size:10.5px;line-height:1.1}
+  #ops [data-finance-v6="1"] .fsv2-side .fsv2-btn small{font-size:8px;line-height:1.1;margin-top:1px}
+  #ops [data-finance-v6="1"] .fsv2-side-card{padding:8px;border-radius:9px}
+  #ops [data-finance-v6="1"] .fsv2-side-card b{font-size:9.5px}
+  #ops [data-finance-v6="1"] .fsv2-side-card p{font-size:8px;line-height:1.25;margin-top:3px}
+  #ops [data-finance-v6="1"] .fsv2-side-card .fsv2-btn{padding:5px 7px;font-size:8px}
+}
+@media (min-width: 1100px) and (min-height: 700px) and (max-height: 820px){
+  #ops [data-finance-v6="1"] .fsv2-pl-grid{grid-template-columns:minmax(0,1fr) 190px}
+  #ops [data-finance-v6="1"] .finv7-row{grid-template-columns:minmax(0,1fr) 98px 98px;padding:4px 7px;font-size:8.5px}
+  #ops [data-finance-v6="1"] .fsv2-report{padding:8px 10px}
+}
