@@ -295,6 +295,27 @@ function harness(file, handlerName) {
     assert.match(race.rendered, /90/, file + ': old-period response cannot overwrite the selected-period load');
     assert.match(race.rendered, /September 2026/, file + ': selected period remains unchanged by an older read');
   }
+  const fallback = harness('finance-accuracy-v6.js', 'owner-finance-report');
+  fallback.data.get_finance_period_pack_v1 = null;
+  fallback.data.finance_trial_balance_monthly_v1 = [
+    { period_month: '2026-10-01', account_code: '4000', account_name: 'Penjualan', account_type: 'REVENUE', period_debit: 0, period_credit: 21614500, ending_balance: 21614500 },
+    { period_month: '2026-10-01', account_code: '6100', account_name: 'Beban Operasional', account_type: 'EXPENSE', period_debit: 3728963, period_credit: 0, ending_balance: 3728963 },
+    { period_month: '2026-10-01', account_code: '1000', account_name: 'Kas dan Bank', account_type: 'ASSET', period_debit: 0, period_credit: 0, ending_balance: 132730514 },
+    { period_month: '2026-10-01', account_code: '2000', account_name: 'Utang', account_type: 'LIABILITY', period_debit: 0, period_credit: 0, ending_balance: 25355692 },
+    { period_month: '2026-10-01', account_code: '3000', account_name: 'Modal', account_type: 'EQUITY', period_debit: 0, period_credit: 0, ending_balance: 89489285 }
+  ];
+  fallback.data.finance_p4_period_readiness_v1 = [];
+  await fallback.start();
+  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
+  assert.match(fallback.rendered, /Rp 21\.614\.500/, 'ledger fallback restores October revenue');
+  assert.match(fallback.rendered, /Rp 17\.885\.537/, 'ledger fallback restores October profit');
+  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'control');
+  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
+  const positionButton = { closest: () => positionButton, hasAttribute: key => key === 'data-fin-view', getAttribute: () => 'position' };
+  for (const handler of fallback.events.click || []) handler({ target: positionButton });
+  assert.match(fallback.rendered, /Rp 132\.730\.514/, 'ledger fallback restores October assets');
+  assert.match(fallback.rendered, /Rp 0/, 'ledger fallback keeps the balance sheet balanced');
+
   const operational = harness('administration-v1.js', 'owner-administration-report');
   operational.control.failTable = 'ui_administration_detail_v1'; // Legacy view may fail while the canonical operational source remains readable.
   operational.data.offline_ops_history = [
