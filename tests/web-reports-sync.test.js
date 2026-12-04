@@ -177,6 +177,7 @@ function harness(file, handlerName) {
       h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'control');
       assert.match(h.rendered, /Kesehatan Keuangan/, 'user can return to the separate control-center page');
       assert.doesNotMatch(h.rendered, /Laporan Laba Rugi/, 'returning to controls does not render report content');
+      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
     }
     await h.refresh(); await h.settle();
     const initial = h.writes;
