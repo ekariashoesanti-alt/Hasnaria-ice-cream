@@ -309,13 +309,13 @@ function harness(file, handlerName) {
   fallback.data.finance_p4_period_readiness_v1 = [];
   await fallback.start();
   fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
-  assert.match(fallback.rendered, /Rp 21\.614\.500/, 'ledger fallback restores October revenue');
-  assert.match(fallback.rendered, /Rp 17\.885\.537/, 'ledger fallback restores October profit');
+  assert.match(fallback.rendered, /Rp 21,61 jt/, 'ledger fallback restores October revenue');
+  assert.match(fallback.rendered, /Rp 17,89 jt/, 'ledger fallback restores October profit');
   fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'control');
   fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
   const positionButton = { closest: () => positionButton, hasAttribute: key => key === 'data-fin-view', getAttribute: () => 'position' };
   for (const handler of fallback.events.click || []) handler({ target: positionButton });
-  assert.match(fallback.rendered, /Rp 132\.730\.514/, 'ledger fallback restores October assets');
+  assert.match(fallback.rendered, /Rp 132,73 jt/, 'ledger fallback restores October assets');
   assert.match(fallback.rendered, /Rp 0/, 'ledger fallback keeps the balance sheet balanced');
 
   const operational = harness('administration-v1.js', 'owner-administration-report');
