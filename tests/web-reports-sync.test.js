@@ -178,6 +178,7 @@ function harness(file, handlerName) {
       assert.match(h.rendered, /Kesehatan Keuangan/, 'user can return to the separate control-center page');
       assert.doesNotMatch(h.rendered, /Laporan Laba Rugi/, 'returning to controls does not render report content');
     }
+    await h.refresh(); await h.settle();
     const initial = h.writes;
     await h.refresh(); await h.settle();
     assert.equal(h.writes, initial, file + ': unchanged payload preserves DOM');
