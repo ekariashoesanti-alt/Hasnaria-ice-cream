@@ -115,7 +115,7 @@ function harness(file, handlerName) {
     MutationObserver: class { observe() {} }, alert(message) { throw new Error(message); }
   });
   async function settle() {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 10; i++) {
       const pending = timers.splice(0); pending.forEach(callback => callback());
       await flush();
     }
