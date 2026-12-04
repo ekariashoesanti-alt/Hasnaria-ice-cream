@@ -21,7 +21,7 @@ function getHost(){return document.getElementById('ops')}
 function currentPeriodMeta(){var a=(state.pack&&state.pack.periods)||[];return a.find(function(x){return periodKey(x.period_month)===state.period})||null}
 
 function ensureCss(){
-  if(!document.getElementById('hasnaria-finance-stock-v2-css')){var l=document.createElement('link');l.id='hasnaria-finance-stock-v2-css';l.rel='stylesheet';l.href='/finance-stock-v2.css?v=4';document.head.appendChild(l)}
+  if(!document.getElementById('hasnaria-finance-stock-v2-css')){var l=document.createElement('link');l.id='hasnaria-finance-stock-v2-css';l.rel='stylesheet';l.href='/finance-stock-v2.css?v=5';document.head.appendChild(l)}
 }
 
 function ensureRoot(){var h=getHost();if(!h||h.classList.contains('hidden'))return null;var r=h.querySelector('[data-finance-v6="1"]');if(r)return r;var boot=h.querySelector('[data-finance-boot="1"]');if(boot){boot.className='fsv2-shell finv7-root';boot.removeAttribute('data-finance-boot');boot.setAttribute('data-finance-v6','1');boot.innerHTML='<div class="fsv2-report finv7-loading-panel"><span class="finv7-spinner"></span></div>';return boot}h.innerHTML='<div class="fsv2-shell finv7-root" data-finance-v6="1"><div class="fsv2-report finv7-loading-panel"><span class="finv7-spinner"></span></div></div>';return h.querySelector('[data-finance-v6="1"]')}
@@ -106,7 +106,7 @@ function renderOwnerDashboard(){
  '<div class="finmg-dash-actions"><span><b>Kontrol biaya:</b> Total pembelian '+money(expense)+(rev?' · '+(expense/rev*100).toFixed(1)+'% dari omzet':'')+'</span><span><b>Status data:</b> '+esc(cur.cashflow_data_status||'belum tersedia')+'</span></div>'+
  '</section>';
 }
-function reportBody(){if(!state.detail)return'<div class="finv7-empty">Belum ada data periode.</div>';if(state.view==='position')return renderPosition(state.detail);if(state.view==='notes')return renderNotes(state.detail);return renderIncome(state.detail)}
+function reportBody(){if(!state.detail)return'<div class="finv7-empty">Laporan belum berhasil dibaca dari database. Data transaksi tetap tersimpan; gunakan Refresh untuk mencoba kembali.</div>';if(state.view==='position')return renderPosition(state.detail);if(state.view==='notes')return renderNotes(state.detail);return renderIncome(state.detail)}
 function render(){
  var root=ensureRoot();if(!root)return;
  if(state.loading&&!state.pack){root.innerHTML='<div class="fsv2-report finv7-loading-panel"><span class="finv7-spinner"></span></div>';return}
