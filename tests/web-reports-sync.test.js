@@ -122,7 +122,7 @@ function harness(file, handlerName) {
   }
   function click(selector, value) {
     const target = { closest: query => query === selector ? target : null,
-      getAttribute: () => value, hasAttribute: name => selector.includes('[' + name + ']') };
+      getAttribute: () => value, hasAttribute: name => name === 'data-fin-page' && (value === 'reports' || value === 'control') };
     for (const callback of events.click || []) callback({ target });
     if (file === 'administration-v1.js' && typeof elements.administrasi.onclick === 'function') elements.administrasi.onclick({ target });
   }
