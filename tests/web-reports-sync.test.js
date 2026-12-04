@@ -16,7 +16,7 @@ function harness(file, handlerName) {
   const control = { safe: true, hidden: false, gate: null, fail: false };
   const data = {
     get_finance_reporting_pack_v1: { periods: [{ period_month: '2026-10-01', period_status: 'closed' }] },
-    get_finance_period_pack_v1: { period: '2026-10-01', income_current: { revenue_sales: 10 }, income_previous: {}, readiness: {} },
+    get_finance_period_pack_v1: { period: '2026-10-01', income_current: { revenue_sales: 10 }, income_previous: {}, position_current: {}, position_previous: {}, position_lines_current: [], position_lines_previous: [], readiness: {} },
     get_finance_management_period_v1: { period: '2026-10-01', previous_period: '2026-09-01', current: { revenue_sales: 10 }, previous: {} },
     get_owner_finance_management_monthly_v2: [{ month: '2026-10-01', sales_revenue: 10, total_purchase_expense: 2, known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
     get_purchase_control_period_v1: { rows: [{ total_amount: 10, expense_account_code: '6100', expense_category: 'Beban Administrasi' }], control: { finance_link_status: 'MATCH' } },
