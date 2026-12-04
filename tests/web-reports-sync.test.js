@@ -165,6 +165,18 @@ function harness(file, handlerName) {
   ];
   for (const [file, handlerName, table, change] of modules) {
     const h = harness(file, handlerName); await h.start();
+    if (file === 'finance-accuracy-v6.js') {
+      assert.match(h.rendered, /Kontrol Keuangan/, 'Finance exposes a dedicated control-center page');
+      assert.match(h.rendered, /Kesehatan Keuangan/, 'control page contains the owner health dashboard');
+      assert.doesNotMatch(h.rendered, /Laporan Posisi Keuangan|Laporan Laba Rugi/, 'control page does not mix financial statements into its content');
+      h.click('[data-fin-page]', 'reports');
+      assert.match(h.rendered, /Laporan Keuangan/, 'second top-level page opens the financial reports workspace');
+      assert.match(h.rendered, /Posisi Keuangan/, 'financial reports retain the statement sub-tabs');
+      assert.doesNotMatch(h.rendered, /Kesehatan Keuangan/, 'reports page does not repeat the control-center dashboard');
+      h.click('[data-fin-page]', 'control');
+      assert.match(h.rendered, /Kesehatan Keuangan/, 'user can return to the separate control-center page');
+      assert.doesNotMatch(h.rendered, /Laporan Laba Rugi/, 'returning to controls does not render report content');
+    }
     const initial = h.writes;
     await h.refresh(); await h.settle();
     assert.equal(h.writes, initial, file + ': unchanged payload preserves DOM');
