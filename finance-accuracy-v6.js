@@ -6,6 +6,7 @@ window.__HASNARIA_FINANCE_ACCURACY_V5=true;
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var db=null;
+var detailRequests={};
 var state={pack:null,detail:null,alerts:[],period:'',page:'control',view:'income',loading:false,message:'',synced:{},detailRows:{},seq:0,syncing:false,management:[],budgets:[]};
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
@@ -28,10 +29,11 @@ function ensureRoot(){var h=getHost();if(!h||h.classList.contains('hidden'))retu
 function waitReady(){return new Promise(function(resolve,reject){var i=0;(function tick(){db=db||window.__HASNARIA_DB;var c=window.__HASNARIA_CONTEXT;if(db&&c&&c.role==='owner')return resolve(db);if(i++>60)return reject(new Error('Database / sesi Owner belum siap'));setTimeout(tick,100)})()})}
 
 async function fetchPack(){if(state.pack)return state.pack;await waitReady();var r=await db.rpc('get_finance_reporting_pack_v1',{p_brand:BRAND});if(r.error)throw r.error;state.pack=r.data||{periods:[],income:[],position:[],notes:[]};var ps=(state.pack.periods||[]).map(function(x){return periodKey(x.period_month)}).filter(Boolean);if(!state.period||ps.indexOf(state.period)<0)state.period=ps[ps.length-1]||'';return state.pack}
-async function fetchManagement(){await waitReady();var r=await db.rpc('get_owner_finance_management_monthly_v1',{p_brand:BRAND});if(r.error)throw r.error;state.management=(r.data||[]).slice(0,12);return state.management}
+async function fetchManagement(){await waitReady();var r=await db.rpc('get_owner_finance_management_monthly_v2',{p_brand:BRAND});if(r.error)throw r.error;state.management=(r.data||[]).slice(0,12);return state.management}
 async function fetchBudgets(){await waitReady();var r=await db.from('budget_vs_actual').select('*').eq('brand_id',BRAND).order('period_start',{ascending:false}).limit(100);if(r.error)throw r.error;state.budgets=r.data||[];return state.budgets}
 async function fetchAlerts(){if(state.alerts&&state.alerts.length)return state.alerts;await waitReady();var r=await db.from('ui_finance_alerts').select('*').order('sort_order',{ascending:true});if(r.error)throw r.error;state.alerts=r.data||[];return state.alerts}
-async function fetchDetail(){if(!state.period)return null;if(state.detail&&periodKey(state.detail.period||state.period)===state.period)return state.detail;await waitReady();var r=await db.rpc('get_finance_period_pack_v1',{p_brand:BRAND,p_period:state.period});if(r.error)throw r.error;state.detail=r.data||null;state.detailRows={};return state.detail}
+async function requestPeriodPack(period){if(detailRequests[period])return detailRequests[period];detailRequests[period]=(async function(){await waitReady();var r=await db.rpc('get_finance_period_pack_v1',{p_brand:BRAND,p_period:period});if(r.error&&(/statement timeout|canceling statement|57014/i.test(String(r.error.message||r.error.code||r.error)))){await new Promise(function(resolve){setTimeout(resolve,350)});r=await db.rpc('get_finance_period_pack_v1',{p_brand:BRAND,p_period:period})}if(r.error)throw r.error;return r.data||null})().finally(function(){delete detailRequests[period]});return detailRequests[period]}
+async function fetchDetail(){if(!state.period)return null;if(state.detail&&periodKey(state.detail.period||state.period)===state.period)return state.detail;state.detail=await requestPeriodPack(state.period);state.detailRows={};return state.detail}
 async function syncSelected(force){var m=currentPeriodMeta();if(!m||m.period_status==='closed'||!state.period)return false;if(!force&&state.synced[state.period]&&Date.now()-state.synced[state.period]<60000)return false;var r=await db.rpc('rebuild_finance_journal_v1',{p_from:state.period,p_to:monthEnd(state.period)});if(r.error)throw r.error;state.synced[state.period]=Date.now();if(window.__HASNARIA_DATA_SYNC)window.__HASNARIA_DATA_SYNC.notify('finance-rebuilt');return true}
 
 function readinessMarkup(r){r=r||{};var cov=n(r.cogs_coverage_pct),ready=!!r.ready_to_close;return '<div class="finv7-health">'+
@@ -135,7 +137,7 @@ async function syncReport(){
     // Background refresh only reads: the explicit Refresh flow owns journal rebuilding.
     var all=await Promise.all([
       db.rpc('get_finance_reporting_pack_v1',{p_brand:BRAND}),
-      db.rpc('get_finance_period_pack_v1',{p_brand:BRAND,p_period:p}),
+      requestPeriodPack(p),
       db.from('ui_finance_alerts').select('*').order('sort_order',{ascending:true})
     ]);
     if(seq!==state.seq||state.loading||state.period!==p||c!==window.__HASNARIA_CONTEXT||h!==getHost()||root!==h.querySelector('[data-finance-v6="1"]')||!canSyncReport())return;
