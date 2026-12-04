@@ -293,6 +293,7 @@ function harness(file, handlerName) {
     if (file === 'administration-v1.js') race.data.expenses = [{ expense_date: '2026-09-01', category: 'Beban Administrasi', amount: 90, notes: 'Biaya uji periode terpilih', status: 'recorded' }];
     race.changePeriod(file.startsWith('finance-') ? '2026-09-01' : '2026-09');
     race.control.gate.resolve(); await oldPeriod; race.control.gate = null; await race.settle();
+    if (file === 'finance-accuracy-v6.js') race.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
     assert.match(race.rendered, /90/, file + ': old-period response cannot overwrite the selected-period load');
     assert.match(race.rendered, /September 2026/, file + ': selected period remains unchanged by an older read');
   }
