@@ -2088,7 +2088,7 @@
     if(skuSimEnginePromise)return skuSimEnginePromise;
     skuSimEnginePromise=new Promise(function(resolve,reject){
       var el=document.createElement('script');
-      el.src='/stock-sku-simulation-v1.js?v=2';
+      el.src='/stock-sku-simulation-v1.js?v=3';
       el.async=true;
       el.onload=function(){
         if(window.__HASNARIA_STOCK_SKU_SIM_V1)resolve(window.__HASNARIA_STOCK_SKU_SIM_V1);
@@ -2172,7 +2172,9 @@
       ' Refund '+fmt(z.refunded_units)+' unit hanya dicatat sebagai paparan, tidak otomatis mengembalikan bahan.'+
       ' KPI dan ledger stok tetap tidak berubah.</div>';
     var summary='<div class="sc3-filters">'+
-      '<span><b>'+fmt(z.source_sku_count)+'</b> SKU</span>'+
+      '<span><b>'+fmt(z.source_sku_count)+'</b> SKU sumber</span>'+
+      '<span><b>'+fmt(z.unique_name_mapped)+'</b> SKU terpetakan ('+fmt(z.exact_sku_mapped)+' kode · '+fmt(z.exact_name_mapped)+' nama)</span>'+
+      '<span><b>'+fmt(z.unmapped_sku_count)+'</b> SKU belum terpetakan</span>'+
       '<span><b>'+fmt(z.total_units)+'</b> unit Majoo</span>'+
       '<span><b>'+fmt(z.bom_sku_count)+'</b> SKU punya BOM ('+fmt(z.bom_units)+' unit)</span>'+
       '<span><b>'+fmt(z.no_bom_sku_count)+'</b> SKU tanpa BOM</span>'+
@@ -2203,7 +2205,7 @@
       pending.map(function(x){return'<tr><td>'+esc(x.sku)+'</td><td>'+esc(x.name)+'</td>'+
         '<td>'+fmt(x.quantity)+'</td><td>'+esc(x.reason)+'</td></tr>'}).join('')+'</tbody></table></div>':'';
     return notice+summary+
-      '<p class="sc5-caption">Pemetaan produk berdasarkan nama identik (tanpa kapitalisasi); relasi kode SKU masih perlu disahkan. '+fmt(rows.length)+
+      '<p class="sc5-caption">Prioritas pemetaan: kode SKU identik terlebih dahulu, lalu nama produk identik sebagai fallback. Pemetaan berbasis nama tetap perlu disahkan Owner sebelum posting. '+fmt(rows.length)+
       ' kelompok bahan/satuan tidak boleh dijumlahkan silang. Belum ada izin pengurangan stok dari hasil ini.</p>'+
       reviewTable+table+missing+
       '<p class="sc5-caption">*Refund tidak selalu mengembalikan bahan yang telah diracik. Tidak tersedia tombol posting saldo di halaman simulasi.</p>';
