@@ -80,7 +80,6 @@ function renderIncome(d){
   row('Laba (Rugi) Setelah Pajak',finalCell(c.profit_after_tax,profitReady),finalCell(p.profit_after_tax,prevProfitReady),'total')
  ];
  return '<div class="fsv2-report-title"><div><small>HASNARIA TERRACE</small><h2>Laporan Laba Rugi</h2><p>'+esc(monthLabel(state.period))+' · komparatif '+esc(monthLabel(d&&d.previous_period))+'</p></div><span class="fsv2-badge '+(cr?'':'warn')+'">'+(cr?'Siap review':(profitReady?'Laba sementara':'HPP belum lengkap'))+'</span></div>'+
- '<div class="fsv2-kpis"><div class="fsv2-kpi"><span>Pendapatan</span><strong>'+money(curRev)+'</strong></div><div class="fsv2-kpi"><span>HPP</span><strong>'+(cr?money(c.cogs):'Belum final')+'</strong></div><div class="fsv2-kpi"><span>Laba setelah pajak</span><strong>'+(profitReady?money(c.profit_after_tax):'Belum final')+'</strong></div><div class="fsv2-kpi"><span>Coverage HPP</span><strong>'+pct(c.cogs_coverage_pct)+'</strong></div></div>'+
  '<div class="fsv2-pl"><div class="finv7-compare-head"><span>Akun</span><span>'+esc(monthLabel(state.period))+'</span><span>'+esc(monthLabel(d&&d.previous_period))+'</span></div>'+paginateReportRows(rows,'income',8)+'</div>'+
  (!cr?'<div class="fsv2-note warn">Laba sementara dihitung dari pendapatan dan beban yang sudah tercatat. HPP belum terverifikasi, sehingga angka laba belum final.</div>':'');
 }
