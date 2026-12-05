@@ -1,14 +1,14 @@
-/* Hasnaria sales-board multipart loader v47 — lazy-loaded by app runtime */
+/* Hasnaria sales-board multipart loader v48 — lazy-loaded by app runtime */
 (function () {
   'use strict';
-  if(window.__HASNARIA_SALES_BOARD_LOADER_V47)return;
-  window.__HASNARIA_SALES_BOARD_LOADER_V47=true;
+  if(window.__HASNARIA_SALES_BOARD_LOADER_V48)return;
+  window.__HASNARIA_SALES_BOARD_LOADER_V48=true;
   var PARTS = [
-    '/sales-board.part0.js?v=42',
-    '/sales-board.part1.js?v=42',
-    '/sales-board.part2.js?v=42',
-    '/sales-board.part3.js?v=42',
-    '/sales-board.part4.js?v=42'
+    '/sales-board.part0.js?v=43',
+    '/sales-board.part1.js?v=43',
+    '/sales-board.part2.js?v=43',
+    '/sales-board.part3.js?v=43',
+    '/sales-board.part4.js?v=43'
   ];
   function showError(msg) {
     var host=document.getElementById('sales');
