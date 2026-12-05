@@ -172,15 +172,15 @@ function harness(file, handlerName) {
       assert.match(h.rendered, /Kontrol Keuangan/, 'Finance exposes a dedicated control-center page');
       assert.match(h.rendered, /Kesehatan Keuangan/, 'control page contains the owner health dashboard');
       assert.doesNotMatch(h.rendered, /Laporan Posisi Keuangan|Laporan Laba Rugi/, 'control page does not mix financial statements into its content');
-      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
+      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'reports');
       assert.match(h.rendered, /Laporan Keuangan/, 'second top-level page retains the reports tab label');
       assert.doesNotMatch(h.rendered, /FINANCIAL STATEMENTS|finv7-page-heading/, 'reports page removes the redundant heading panel');
       assert.match(h.rendered, /Posisi Keuangan/, 'financial reports retain the statement sub-tabs');
       assert.doesNotMatch(h.rendered, /Kesehatan Keuangan/, 'reports page does not repeat the control-center dashboard');
-      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'control');
+      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'control');
       assert.match(h.rendered, /Kesehatan Keuangan/, 'user can return to the separate control-center page');
       assert.doesNotMatch(h.rendered, /Laporan Laba Rugi/, 'returning to controls does not render report content');
-      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
+      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'reports');
     }
     await h.refresh(); await h.settle();
     const initial = h.writes;
@@ -274,7 +274,7 @@ function harness(file, handlerName) {
       const missing = harness(file, handlerName); await missing.start();
       missing.data.get_finance_reporting_pack_v1.periods = [{ period_month: '2026-09-01', period_status: 'closed' }];
       change(missing.data[table]); await missing.refresh(); await missing.settle();
-      missing.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
+      missing.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'reports');
       assert.equal(missing.elements.financeV6Period.value, '2026-10-01', 'Finance catalog removal cannot relabel the selected-month report');
       assert.match(missing.rendered, /Oktober 2026/, 'Finance keeps the selected snapshot month visible');
       assert.match(missing.rendered, /90/, 'Finance still applies refreshed selected-month detail data');
@@ -293,7 +293,7 @@ function harness(file, handlerName) {
     if (file === 'administration-v1.js') race.data.expenses = [{ expense_date: '2026-09-01', category: 'Beban Administrasi', amount: 90, notes: 'Biaya uji periode terpilih', status: 'recorded' }];
     race.changePeriod(file.startsWith('finance-') ? '2026-09-01' : '2026-09');
     race.control.gate.resolve(); await oldPeriod; race.control.gate = null; await race.settle();
-    if (file === 'finance-accuracy-v6.js') race.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
+    if (file === 'finance-accuracy-v6.js') race.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'reports');
     assert.match(race.rendered, /90/, file + ': old-period response cannot overwrite the selected-period load');
     assert.match(race.rendered, /September 2026/, file + ': selected period remains unchanged by an older read');
   }
@@ -308,11 +308,11 @@ function harness(file, handlerName) {
   ];
   fallback.data.finance_p4_period_readiness_v1 = [];
   await fallback.start();
-  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
+  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'reports');
   assert.match(fallback.rendered, /Rp 21,61 jt/, 'ledger fallback restores October revenue');
   assert.match(fallback.rendered, /Rp 17,89 jt/, 'ledger fallback restores October profit');
-  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'control');
-  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]', 'reports');
+  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'control');
+  fallback.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'reports');
   const positionButton = { closest: () => positionButton, hasAttribute: key => key === 'data-fin-view', getAttribute: () => 'position' };
   for (const handler of fallback.events.click || []) handler({ target: positionButton });
   assert.match(fallback.rendered, /Rp 132,73 jt/, 'ledger fallback restores October assets');
