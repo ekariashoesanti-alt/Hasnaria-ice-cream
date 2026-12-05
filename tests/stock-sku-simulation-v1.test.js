@@ -153,3 +153,16 @@ test('Owner modal presents per-SKU review queue without posting controls',()=>{
   assert.match(src,/Konversi satuan belum diverifikasi/);
   assert.equal(mod.calculate(fixture()).stock_posting_allowed,false);
 });
+
+test('exact source SKU match takes priority over product-name fallback',()=>{
+  const a=fixture();
+  a.lines=[{source_sku:'TOP-001',source_product_name:'Topokki Alias',quantity:2,refund_quantity:0}];
+  a.batch.source_row_count=1;
+  a.products=[{id:'p1',name:'Topokki',sku:'TOP-001',active:true}];
+  const r=mod.calculate(a);
+  assert.equal(r.exact_sku_mapped,1);
+  assert.equal(r.exact_name_mapped,0);
+  assert.equal(r.unmapped_sku_count,0);
+  assert.equal(r.products[0].product_id,'p1');
+  assert.equal(r.products[0].mapping_method,'exact_sku');
+});
