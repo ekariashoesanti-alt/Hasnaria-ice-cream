@@ -7,7 +7,7 @@ window.__HASNARIA_FINANCE_ACCURACY_V5=true;
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var db=null;
 var detailRequests={};
-var state={pack:null,detail:null,alerts:[],period:'',page:'control',view:'income',reportPage:1,loading:false,message:'',synced:{},detailRows:{},seq:0,syncing:false,management:[],budgets:[]};
+var state={pack:null,detail:null,alerts:[],period:'',page:'control',view:'income',reportPage:1,loading:false,message:'',synced:{},detailRows:{},seq:0,syncing:false,management:[],managementError:'',budgets:[]};
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 function n(v){v=Number(v);return isFinite(v)?v:0}
@@ -30,6 +30,7 @@ function waitReady(){return new Promise(function(resolve,reject){var i=0;(functi
 
 async function fetchPack(){if(state.pack)return state.pack;await waitReady();var r=await db.rpc('get_finance_reporting_pack_v1',{p_brand:BRAND});if(r.error)throw r.error;state.pack=r.data||{periods:[],income:[],position:[],notes:[]};var ps=(state.pack.periods||[]).map(function(x){return periodKey(x.period_month)}).filter(Boolean);if(!state.period||ps.indexOf(state.period)<0)state.period=ps[ps.length-1]||'';return state.pack}
 async function fetchManagement(){
+ state.managementError='';
  await waitReady();
  var r=await db.rpc('get_owner_finance_management_monthly_v2',{p_brand:BRAND});
  var rpcRows=!r.error&&Array.isArray(r.data)?r.data:[];
@@ -40,15 +41,15 @@ async function fetchManagement(){
   db.from('owner_cashflow_monthly_v2').select('*').eq('brand_id',BRAND).order('month',{ascending:false}).limit(12)
  ]);
  var income=reads[0],cash=reads[1];
- if(income.error)throw income.error;
- if(cash.error)throw cash.error;
+ if(income.error)throw new Error('Laporan laba rugi tidak dapat dibaca: '+(income.error.message||income.error.code||'query error')+(r.error?' · RPC: '+(r.error.message||r.error.code):''));
+ if(cash.error)throw new Error('Arus kas tidak dapat dibaca: '+(cash.error.message||cash.error.code||'query error')+(r.error?' · RPC: '+(r.error.message||r.error.code):''));
  var byMonth={};
  rpcRows.forEach(function(x){var k=periodKey(x.month||x.period_month);if(k)byMonth[k]=Object.assign({},x,{month:k})});
  (income.data||[]).forEach(function(x){var k=periodKey(x.period_month);if(!k)return;byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{month:k,sales_revenue:n(x.revenue_sales),total_purchase_expense:n(x.total_purchase_expense),profit_after_tax:n(x.profit_after_tax)})});
  (cash.data||[]).forEach(function(x){var k=periodKey(x.month);if(!k)return;byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{month:k,known_cash_in:n(x.known_cash_in),known_cash_out:n(x.known_cash_out),net_known_cash_movement:n(x.net_known_cash_movement),cashflow_data_status:x.cashflow_data_status||'partial'})});
  state.management=Object.keys(byMonth).sort().reverse().slice(0,12).map(function(k){return byMonth[k]});
  var selected=state.management.find(function(x){return periodKey(x.month)===state.period});
- if(!selected)throw (r.error||new Error('Data untuk '+monthLabel(state.period)+' tidak ditemukan pada sumber laporan dan arus kas'));
+ if(!selected)throw new Error('Data '+monthLabel(state.period)+' tidak ditemukan. Bulan tersedia: '+state.management.map(function(x){return monthLabel(x.month)}).join(', ')+(r.error?' · RPC: '+(r.error.message||r.error.code):''));
  return state.management;
 }
 async function fetchBudgets(){await waitReady();var r=await db.from('budget_vs_actual').select('*').eq('brand_id',BRAND).order('period_start',{ascending:false}).limit(100);if(r.error)throw r.error;state.budgets=r.data||[];return state.budgets}
@@ -129,6 +130,7 @@ function alertMarkup(){var a=state.alerts||[];if(!a.length)return'';return '<div
 function renderOwnerDashboard(){
  var rows=state.management||[];
  var cur=rows.find(function(x){return periodKey(x.month)===state.period})||{};
+ var dataError=state.managementError;
  var prev=rows.filter(function(x){return periodKey(x.month)<state.period}).sort(function(a,b){return periodKey(b.month).localeCompare(periodKey(a.month))})[0]||{};
  var chartRows=rows.filter(function(x){return periodKey(x.month)<=state.period}).slice(0,6);
  var cashIn=n(cur.known_cash_in),cashOut=n(cur.known_cash_out),net=n(cur.net_known_cash_movement);
@@ -146,6 +148,7 @@ function renderOwnerDashboard(){
  }).join('');
  return '<section class="finmg-dashboard" data-finance-management="1">'+
  '<div class="finmg-dash-head"><div><span>OWNER CONTROL CENTER</span><h2>Kesehatan Keuangan</h2><p>Ringkasan keputusan untuk '+esc(monthLabel(state.period))+'.</p></div><span class="finmg-dash-status '+(cur.cashflow_data_status==='classified'?'ok':'warn')+'">'+esc(cur.cashflow_data_status==='classified'?'Cashflow terklasifikasi':'Cashflow sebagian')+'</span></div>'+
+ (dataError?'<div class="finmg-data-error" role="alert"><b>Data keuangan belum berhasil dimuat</b><br>'+esc(dataError)+'</div>':'')+
  '<div class="finmg-dash-kpis">'+
  '<div><span>Omzet</span><b>'+money(rev)+'</b><small>'+((change>=0?'▲ ':'▼ '))+Math.abs(change).toFixed(1)+'% vs sebelumnya</small></div>'+
  '<div><span>Laba / Rugi</span><b>'+money(profit)+'</b><small>Margin '+pct(margin)+'</small></div>'+
@@ -179,7 +182,7 @@ async function openDetail(kind){try{if(kind==='purchase_quality'){var pq=await d
 
 async function closePeriod(){var r=(state.detail&&state.detail.readiness)||{};if(!r.ready_to_close){alert('Periode belum siap ditutup: '+(r.blockers||'kontrol belum lengkap'));return}if(!window.confirm('Tutup periode '+monthLabel(state.period)+'? Transaksi pada periode tertutup akan dikunci oleh kontrol akuntansi.'))return;var x=await db.rpc('close_accounting_period',{p_period_id:r.accounting_period_id,p_note:'Ditutup dari tab Keuangan'});if(x.error){alert('Gagal menutup periode: '+x.error.message);return}if(window.__HASNARIA_DATA_SYNC)window.__HASNARIA_DATA_SYNC.notify('finance-closed');state.synced={};await refresh(true)}
 
-async function refresh(force){if(state.loading)return;state.seq++;var seq=state.seq;state.loading=true;state.message='';if(force){state.pack=null;state.detail=null;state.alerts=[];state.management=[];state.budgets=[]}render();try{await fetchPack();if(seq!==state.seq)return;state.loading=false;render();Promise.all([fetchDetail().catch(function(e){if(seq===state.seq)state.message='Laporan periode belum termuat: '+(e.message||e)}),fetchManagement().catch(function(){return[]}),fetchBudgets().catch(function(){return[]}),fetchAlerts().catch(function(){return[]})]).then(function(){if(seq===state.seq)render()})}catch(e){if(seq===state.seq){state.message='Gagal memuat laporan keuangan: '+(e.message||e);state.loading=false;render()}}}
+async function refresh(force){if(state.loading)return;state.seq++;var seq=state.seq;state.loading=true;state.message='';if(force){state.pack=null;state.detail=null;state.alerts=[];state.management=[];state.budgets=[]}render();try{await fetchPack();if(seq!==state.seq)return;state.loading=false;render();Promise.all([fetchDetail().catch(function(e){if(seq===state.seq)state.message='Laporan periode belum termuat: '+(e.message||e)}),fetchManagement().catch(function(e){state.managementError=String(e&&e.message||e||'Query keuangan gagal');console.error('[Hasnaria Finance Management]',e);return[]}),fetchBudgets().catch(function(){return[]}),fetchAlerts().catch(function(){return[]})]).then(function(){if(seq===state.seq)render()})}catch(e){if(seq===state.seq){state.message='Gagal memuat laporan keuangan: '+(e.message||e);state.loading=false;render()}}}
 
 function canSyncReport(){var h=getHost(),c=window.__HASNARIA_CONTEXT,s=window.__HASNARIA_DATA_SYNC,modal=['finV6Modal','finP4Modal','finP4ActionModal','finP5Modal','finP5Reopen'].some(function(id){return!!document.getElementById(id)});return!!(h&&!h.classList.contains('hidden')&&c&&c.role==='owner'&&h.querySelector('[data-finance-v6="1"]')&&!modal&&s&&s.canRefresh(h,'#financeV6Period'))}
 async function syncReport(){
