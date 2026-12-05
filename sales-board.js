@@ -4,11 +4,11 @@
   if(window.__HASNARIA_SALES_BOARD_LOADER_V47)return;
   window.__HASNARIA_SALES_BOARD_LOADER_V47=true;
   var PARTS = [
-    '/sales-board.part0.js?v=41',
-    '/sales-board.part1.js?v=41',
-    '/sales-board.part2.js?v=41',
-    '/sales-board.part3.js?v=41',
-    '/sales-board.part4.js?v=41'
+    '/sales-board.part0.js?v=42',
+    '/sales-board.part1.js?v=42',
+    '/sales-board.part2.js?v=42',
+    '/sales-board.part3.js?v=42',
+    '/sales-board.part4.js?v=42'
   ];
   function showError(msg) {
     var host=document.getElementById('sales');
