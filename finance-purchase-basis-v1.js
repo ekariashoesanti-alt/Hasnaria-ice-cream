@@ -5,7 +5,7 @@ window.__HASNARIA_FINANCE_PURCHASE_BASIS_V3=true;
 window.__HASNARIA_FINANCE_PURCHASE_BASIS_V2=true;
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
-var db=null,pack=null,observer=null,timer=0,patching=false,loading=false,loadedPeriod='',requestSeq=0,syncing=false,lastReport=null,lastReportMarkup='';
+var db=null,pack=null,observer=null,timer=0,patching=false,loading=false,loadedPeriod='',requestSeq=0,syncing=false,lastReport=null,lastReportMarkup='',reportPage=1;
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 function n(v){v=Number(v);return isFinite(v)?v:0}
@@ -34,18 +34,31 @@ function patchNotesCards(report){
   Array.prototype.forEach.call(report.querySelectorAll('.fsv2-note'),function(note){if(/HPP|coverage/i.test(note.textContent||'')){note.classList.remove('warn');note.textContent='Model aktif tidak menggunakan HPP. Nilai Pembelian menjadi beban; kuantitas stockable tetap masuk Stok.'}})
 }
 function renderIncome(report){
-  if(!pack)return;var c=pack.current||{},p=pack.previous||{},ctl=pack.purchase_control_current||{},match=ctl.finance_link_status==='MATCH',stockOk=ctl.stock_link_status==='OK';
-  var curRev=n(c.revenue_sales)+n(c.other_income),prevRev=n(p.revenue_sales)+n(p.other_income);
+  if(!pack)return;
+  var c=pack.current||{},p=pack.previous||{},ctl=pack.purchase_control_current||{};
+  var match=ctl.finance_link_status==='MATCH';
+  var rows=[
+    row('Pendapatan Penjualan',c.revenue_sales,p.revenue_sales),
+    row('Pendapatan Lain-lain',c.other_income,p.other_income),
+    row('Jumlah Pendapatan',n(c.revenue_sales)+n(c.other_income),n(p.revenue_sales)+n(p.other_income),'sub'),
+    row('Beban Administrasi',c.admin_expense,p.admin_expense,'',true),
+    row('Beban Pemeliharaan',c.maintenance_expense,p.maintenance_expense,'',true),
+    row('Beban Bahan Baku',c.raw_material_expense,p.raw_material_expense,'',true),
+    row('Beban Kepegawaian',c.personnel_expense,p.personnel_expense,'',true)
+  ];
+  if(n(c.other_purchase_expense)||n(p.other_purchase_expense))rows.push(row('Beban Pembelian Lain',c.other_purchase_expense,p.other_purchase_expense,'',true));
+  rows.push(row('Total Beban Pembelian',c.total_purchase_expense,p.total_purchase_expense,'sub',true));
+  if(n(c.other_operating_expense)||n(p.other_operating_expense))rows.push(row('Beban Operasional Non-Pembelian',c.other_operating_expense,p.other_operating_expense,'',true));
+  rows.push(row('Beban Keuangan',c.finance_expense,p.finance_expense,'',true));
+  rows.push(row('Laba (Rugi) Sebelum Pajak',c.profit_before_tax,p.profit_before_tax,'sub'));
+  rows.push(row('Beban Pajak Penghasilan',c.tax_expense,p.tax_expense,'',true));
+  rows.push(row('Laba (Rugi) Setelah Pajak',c.profit_after_tax,p.profit_after_tax,'total'));
+  var size=8,total=Math.max(1,Math.ceil(rows.length/size));
+  reportPage=Math.max(1,Math.min(total,reportPage));
+  var start=(reportPage-1)*size,visible=rows.slice(start,start+size);
+  var pagination=total>1?'<nav class="finv7-report-pagination" aria-label="Halaman rincian laba rugi"><span>Baris '+(start+1)+'–'+(start+visible.length)+' dari '+rows.length+'</span><div><button type="button" data-finmg-page="'+Math.max(1,reportPage-1)+'" '+(reportPage<=1?'disabled':'')+'>‹ Sebelumnya</button><b>Halaman '+reportPage+' / '+total+'</b><button type="button" data-finmg-page="'+Math.min(total,reportPage+1)+'" '+(reportPage>=total?'disabled':'')+'>Berikutnya ›</button></div></nav>':'';
   var html='<div class="fsv2-report-title"><div><small>HASNARIA TERRACE · LAPORAN MANAJEMEN</small><h2>Laba Rugi</h2><p>'+esc(monthLabel(pack.period))+' · komparatif '+esc(monthLabel(pack.previous_period))+'</p></div><span class="fsv2-badge '+(match?'':'warn')+'">Basis Pembelian · Jurnal</span></div>'+
-    '<div class="fsv2-kpis"><div class="fsv2-kpi"><span>Pendapatan</span><strong>'+esc(money(curRev))+'</strong></div><div class="fsv2-kpi"><span>Total Beban Pembelian</span><strong>'+esc(money(c.total_purchase_expense))+'</strong></div><div class="fsv2-kpi"><span>Laba / Rugi Bersih</span><strong>'+esc(money(c.profit_after_tax))+'</strong></div><div class="fsv2-kpi"><span>Relasi Purchase → Finance</span><strong>'+(match?'MATCH':'CHECK')+'</strong></div></div>'+
-    '<div class="fsv2-pl"><div class="finv7-compare-head"><span>Akun</span><span>'+esc(monthLabel(pack.period))+'</span><span>'+esc(monthLabel(pack.previous_period))+'</span></div>'+
-      row('Pendapatan Penjualan',c.revenue_sales,p.revenue_sales)+row('Pendapatan Lain-lain',c.other_income,p.other_income)+row('Jumlah Pendapatan',curRev,prevRev,'sub')+
-      row('Beban Administrasi',c.admin_expense,p.admin_expense,'',true)+row('Beban Pemeliharaan',c.maintenance_expense,p.maintenance_expense,'',true)+row('Beban Bahan Baku',c.raw_material_expense,p.raw_material_expense,'',true)+row('Beban Kepegawaian',c.personnel_expense,p.personnel_expense,'',true)+
-      (n(c.other_purchase_expense)||n(p.other_purchase_expense)?row('Beban Pembelian Lain',c.other_purchase_expense,p.other_purchase_expense,'',true):'')+
-      row('Total Beban Pembelian',c.total_purchase_expense,p.total_purchase_expense,'sub',true)+
-      (n(c.other_operating_expense)||n(p.other_operating_expense)?row('Beban Operasional Non-Pembelian',c.other_operating_expense,p.other_operating_expense,'',true):'')+
-      row('Beban Keuangan',c.finance_expense,p.finance_expense,'',true)+row('Laba (Rugi) Sebelum Pajak',c.profit_before_tax,p.profit_before_tax,'sub')+row('Beban Pajak Penghasilan',c.tax_expense,p.tax_expense,'',true)+row('Laba (Rugi) Setelah Pajak',c.profit_after_tax,p.profit_after_tax,'total')+
-    '</div>'+
+    '<div class="fsv2-pl"><div class="finv7-compare-head"><span>Akun</span><span>'+esc(monthLabel(pack.period))+'</span><span>'+esc(monthLabel(pack.previous_period))+'</span></div>'+visible.join('')+pagination+'</div>'+
     '<div class="finmg-note">Konsep aktif: nilai Pembelian dibebankan sekali melalui jurnal double-entry; kuantitas barang tetap dikelola di Stok. HPP tidak digunakan.</div>'+
     (n(ctl.provisional_journal_rows)>0?'<div class="finmg-note warn"><b>'+n(ctl.provisional_journal_rows).toLocaleString('id-ID')+' transaksi</b> belum memiliki sumber pembayaran final. Nilai beban tetap tercatat, tetapi akun lawan sementara harus direkonsiliasi sebelum tutup buku.</div>':'')+
     (!match?'<div class="finmg-note bad">Nilai Pembelian dan jurnal belum sama. Tutup buku tidak boleh dilakukan sampai delta menjadi Rp0.</div>':'');
@@ -74,8 +87,8 @@ function boot(){
   db=window.__HASNARIA_DB||null;var tries=0;
   (function wait(){db=db||window.__HASNARIA_DB||null;var h=document.getElementById('ops');if(db&&h&&isOwner()){
     ensureCss();observer=new MutationObserver(function(){if(!patching&&root())schedule(false)});observer.observe(h,{childList:true,subtree:true});
-    document.addEventListener('change',function(e){if(e.target&&e.target.id==='financeV6Period'){requestSeq++;pack=null;loadedPeriod='';schedule(true)}},true);
-    document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-tab="ops"],[data-fin-view]'):null;if(t)setTimeout(function(){schedule(false)},120)},true);
+    document.addEventListener('change',function(e){if(e.target&&e.target.id==='financeV6Period'){requestSeq++;pack=null;loadedPeriod='';reportPage=1;schedule(true)}},true);
+    document.addEventListener('click',function(e){var page=e.target&&e.target.closest?e.target.closest('[data-finmg-page]'):null;if(page){reportPage=Number(page.getAttribute('data-finmg-page'))||1;var r=root(),report=r&&r.querySelector('.fsv2-report');if(report&&incomeActive(r)&&pack)renderIncome(report);return}var t=e.target&&e.target.closest?e.target.closest('[data-tab="ops"],[data-fin-view]'):null;if(t){if(t.hasAttribute('data-fin-view')&&t.getAttribute('data-fin-view')==='income')reportPage=1;setTimeout(function(){schedule(false)},120)}},true);
     window.addEventListener('hasnaria:finance-rebuilt',function(){requestSeq++;pack=null;loadedPeriod='';schedule(true)});
     document.addEventListener('hasnaria:purchase-imported',function(){requestSeq++;pack=null;loadedPeriod='';schedule(true)},true);
     schedule(true);return
