@@ -32,8 +32,9 @@ async function fetchPack(){if(state.pack)return state.pack;await waitReady();var
 async function fetchManagement(){
  await waitReady();
  var r=await db.rpc('get_owner_finance_management_monthly_v2',{p_brand:BRAND});
- if(!r.error&&Array.isArray(r.data)&&r.data.length){state.management=r.data.slice(0,12);return state.management}
- // Fallback uses the same canonical monthly finance and cashflow sources, not hard-coded KPI values.
+ var rpcRows=!r.error&&Array.isArray(r.data)?r.data:[];
+ // Always reconcile the selected month against canonical reporting views. A non-empty RPC
+ // response for other months must never be mistaken for data for the selected month.
  var reads=await Promise.all([
   db.from('finance_income_statement_purchase_basis_v1').select('*').eq('brand_id',BRAND).order('period_month',{ascending:false}).limit(12),
   db.from('owner_cashflow_monthly_v2').select('*').eq('brand_id',BRAND).order('month',{ascending:false}).limit(12)
@@ -42,10 +43,12 @@ async function fetchManagement(){
  if(income.error)throw income.error;
  if(cash.error)throw cash.error;
  var byMonth={};
+ rpcRows.forEach(function(x){var k=periodKey(x.month||x.period_month);if(k)byMonth[k]=Object.assign({},x,{month:k})});
  (income.data||[]).forEach(function(x){var k=periodKey(x.period_month);if(!k)return;byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{month:k,sales_revenue:n(x.revenue_sales),total_purchase_expense:n(x.total_purchase_expense),profit_after_tax:n(x.profit_after_tax)})});
  (cash.data||[]).forEach(function(x){var k=periodKey(x.month);if(!k)return;byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{month:k,known_cash_in:n(x.known_cash_in),known_cash_out:n(x.known_cash_out),net_known_cash_movement:n(x.net_known_cash_movement),cashflow_data_status:x.cashflow_data_status||'partial'})});
  state.management=Object.keys(byMonth).sort().reverse().slice(0,12).map(function(k){return byMonth[k]});
- if(!state.management.length)throw (r.error||new Error('Sumber data keuangan bulanan tidak mengembalikan baris'));
+ var selected=state.management.find(function(x){return periodKey(x.month)===state.period});
+ if(!selected)throw (r.error||new Error('Data untuk '+monthLabel(state.period)+' tidak ditemukan pada sumber laporan dan arus kas'));
  return state.management;
 }
 async function fetchBudgets(){await waitReady();var r=await db.from('budget_vs_actual').select('*').eq('brand_id',BRAND).order('period_start',{ascending:false}).limit(100);if(r.error)throw r.error;state.budgets=r.data||[];return state.budgets}
