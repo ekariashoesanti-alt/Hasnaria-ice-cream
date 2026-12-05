@@ -120,7 +120,7 @@ test('UI is lazy Owner-only, GET-only and not allowed to mutate ledger',()=>{
   assert.match(stock,/sales_product_report_lines\?/);
   assert.match(stock,/inventory_recipe_components\?/);
   assert.match(stock,/source_row_count/);
-  assert.match(stock,/lebih dari satu batch SKU|Lebih dari satu batch SKU/);
+  assert.match(stock,/monthBatches\.slice\(\)\.sort/,'Newest eligible batch replaces older snapshots without aggregation');
   assert.match(stock,/stock-sku-simulation-v1\.js/);
   assert.doesNotMatch(pure,/fetch\(|XMLHttpRequest|(?:supabase|db)\.from\(|method:\s*['"](?:POST|PATCH|DELETE)/);
 });
