@@ -29,9 +29,9 @@ begin
       sum(amount) filter(where raw_data->>'cost_type'='investment')::numeric(18,2) operational_investment_total,
       count(*) filter(where coalesce(raw_data->>'cost_type','')<>'investment')::bigint operational_expense_rows,
       sum(amount) filter(where raw_data->>'category_label' in ('Administrasi','Internet','Sewa','Promosi','Utilitas','Lainnya'))::numeric(18,2) mapped_admin_expense,
-      sum(amount) filter(where raw_data->>'category_label'='Konsumsi Karyawan')::numeric(18,2) mapped_maintenance_expense,
+      0::numeric(18,2) mapped_maintenance_expense,
       sum(amount) filter(where raw_data->>'category_label'='Bahan Baku')::numeric(18,2) mapped_raw_material_expense,
-      sum(amount) filter(where raw_data->>'category_label'='Karyawan')::numeric(18,2) mapped_personnel_expense
+      sum(amount) filter(where raw_data->>'category_label' in ('Karyawan','Konsumsi Karyawan'))::numeric(18,2) mapped_personnel_expense
     from public.offline_ops_history
     where brand_id=p_brand and source_period in (v_period,v_prev) and raw_data->>'approved_reconciliation'='true'
     group by brand_id,source_period
