@@ -172,7 +172,7 @@ function harness(file, handlerName) {
   ];
   for (const [file, handlerName, table, change] of modules) {
     if (file === 'finance-accuracy-v6.js') {
-      assert.match(fs.readFileSync(path.join(__dirname, '..', 'owner-finance-stock-v3.js'), 'utf8'), /finance-accuracy-v6\.js\?v=13/, 'finance loader cache-busts the current report runtime');
+      assert.match(fs.readFileSync(path.join(__dirname, '..', 'owner-finance-stock-v3.js'), 'utf8'), /finance-accuracy-v6\.js\?v=15/, 'finance loader cache-busts the current report runtime');
     }
     const h = harness(file, handlerName); await h.start();
     if (file === 'finance-accuracy-v6.js') {
