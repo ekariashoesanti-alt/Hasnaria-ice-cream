@@ -261,30 +261,49 @@ v class="sb-period">' +
           STATE.error = '';
           STATE.msg = '';
           if(reportFlag && STATE.selectedUploadType==='product'){
+            var productFile=flist[0],service=window.__HASNARIA_PRODUCT_REPORT_V1;
+            STATE.reportChoiceOpen=false;STATE.showReportPreview=false;
+            STATE.importStatus={type:'progress',message:'Membaca file rekap produk',detail:productFile.name,percent:8};
+            draw();
             try{
               if(flist.length!==1)throw new Error('Rekap Produk harus satu file Excel per bulan.');
-              if(!window.__HASNARIA_PRODUCT_REPORT_V1)throw new Error('Pembaca rekap belum siap. Refresh halaman.');
-              STATE.reportPreview=window.__HASNARIA_PRODUCT_REPORT_V1.parseMatrix(await getFileMatrix(flist[0]));
-              STATE.reportReconciliation=null;STATE.reportReconcileError='';
-              STATE.reportSaveResult=null;STATE.reportSaveError='';
-              STATE.stagedFileType=window.__HASNARIA_PRODUCT_REPORT_V1.isTokyoProduction(SB)
-                ? 'Rekap SKU bulanan — review Owner'
-                : 'Rekap SKU bulanan — staging UAT';
-              STATE.stagedFileRows=STATE.reportPreview.source_row_count;
-              STATE.reportChoiceOpen=false;
-              // XLSX reading left a progress modal at 15%; show the parsed
-              // SKU summary immediately rather than leaving the upload blocked.
-              STATE.showReportPreview=true;
+              if(!service)throw new Error('Pembaca rekap belum siap. Refresh halaman.');
+              var matrix=await getFileMatrix(productFile);
+              STATE.importStatus={type:'progress',message:'Memvalidasi data di backend',detail:'Memeriksa periode, SKU, kuantitas dan nilai penjualan…',percent:22};draw();
+              var parsed=service.parseMatrix(matrix);
+              var targetProd=service.isTokyoProduction(SB);
+              STATE.importStatus={type:'progress',message:'Menyimpan rekap produk',detail:'Mengirim data ke database '+(targetProd?'Tokyo · review Owner':'Singapore · staging UAT')+'…',percent:38};draw();
+              var token=await getTok();
+              if(!token)throw new Error('Sesi Owner tidak tersedia. Silakan login ulang.');
+              var outlet=targetProd
+                ? await service.resolveProductionOutlet(BRAND,token,KEY)
+                : await service.resolveSingaporeOutlet(BRAND,token,KEY);
+              var result=await service.stagePreview(productFile,matrix,{
+                singaporeUatApproved:!targetProd,tokyoReviewApproved:targetProd,reviewOnly:targetProd,
+                enableWrite:true,confirmed:true,brandId:BRAND,outletId:outlet.id,
+                supabaseUrl:SB,publishableKey:KEY,getAccessToken:async function(){return token;},
+                onProgress:function(percent,message){
+                  STATE.importStatus={type:'progress',message:message||'Mengunggah rekap produk',
+                    detail:'Jangan tutup halaman selama proses berlangsung.',percent:Math.max(38,Math.min(94,percent))};
+                  draw();
+                }
+              });
+              if(!result||!result.receipt||!result.receipt.batch_id)throw new Error('Tanda terima database tidak lengkap');
+              STATE.reportPreview=null;STATE.reportReconciliation=null;STATE.reportSaveError='';
+              STATE.reportSaveResult={status:result.receipt.status||result.status,batch_id:result.receipt.batch_id};
+              STATE.stagedFileType='Rekap SKU bulanan — tersimpan untuk review';
+              STATE.stagedFileRows=parsed.source_row_count;
+              STATE.importStatus={type:'success',message:'Rekap produk berhasil disimpan',
+                detail:'Batch '+result.receipt.batch_id+' · '+parsed.period_month+' · '+parsed.source_row_count+' baris. Belum mengubah omzet resmi atau stok.'};
+              STATE.msg='Rekap produk tersimpan untuk review Owner.';
             }catch(e){
-              STATE.error='Rekap Produk ditolak: '+(e&&e.message?e.message:e);
-              STATE.reportPreview=null;STATE.stagedFiles=[];STATE.stagedFileType='';
-              STATE.showReportPreview=false;
-              STATE.reportChoiceOpen=false;
+              STATE.importStatus={type:'error',message:'Rekap produk belum berhasil disimpan',
+                detail:(e&&e.message?e.message:String(e))+' File sumber tetap dipertahankan. Periksa status batch sebelum mencoba ulang.'};
             }finally{
-              // Read/parse is done (success OR failure). No DB write has begun.
-              // Never keep the blocking import-status overlay on top of the UI.
-              STATE.importStatus=null;
               STATE.importProgress='';
+              STATE.stagedFiles=[];
+              STATE.selectedUploadType=null;
+              if(fileInput)fileInput.value='';
             }
             draw();return;
           }
