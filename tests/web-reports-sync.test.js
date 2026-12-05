@@ -157,6 +157,10 @@ function harness(file, handlerName) {
 }
 
 (async () => {
+  const purchaseBasisSource = fs.readFileSync(path.join(__dirname, '..', 'finance-purchase-basis-v1.js'), 'utf8');
+  assert.doesNotMatch(purchaseBasisSource, /class="fsv2-kpis"/, 'purchase-basis report does not duplicate the Control Finance KPIs');
+  assert.match(purchaseBasisSource, /data-finmg-page/, 'purchase-basis report exposes working pagination controls');
+  assert.match(purchaseBasisSource, /reportPage=1/, 'purchase-basis pagination resets when the selected period changes');
   const modules = [
     ['finance-accuracy-v6.js', 'owner-finance-report', 'get_finance_period_pack_v1', x => x.income_current.revenue_sales = 90],
     ['finance-purchase-basis-v1.js', 'owner-finance-management', 'get_finance_management_period_v1', x => x.current.revenue_sales = 90],
