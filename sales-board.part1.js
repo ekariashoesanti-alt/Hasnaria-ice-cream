@@ -204,10 +204,10 @@ ice && STATE.slice.type === 'day' && STATE.slice.id === x.key;
         authorityAudit+sourceBreakdown+scopeAudit+priceAudit+cfdAudit;
     }
     var auditError=STATE.reportReconcileError?'<div class="sb-fmt-box"><b>Rekonsiliasi gagal</b><p>'+esc(STATE.reportReconcileError)+'</p></div>':'';
-    var saveResult=STATE.reportSaveResult?'<div class="sb-fmt-box"><b>✅ Tersimpan untuk review Singapore</b>'+
-      '<p>Status: '+esc(STATE.reportSaveResult.status||'under_review')+'</p>'+
+    var saveResult=STATE.reportSaveResult?'<div class="sb-fmt-box"><b>✅ Rekap berhasil tersimpan — '+(targetProd?'Tokyo Production · Review Owner':'Singapore UAT · Review')+'</b>'+
+      '<p>Status database: <b>'+esc(STATE.reportSaveResult.status||'under_review')+'</b> · '+Number(t.quantity||0).toLocaleString('id-ID')+' unit · '+money(t.sales)+'</p>'+
       '<p>Batch ID: '+esc(STATE.reportSaveResult.batch_id||'')+'</p>'+
-      '<p>Tidak mengubah omzet resmi atau ledger stok.</p></div>':'';
+      '<p>Data sudah tersimpan dan tombol simpan disembunyikan untuk mencegah duplikasi. Belum menjadi omzet resmi dan belum mengubah stok.</p></div>':'';
     var saveError=STATE.reportSaveError?'<div class="sb-fmt-box"><b>⚠️ Simpan staging ditolak</b><p>'+esc(STATE.reportSaveError)+'</p></div>':'';
 
     return '<div class="sb-modal-overlay" id="sbReportPreviewOverlay">' +
