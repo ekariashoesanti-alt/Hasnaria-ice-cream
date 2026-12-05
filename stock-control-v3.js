@@ -2088,7 +2088,7 @@
     if(skuSimEnginePromise)return skuSimEnginePromise;
     skuSimEnginePromise=new Promise(function(resolve,reject){
       var el=document.createElement('script');
-      el.src='/stock-sku-simulation-v1.js?v=1';
+      el.src='/stock-sku-simulation-v1.js?v=2';
       el.async=true;
       el.onload=function(){
         if(window.__HASNARIA_STOCK_SKU_SIM_V1)resolve(window.__HASNARIA_STOCK_SKU_SIM_V1);
