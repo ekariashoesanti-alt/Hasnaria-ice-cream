@@ -29,7 +29,25 @@ function ensureRoot(){var h=getHost();if(!h||h.classList.contains('hidden'))retu
 function waitReady(){return new Promise(function(resolve,reject){var i=0;(function tick(){db=db||window.__HASNARIA_DB;var c=window.__HASNARIA_CONTEXT;if(db&&c&&c.role==='owner')return resolve(db);if(i++>60)return reject(new Error('Database / sesi Owner belum siap'));setTimeout(tick,100)})()})}
 
 async function fetchPack(){if(state.pack)return state.pack;await waitReady();var r=await db.rpc('get_finance_reporting_pack_v1',{p_brand:BRAND});if(r.error)throw r.error;state.pack=r.data||{periods:[],income:[],position:[],notes:[]};var ps=(state.pack.periods||[]).map(function(x){return periodKey(x.period_month)}).filter(Boolean);if(!state.period||ps.indexOf(state.period)<0)state.period=ps[ps.length-1]||'';return state.pack}
-async function fetchManagement(){await waitReady();var r=await db.rpc('get_owner_finance_management_monthly_v2',{p_brand:BRAND});if(r.error)throw r.error;state.management=(r.data||[]).slice(0,12);return state.management}
+async function fetchManagement(){
+ await waitReady();
+ var r=await db.rpc('get_owner_finance_management_monthly_v2',{p_brand:BRAND});
+ if(!r.error&&Array.isArray(r.data)&&r.data.length){state.management=r.data.slice(0,12);return state.management}
+ // Fallback uses the same canonical monthly finance and cashflow sources, not hard-coded KPI values.
+ var reads=await Promise.all([
+  db.from('finance_income_statement_purchase_basis_v1').select('*').eq('brand_id',BRAND).order('period_month',{ascending:false}).limit(12),
+  db.from('owner_cashflow_monthly_v2').select('*').eq('brand_id',BRAND).order('month',{ascending:false}).limit(12)
+ ]);
+ var income=reads[0],cash=reads[1];
+ if(income.error)throw income.error;
+ if(cash.error)throw cash.error;
+ var byMonth={};
+ (income.data||[]).forEach(function(x){var k=periodKey(x.period_month);if(!k)return;byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{month:k,sales_revenue:n(x.revenue_sales),total_purchase_expense:n(x.total_purchase_expense),profit_after_tax:n(x.profit_after_tax)})});
+ (cash.data||[]).forEach(function(x){var k=periodKey(x.month);if(!k)return;byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{month:k,known_cash_in:n(x.known_cash_in),known_cash_out:n(x.known_cash_out),net_known_cash_movement:n(x.net_known_cash_movement),cashflow_data_status:x.cashflow_data_status||'partial'})});
+ state.management=Object.keys(byMonth).sort().reverse().slice(0,12).map(function(k){return byMonth[k]});
+ if(!state.management.length)throw (r.error||new Error('Sumber data keuangan bulanan tidak mengembalikan baris'));
+ return state.management;
+}
 async function fetchBudgets(){await waitReady();var r=await db.from('budget_vs_actual').select('*').eq('brand_id',BRAND).order('period_start',{ascending:false}).limit(100);if(r.error)throw r.error;state.budgets=r.data||[];return state.budgets}
 async function fetchAlerts(){if(state.alerts&&state.alerts.length)return state.alerts;await waitReady();var r=await db.from('ui_finance_alerts').select('*').order('sort_order',{ascending:true});if(r.error)throw r.error;state.alerts=r.data||[];return state.alerts}
 async function requestPeriodPack(period){if(detailRequests[period])return detailRequests[period];detailRequests[period]=(async function(){await waitReady();var r=await db.rpc('get_finance_period_pack_v1',{p_brand:BRAND,p_period:period});if(r.error&&(/statement timeout|canceling statement|57014/i.test(String(r.error.message||r.error.code||r.error)))){await new Promise(function(resolve){setTimeout(resolve,350)});r=await db.rpc('get_finance_period_pack_v1',{p_brand:BRAND,p_period:period})}if(r.error)throw r.error;return r.data||null})().finally(function(){delete detailRequests[period]});return detailRequests[period]}
@@ -107,14 +125,15 @@ function renderNotes(d){var x=(d&&d.notes)||{},r=(d&&d.readiness)||{};return '<d
 function alertMarkup(){var a=state.alerts||[];if(!a.length)return'';return '<div class="finv7-blocker"><b>⚠ Data keuangan yang perlu dilengkapi ('+a.length+')</b><br>'+a.map(function(x){return '<span><b>'+esc(x.title)+'</b> — '+esc(x.message)+'</span>'}).join('<br>')+'<br><span class="finv7-muted">Data yang tersedia tetap dipakai. Item kosong tidak diisi dengan asumsi dan akan hilang dari notifikasi setelah dilengkapi.</span></div>'}
 function renderOwnerDashboard(){
  var rows=state.management||[];
- var cur=rows.find(function(x){return periodKey(x.month)===state.period})||rows[0]||{};
- var prev=rows.find(function(x){return periodKey(x.month)!==state.period})||{};
+ var cur=rows.find(function(x){return periodKey(x.month)===state.period})||{};
+ var prev=rows.filter(function(x){return periodKey(x.month)<state.period}).sort(function(a,b){return periodKey(b.month).localeCompare(periodKey(a.month))})[0]||{};
+ var chartRows=rows.filter(function(x){return periodKey(x.month)<=state.period}).slice(0,6);
  var cashIn=n(cur.known_cash_in),cashOut=n(cur.known_cash_out),net=n(cur.net_known_cash_movement);
  var rev=n(cur.sales_revenue),expense=n(cur.total_purchase_expense),profit=n(cur.profit_after_tax),margin=rev?profit/rev*100:0;
  var bs=(state.budgets||[]).filter(function(x){return periodKey(x.period_start)===state.period});
  var change=prev.sales_revenue?((rev-prev.sales_revenue)/prev.sales_revenue*100):0;
- var maxNet=Math.max.apply(null,rows.slice(0,6).map(function(x){return Math.abs(n(x.net_known_cash_movement))}))||1;
- var cashRows=rows.slice(0,6).map(function(x){
+ var maxNet=Math.max.apply(null,chartRows.map(function(x){return Math.abs(n(x.net_known_cash_movement))}))||1;
+ var cashRows=chartRows.map(function(x){
    var nn=n(x.net_known_cash_movement),w=Math.min(100,Math.abs(nn)/maxNet*100);
    return '<div><span>'+esc(monthLabel(x.month))+'</span><svg class="finmg-cash-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="'+w.toFixed(2)+'" height="8" rx="4"></rect></svg><strong class="'+(nn<0?'neg':'')+'">'+money(nn)+'</strong></div>';
  }).join('');
