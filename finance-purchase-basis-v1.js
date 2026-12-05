@@ -52,13 +52,15 @@ function renderIncome(report){
   rows.push(row('Laba (Rugi) Sebelum Pajak',c.profit_before_tax,p.profit_before_tax,'sub'));
   rows.push(row('Beban Pajak Penghasilan',c.tax_expense,p.tax_expense,'',true));
   rows.push(row('Laba (Rugi) Setelah Pajak',c.profit_after_tax,p.profit_after_tax,'total'));
-  var size=8,total=Math.max(1,Math.ceil(rows.length/size));
+  var firstPageSize=9,otherPageSize=8;
+  var total=Math.max(1,rows.length<=firstPageSize?1:1+Math.ceil((rows.length-firstPageSize)/otherPageSize));
   reportPage=Math.max(1,Math.min(total,reportPage));
-  var start=(reportPage-1)*size,visible=rows.slice(start,start+size);
+  var start=reportPage===1?0:firstPageSize+(reportPage-2)*otherPageSize;
+  var visible=rows.slice(start,start+(reportPage===1?firstPageSize:otherPageSize));
   var pagination=total>1?'<nav class="finv7-report-pagination" aria-label="Halaman rincian laba rugi"><span>Baris '+(start+1)+'–'+(start+visible.length)+' dari '+rows.length+'</span><div><button type="button" data-finmg-page="'+Math.max(1,reportPage-1)+'" '+(reportPage<=1?'disabled':'')+'>‹ Sebelumnya</button><b>Halaman '+reportPage+' / '+total+'</b><button type="button" data-finmg-page="'+Math.min(total,reportPage+1)+'" '+(reportPage>=total?'disabled':'')+'>Berikutnya ›</button></div></nav>':'';
   var html='<div class="fsv2-report-title"><div><small>HASNARIA TERRACE · LAPORAN MANAJEMEN</small><h2>Laba Rugi</h2><p>'+esc(monthLabel(pack.period))+' · komparatif '+esc(monthLabel(pack.previous_period))+'</p></div><span class="fsv2-badge '+(match?'':'warn')+'">Basis Pembelian · Jurnal</span></div>'+
     '<div class="fsv2-pl"><div class="finv7-compare-head"><span>Akun</span><span>'+esc(monthLabel(pack.period))+'</span><span>'+esc(monthLabel(pack.previous_period))+'</span></div>'+visible.join('')+pagination+'</div>'+
-    '<div class="finmg-note">Konsep aktif: nilai Pembelian dibebankan sekali melalui jurnal double-entry; kuantitas barang tetap dikelola di Stok. HPP tidak digunakan.</div>'+
+
     (n(ctl.provisional_journal_rows)>0?'<div class="finmg-note warn"><b>'+n(ctl.provisional_journal_rows).toLocaleString('id-ID')+' transaksi</b> belum memiliki sumber pembayaran final. Nilai beban tetap tercatat, tetapi akun lawan sementara harus direkonsiliasi sebelum tutup buku.</div>':'')+
     (!match?'<div class="finmg-note bad">Nilai Pembelian dan jurnal belum sama. Tutup buku tidak boleh dilakukan sampai delta menjadi Rp0.</div>':'');
   if(lastReport!==report||lastReportMarkup!==html){report.innerHTML=html;lastReport=report;lastReportMarkup=html}
