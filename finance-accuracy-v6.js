@@ -50,14 +50,18 @@ function finalCell(v,ready){return ready?valueCell(v,true):'<strong class="finv7
 function row(label,cur,prev,cls){return'<div class="finv7-row '+(cls||'')+'"><span>'+esc(label)+'</span>'+cur+prev+'</div>'}
 
 function paginateReportRows(items,view,pageSize){
- var all=items||[],size=pageSize||8,total=Math.max(1,Math.ceil(all.length/size)),page=Math.max(1,Math.min(total,Number(state.reportPage)||1));
- // Keep a section heading with at least one account row on the same page.
- if(page<total&&all[page*size-1]&&all[page*size-1].section)page=Math.min(total,page+1);
+ var all=items||[],size=pageSize||8,chunks=[],chunk=[];
+ all.forEach(function(item){
+  if(chunk.length>=size||(item&&item.section&&chunk.length===size-1)){chunks.push(chunk);chunk=[]}
+  chunk.push(item);
+ });
+ if(chunk.length)chunks.push(chunk);
+ if(!chunks.length)chunks=[[]];
+ var total=chunks.length,page=Math.max(1,Math.min(total,Number(state.reportPage)||1));
  state.reportPage=page;
- var start=(page-1)*size,end=Math.min(all.length,start+size),visible=all.slice(start,end);
- if(visible.length&&visible[0].section===undefined&&start>0&&all[start-1]&&all[start-1].section){visible.unshift({section:all[start-1].section,continued:true})}
- var html=visible.map(function(x){return x&&x.section?'<div class="finv7-section">'+esc(x.section)+(x.continued?' · lanjutan':'')+'</div>':(typeof x==='string'?x:x.html||'')}).join('');
- var nav=total>1?'<nav class="finv7-report-pagination" aria-label="Halaman rincian laporan"><span>Baris '+(start+1)+'–'+end+' dari '+all.length+'</span><div><button type="button" data-fin-report-page="'+Math.max(1,page-1)+'" '+(page<=1?'disabled':'')+'>‹ Sebelumnya</button><b>Halaman '+page+' / '+total+'</b><button type="button" data-fin-report-page="'+Math.min(total,page+1)+'" '+(page>=total?'disabled':'')+'>Berikutnya ›</button></div></nav>':'';
+ var visible=chunks[page-1]||[],html=visible.map(function(x){return x&&x.section?'<div class="finv7-section">'+esc(x.section)+'</div>':(typeof x==='string'?x:x.html||'')}).join('');
+ var start=chunks.slice(0,page-1).reduce(function(sum,x){return sum+x.length},0),end=start+visible.length;
+ var nav=total>1?'<nav class="finv7-report-pagination" aria-label="Halaman rincian laporan"><span>Item '+(start+1)+'–'+end+' dari '+all.length+'</span><div><button type="button" data-fin-report-page="'+Math.max(1,page-1)+'" '+(page<=1?'disabled':'')+'>‹ Sebelumnya</button><b>Halaman '+page+' / '+total+'</b><button type="button" data-fin-report-page="'+Math.min(total,page+1)+'" '+(page>=total?'disabled':'')+'>Berikutnya ›</button></div></nav>':'';
  return html+nav;
 }
 function renderIncome(d){
