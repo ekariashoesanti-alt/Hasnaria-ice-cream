@@ -36,7 +36,7 @@ function patchNotesCards(report){
 function renderIncome(report){
   if(!pack)return;
   var c=pack.current||{},p=pack.previous||{},ctl=pack.purchase_control_current||{};
-  var match=ctl.finance_link_status==='MATCH';
+  var match=n(c.operational_expense_rows)>0;
   var rows=[
     row('Pendapatan Penjualan',c.revenue_sales,p.revenue_sales),
     row('Pendapatan Lain-lain',c.other_income,p.other_income),
