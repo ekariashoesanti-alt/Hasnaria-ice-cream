@@ -18,12 +18,18 @@
       throw Error('Baris SKU tidak lengkap');
     if(Number(b.source_row_count)!==lines.length)
       throw Error('Jumlah baris SKU berbeda dari tanda terima batch');
-    var index=new Map(),inventory=new Map(),approval=new Map(),componentMap=new Map(),
+    var index=new Map(),skuIndex=new Map(),inventory=new Map(),approval=new Map(),componentMap=new Map(),
       convertMap=new Map(),seenSku=new Set(),ingredients=new Map(),productResults=[],unresolved=[];
     products.forEach(function(p){
-      if(!p||!p.id||!text(p.name))return;
-      var key=text(p.name),group=index.get(key)||[];
-      group.push(p);index.set(key,group);
+      if(!p||!p.id)return;
+      if(text(p.name)){
+        var key=text(p.name),group=index.get(key)||[];
+        group.push(p);index.set(key,group);
+      }
+      if(text(p.sku)){
+        var skuKey=text(p.sku),skuGroup=skuIndex.get(skuKey)||[];
+        skuGroup.push(p);skuIndex.set(skuKey,skuGroup);
+      }
     });
     items.forEach(function(x){if(x&&x.id)inventory.set(x.id,x)});
     approvals.forEach(function(x){if(x&&x.product_id)approval.set(x.product_id,x)});
@@ -46,7 +52,10 @@
       if(!validCount(qty)||!validCount(refund)||refund>qty)
         throw Error('Qty / refund SKU tidak valid');
       totalUnits+=qty; refundsExposure+=refund;
-      var matches=index.get(text(name))||[],p=matches.length===1?matches[0]:null,
+      var skuMatches=skuIndex.get(key)||[],nameMatches=index.get(text(name))||[],
+        matches=skuMatches.length?skuMatches:nameMatches,
+        mappingMethod=skuMatches.length?'exact_sku':'exact_name',
+        p=matches.length===1?matches[0]:null,
         raw=p?componentMap.get(p.id)||[]:[],componentsValid=raw.length>0&&raw.every(function(c){
           return c.inventory_item_id&&Number(c.qty_per_sale)>0&&Number.isFinite(Number(c.qty_per_sale))&&inventory.has(c.inventory_item_id);
         });
@@ -86,7 +95,7 @@
         if(fullyApproved&&raw.every(function(c){return c.bom_status==='verified'}))qtySourceReady++;
       }
       productResults.push({sku:sku,name:name,quantity:qty,refund_quantity:refund,
-        product_id:p?p.id:null,mapping_by_name_only:!!p,has_bom:!!(p&&p.active&&componentsValid),
+        product_id:p?p.id:null,mapping_method:p?mappingMethod:'unmatched',mapping_by_name_only:!!(p&&mappingMethod==='exact_name'),has_bom:!!(p&&p.active&&componentsValid),
         status:reason});
     });
     // Owner review queue: rank by REAL Majoo quantity, not sale-item name occurrences.
@@ -124,7 +133,10 @@
       period_month:String(b.period_month).slice(0,10),source_status:b.status,
       source_batch_id:b.id||null,source_sha256:b.file_sha256||null,
       source_sku_count:lines.length,total_units:totalUnits,refunded_units:refundsExposure,
-      unique_name_mapped:lines.length-unsafeMapping,
+      unique_name_mapped:productResults.filter(function(x){return !!x.product_id;}).length,
+      exact_sku_mapped:productResults.filter(function(x){return x.mapping_method==='exact_sku';}).length,
+      exact_name_mapped:productResults.filter(function(x){return x.mapping_method==='exact_name';}).length,
+      unmapped_sku_count:productResults.filter(function(x){return !x.product_id;}).length,
       bom_sku_count:skuWithBom,bom_units:unitsWithBom,
       no_bom_sku_count:missingBom,no_bom_units:unitsNoBom,
       recipe_verified_sku_count:qtySourceReady,
