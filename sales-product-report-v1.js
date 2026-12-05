@@ -195,39 +195,60 @@
   async function requestJson(url,token,key,init){
     var verb=String(init&&init.method||'GET').toUpperCase();
     var timeoutMs=verb==='POST'?30000:15000;
+    var onUploadProgress=init&&init.onUploadProgress;
+    if(verb==='POST'&&typeof onUploadProgress==='function'&&typeof XMLHttpRequest!=='undefined'){
+      return await new Promise(function(resolve,reject){
+        var xhr=new XMLHttpRequest(),settled=false;
+        function failRequest(message,maybeCommitted){
+          if(settled)return;settled=true;
+          var err=new Error(message);err.maybeCommitted=!!maybeCommitted;reject(err);
+        }
+        xhr.open('POST',url,true);xhr.timeout=timeoutMs;
+        xhr.setRequestHeader('apikey',key);
+        xhr.setRequestHeader('Authorization','Bearer '+token);
+        xhr.setRequestHeader('Accept','application/json');
+        Object.keys((init&&init.headers)||{}).forEach(function(k){xhr.setRequestHeader(k,init.headers[k]);});
+        xhr.upload.onprogress=function(e){
+          if(e.lengthComputable)onUploadProgress(Math.round(e.loaded/e.total*45)+45);
+        };
+        xhr.onload=function(){
+          if(settled)return;
+          if(xhr.status<200||xhr.status>=300){
+            var msg=xhr.status===401?'Sesi login Owner kedaluwarsa. Login ulang sebelum mencoba lagi.':
+              'Supabase laporan SKU HTTP '+xhr.status+': '+String(xhr.responseText||'').slice(0,260);
+            failRequest(msg,xhr.status>=500);return;
+          }
+          try{settled=true;resolve(JSON.parse(xhr.responseText));}
+          catch(e){failRequest('Respons Supabase laporan SKU tidak valid.',true);}
+        };
+        xhr.onerror=function(){failRequest('Koneksi Supabase terputus saat mengunggah rekap.',true);};
+        xhr.ontimeout=function(){failRequest('Koneksi laporan SKU melewati batas waktu (30 detik).',true);};
+        xhr.onabort=function(){failRequest('Upload rekap dibatalkan sebelum ada konfirmasi.',true);};
+        xhr.send(init.body);
+      });
+    }
     var controller=typeof AbortController!=='undefined'?new AbortController():null;
     var timeoutId=null;
     if(controller)timeoutId=setTimeout(function(){controller.abort();},timeoutMs);
     try{
-      var req=Object.assign({
-        method:'GET',
-        headers:{apikey:key,Authorization:'Bearer '+token,Accept:'application/json'}
-      },init||{});
+      var req=Object.assign({method:'GET',headers:{apikey:key,Authorization:'Bearer '+token,Accept:'application/json'}},init||{});
+      delete req.onUploadProgress;
       if(controller)req.signal=controller.signal;
       var response=await fetch(url,req);
       if(!response.ok){
         var message=await response.text();
-        var error=new Error(response.status===401
-          ? 'Sesi login Owner kedaluwarsa. Login ulang sebelum mencoba lagi.'
-          : 'Supabase laporan SKU HTTP '+response.status+': '+message.slice(0,260));
-        // Only a server-side failure after POST could have committed.
-        // Never retry a POST automatically, especially after losing its response.
-        error.maybeCommitted=verb==='POST'&&response.status>=500;
-        throw error;
+        var error=new Error(response.status===401?'Sesi login Owner kedaluwarsa. Login ulang sebelum mencoba lagi.':
+          'Supabase laporan SKU HTTP '+response.status+': '+message.slice(0,260));
+        error.maybeCommitted=verb==='POST'&&response.status>=500;throw error;
       }
       return await response.json();
     }catch(e){
       if(e&&typeof e.maybeCommitted==='boolean')throw e;
-      var networkError=new Error(
-        e&&e.name==='AbortError'
-          ? 'Koneksi laporan SKU melewati batas waktu ('+Math.round(timeoutMs/1000)+' detik).'
-          : 'Koneksi Supabase terputus: '+(e&&e.message?e.message:String(e))
-      );
-      networkError.maybeCommitted=verb==='POST';
-      throw networkError;
-    }finally{
-      if(timeoutId!==null)clearTimeout(timeoutId);
-    }
+      var networkError=new Error(e&&e.name==='AbortError'
+        ?'Koneksi laporan SKU melewati batas waktu ('+Math.round(timeoutMs/1000)+' detik).'
+        :'Koneksi Supabase terputus: '+(e&&e.message?e.message:String(e)));
+      networkError.maybeCommitted=verb==='POST';throw networkError;
+    }finally{if(timeoutId!==null)clearTimeout(timeoutId);}
   }
   async function lookupExistingBatch(parsed,hash,opts,token){
     var path='/rest/v1/sales_product_report_batches?select=id,status,source_row_count'+
@@ -290,6 +311,7 @@
     if(!file||!file.size||file.size>20*1024*1024)
       fail('Ukuran file tidak valid (maksimal 20MB)');
     var parsed=parseMatrix(matrix);
+    if(typeof opts.onProgress==='function')opts.onProgress(42,'Memeriksa data dan duplikasi batch…');
     var token=await opts.getAccessToken();
     if(!token)fail('Sesi Owner belum aktif');
     var fileHash=await sha256File(file);
@@ -302,6 +324,7 @@
         token,opts.publishableKey,{method:'POST',
         headers:{'Content-Type':'application/json','apikey':opts.publishableKey,
           'Authorization':'Bearer '+token},
+        onUploadProgress:opts.onProgress,
         body:JSON.stringify({p_brand:opts.brandId,p_outlet:opts.outletId,
           p_period_month:parsed.period_month,p_filename:file.name,p_file_sha256:fileHash,
           p_rows:parsed.rows})});
@@ -321,6 +344,7 @@
       fail('Status simpan rekap belum dapat dipastikan setelah jaringan gagal. '+
         'Data lama aman. Jangan ubah file; periksa batch dengan checksum yang sama sebelum mencoba lagi.');
     }
+    if(typeof opts.onProgress==='function')opts.onProgress(94,'Memverifikasi hasil penyimpanan…');
     if(!receipt || !receipt.batch_id ||
        !(['under_review','existing']).includes(String(receipt.status)))
       fail('Struktur tanda terima Supabase tidak dikenal');
