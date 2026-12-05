@@ -34,9 +34,11 @@ try {
   const excelChangeEnd = runtime.indexOf('var btnCancelFile',excelChangeStart);
   if(excelChangeStart<0 || excelChangeEnd<=excelChangeStart) throw new Error('Excel file input handler missing');
   const excelChange = runtime.slice(excelChangeStart,excelChangeEnd);
-  if(!excelChange.includes('STATE.showReportPreview=true;')) throw new Error('SKU Excel should open result preview after file parse');
-  if(!excelChange.includes('}finally{') || !excelChange.includes("STATE.importStatus=null;"))
-    throw new Error('Excel parsing 15% blocking overlay not cleared on both success and error');
+  if(!excelChange.includes("service.stagePreview(productFile,matrix")) throw new Error('SKU Excel must save automatically after file selection');
+  if(!excelChange.includes("STATE.importStatus={type:'progress'")) throw new Error('SKU Excel upload progress state missing');
+  if(!excelChange.includes("type:'success',message:'Rekap produk berhasil disimpan'")) throw new Error('SKU Excel success receipt state missing');
+  if(!excelChange.includes("type:'error',message:'Rekap produk belum berhasil disimpan'")) throw new Error('SKU Excel failure state missing');
+  if(excelChange.includes('STATE.showReportPreview=true;')) throw new Error('SKU Excel must not open a preview modal');
   if(!excelChange.includes("!STATE.importing && STATE.importStatus && STATE.importStatus.type==='progress'"))
     throw new Error('Legacy Excel file-selection status must also unblock after parsing');
 
