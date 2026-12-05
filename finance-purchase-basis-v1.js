@@ -26,7 +26,7 @@ function patchHealth(r){
   var h=r&&r.querySelector('.finv7-health');if(!h)return;
   Array.prototype.slice.call(h.children).forEach(function(x){if(/Coverage HPP|Basis laporan/i.test(x.textContent||'')&&!x.hasAttribute('data-finmg-basis'))x.remove()});
   var c=pack&&pack.purchase_control_current||{},match=c.finance_link_status==='MATCH';
-  var basis=h.querySelector('[data-finmg-basis]');if(!basis){basis=document.createElement('span');basis.setAttribute('data-finmg-basis','1');h.insertBefore(basis,h.firstChild)}if(basis.innerHTML!=='Basis laporan <b>Pembelian</b>')basis.innerHTML='Basis laporan <b>Pembelian</b>';
+  var basis=h.querySelector('[data-finmg-basis]');if(!basis){basis=document.createElement('span');basis.setAttribute('data-finmg-basis','1');h.insertBefore(basis,h.firstChild)}if(basis.innerHTML!=='Basis laporan <b>Pengeluaran Operasional</b>')basis.innerHTML='Basis laporan <b>Pengeluaran Operasional</b>';
   var link=h.querySelector('[data-finmg-link]');if(!link){link=document.createElement('span');link.setAttribute('data-finmg-link','1');h.insertBefore(link,basis.nextSibling)}var cls=match?'':'warn',html='Purchase → Journal <b>'+(match?'MATCH':'CHECK')+'</b>';if(link.className!==cls)link.className=cls;if(link.innerHTML!==html)link.innerHTML=html;
 }
 function patchNotesCards(report){
@@ -47,8 +47,7 @@ function renderIncome(report){
     row('Beban Kepegawaian',c.personnel_expense,p.personnel_expense,'',true)
   ];
   if(n(c.other_purchase_expense)||n(p.other_purchase_expense))rows.push(row('Beban Pembelian Lain',c.other_purchase_expense,p.other_purchase_expense,'',true));
-  rows.push(row('Total Beban Pembelian',c.total_purchase_expense,p.total_purchase_expense,'sub',true));
-  if(n(c.other_operating_expense)||n(p.other_operating_expense))rows.push(row('Beban Operasional Non-Pembelian',c.other_operating_expense,p.other_operating_expense,'',true));
+  rows.push(row('Total Pengeluaran Operasional',c.total_operating_expense,p.total_operating_expense,'sub',true));
   rows.push(row('Beban Keuangan',c.finance_expense,p.finance_expense,'',true));
   rows.push(row('Laba (Rugi) Sebelum Pajak',c.profit_before_tax,p.profit_before_tax,'sub'));
   rows.push(row('Beban Pajak Penghasilan',c.tax_expense,p.tax_expense,'',true));
