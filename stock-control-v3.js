@@ -2114,12 +2114,17 @@
       var valid=(batches||[]).filter(function(x){
         return x.brand_id===BRAND&&(x.status==='under_review'||x.status==='approved');
       });
-      // Match Stock's selected month first; otherwise show the most recently
-      // uploaded month, clearly labeling it as such in the modal.
-      var chosen=valid.find(function(x){return monthKey(x.period_month)===S.period;})||valid[0];
+      // November source was explicitly confirmed by Owner: the 5 Dec upload
+      // replaces the 29 Nov snapshot. Use only the newest eligible batch for
+      // the selected month; never aggregate batches for the same period.
+      var monthBatches=valid.filter(function(x){return monthKey(x.period_month)===S.period;});
+      var chosen=monthBatches[0]||valid[0];
       if(!chosen)throw new Error('Belum ada Rekap Penjualan Produk untuk disimulasikan. Unggah Excel dari tab Penjualan dahulu.');
-      if(valid.filter(function(x){return x.period_month===chosen.period_month;}).length>1)
-        throw new Error('Lebih dari satu batch SKU pada bulan sama. Periksa sumber agar tidak menggandakan Qty.');
+      if(monthBatches.length>1){
+        chosen=monthBatches.slice().sort(function(a,b){
+          return String(b.created_at||'').localeCompare(String(a.created_at||''));
+        })[0];
+      }
       var lineQuery=qs({batch_id:'eq.'+chosen.id,
         select:'line_no,source_sku,source_product_name,quantity,refund_quantity,source_sales_amount',
         order:'line_no.asc',limit:'500'});
