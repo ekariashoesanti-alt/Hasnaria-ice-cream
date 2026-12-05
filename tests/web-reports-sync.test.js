@@ -161,6 +161,9 @@ function harness(file, handlerName) {
   assert.doesNotMatch(purchaseBasisSource, /class="fsv2-kpis"/, 'purchase-basis report does not duplicate the Control Finance KPIs');
   assert.match(purchaseBasisSource, /data-finmg-page/, 'purchase-basis report exposes working pagination controls');
   assert.match(purchaseBasisSource, /reportPage=1/, 'purchase-basis pagination resets when the selected period changes');
+  assert.match(purchaseBasisSource, /Total Pengeluaran Operasional/, 'profit and loss shows total operational expenses');
+  assert.doesNotMatch(purchaseBasisSource, /Total Beban Pembelian/, 'legacy purchase-only total label is removed');
+  assert.match(purchaseBasisSource, /total_operating_expense/, 'profit and loss uses the reconciled operational expense total');
   const modules = [
     ['finance-accuracy-v6.js', 'owner-finance-report', 'get_finance_period_pack_v1', x => x.income_current.revenue_sales = 90],
     ['finance-purchase-basis-v1.js', 'owner-finance-management', 'get_finance_management_period_v1', x => x.current.revenue_sales = 90],
