@@ -7,7 +7,7 @@ window.__HASNARIA_FINANCE_ACCURACY_V5=true;
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var db=null;
 var detailRequests={};
-var state={pack:null,detail:null,alerts:[],period:'',page:'control',view:'income',loading:false,message:'',synced:{},detailRows:{},seq:0,syncing:false,management:[],budgets:[]};
+var state={pack:null,detail:null,alerts:[],period:'',page:'control',view:'income',reportPage:1,loading:false,message:'',synced:{},detailRows:{},seq:0,syncing:false,management:[],budgets:[]};
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 function n(v){v=Number(v);return isFinite(v)?v:0}
@@ -22,7 +22,7 @@ function getHost(){return document.getElementById('ops')}
 function currentPeriodMeta(){var a=(state.pack&&state.pack.periods)||[];return a.find(function(x){return periodKey(x.period_month)===state.period})||null}
 
 function ensureCss(){
-  if(!document.getElementById('hasnaria-finance-stock-v2-css')){var l=document.createElement('link');l.id='hasnaria-finance-stock-v2-css';l.rel='stylesheet';l.href='/finance-stock-v2.css?v=7';document.head.appendChild(l)}
+  if(!document.getElementById('hasnaria-finance-stock-v2-css')){var l=document.createElement('link');l.id='hasnaria-finance-stock-v2-css';l.rel='stylesheet';l.href='/finance-stock-v2.css?v=8';document.head.appendChild(l)}
 }
 
 function ensureRoot(){var h=getHost();if(!h||h.classList.contains('hidden'))return null;var r=h.querySelector('[data-finance-v6="1"]');if(r)return r;var boot=h.querySelector('[data-finance-boot="1"]');if(boot){boot.className='fsv2-shell finv7-root';boot.removeAttribute('data-finance-boot');boot.setAttribute('data-finance-v6','1');boot.innerHTML='<div class="fsv2-report finv7-loading-panel"><span class="finv7-spinner"></span></div>';return boot}h.innerHTML='<div class="fsv2-shell finv7-root" data-finance-v6="1"><div class="fsv2-report finv7-loading-panel"><span class="finv7-spinner"></span></div></div>';return h.querySelector('[data-finance-v6="1"]')}
@@ -49,27 +49,54 @@ function valueCell(v,neg){return'<strong class="'+(neg&&n(v)<0?'finv7-neg':'')+'
 function finalCell(v,ready){return ready?valueCell(v,true):'<strong class="finv7-muted">Belum final</strong>'}
 function row(label,cur,prev,cls){return'<div class="finv7-row '+(cls||'')+'"><span>'+esc(label)+'</span>'+cur+prev+'</div>'}
 
-function renderIncome(d){var c=(d&&d.income_current)||{},p=(d&&d.income_previous)||{},cr=!!c.cogs_ready,pr=!!p.cogs_ready,profitReady=cr||!!c.profit_basis_ready,prevProfitReady=pr||!!p.profit_basis_ready;
+function paginateReportRows(items,view,pageSize){
+ var all=items||[],size=pageSize||8,total=Math.max(1,Math.ceil(all.length/size)),page=Math.max(1,Math.min(total,Number(state.reportPage)||1));
+ // Keep a section heading with at least one account row on the same page.
+ if(page<total&&all[page*size-1]&&all[page*size-1].section)page=Math.min(total,page+1);
+ state.reportPage=page;
+ var start=(page-1)*size,end=Math.min(all.length,start+size),visible=all.slice(start,end);
+ if(visible.length&&visible[0].section===undefined&&start>0&&all[start-1]&&all[start-1].section){visible.unshift({section:all[start-1].section,continued:true})}
+ var html=visible.map(function(x){return x&&x.section?'<div class="finv7-section">'+esc(x.section)+(x.continued?' · lanjutan':'')+'</div>':(typeof x==='string'?x:x.html||'')}).join('');
+ var nav=total>1?'<nav class="finv7-report-pagination" aria-label="Halaman rincian laporan"><span>Baris '+(start+1)+'–'+end+' dari '+all.length+'</span><div><button type="button" data-fin-report-page="'+Math.max(1,page-1)+'" '+(page<=1?'disabled':'')+'>‹ Sebelumnya</button><b>Halaman '+page+' / '+total+'</b><button type="button" data-fin-report-page="'+Math.min(total,page+1)+'" '+(page>=total?'disabled':'')+'>Berikutnya ›</button></div></nav>':'';
+ return html+nav;
+}
+function renderIncome(d){
+ var c=(d&&d.income_current)||{},p=(d&&d.income_previous)||{},cr=!!c.cogs_ready,pr=!!p.cogs_ready,profitReady=cr||!!c.profit_basis_ready,prevProfitReady=pr||!!p.profit_basis_ready;
  var curRev=n(c.revenue_sales)+n(c.other_income),prevRev=n(p.revenue_sales)+n(p.other_income);
+ var rows=[
+  row('Pendapatan Penjualan',valueCell(c.revenue_sales),valueCell(p.revenue_sales)),
+  row('Pendapatan Lain-lain',valueCell(c.other_income),valueCell(p.other_income)),
+  row('Jumlah Pendapatan',valueCell(curRev),valueCell(prevRev),'sub'),
+  row('Harga Pokok Penjualan',cr?valueCell(-n(c.cogs)):'<strong class="finv7-muted">Belum final</strong>',pr?valueCell(-n(p.cogs)):'<strong class="finv7-muted">Belum final</strong>'),
+  row('Laba Kotor',finalCell(c.gross_profit,cr),finalCell(p.gross_profit,pr),'sub'),
+  row('Beban Operasional',valueCell(-n(c.operating_expense)),valueCell(-n(p.operating_expense))),
+  row('Beban Keuangan',valueCell(-n(c.finance_expense)),valueCell(-n(p.finance_expense))),
+  row('Laba (Rugi) Sebelum Pajak',finalCell(c.profit_before_tax,profitReady),finalCell(p.profit_before_tax,prevProfitReady),'sub'),
+  row('Beban Pajak Penghasilan',valueCell(-n(c.tax_expense)),valueCell(-n(p.tax_expense))),
+  row('Laba (Rugi) Setelah Pajak',finalCell(c.profit_after_tax,profitReady),finalCell(p.profit_after_tax,prevProfitReady),'total')
+ ];
  return '<div class="fsv2-report-title"><div><small>HASNARIA TERRACE</small><h2>Laporan Laba Rugi</h2><p>'+esc(monthLabel(state.period))+' · komparatif '+esc(monthLabel(d&&d.previous_period))+'</p></div><span class="fsv2-badge '+(cr?'':'warn')+'">'+(cr?'Siap review':(profitReady?'Laba sementara':'HPP belum lengkap'))+'</span></div>'+
  '<div class="fsv2-kpis"><div class="fsv2-kpi"><span>Pendapatan</span><strong>'+money(curRev)+'</strong></div><div class="fsv2-kpi"><span>HPP</span><strong>'+(cr?money(c.cogs):'Belum final')+'</strong></div><div class="fsv2-kpi"><span>Laba setelah pajak</span><strong>'+(profitReady?money(c.profit_after_tax):'Belum final')+'</strong></div><div class="fsv2-kpi"><span>Coverage HPP</span><strong>'+pct(c.cogs_coverage_pct)+'</strong></div></div>'+
- '<div class="fsv2-pl"><div class="finv7-compare-head"><span>Akun</span><span>'+esc(monthLabel(state.period))+'</span><span>'+esc(monthLabel(d&&d.previous_period))+'</span></div>'+
- row('Pendapatan Penjualan',valueCell(c.revenue_sales),valueCell(p.revenue_sales))+
- row('Pendapatan Lain-lain',valueCell(c.other_income),valueCell(p.other_income))+
- row('Jumlah Pendapatan',valueCell(curRev),valueCell(prevRev),'sub')+
- row('Harga Pokok Penjualan',cr?valueCell(-n(c.cogs)):'<strong class="finv7-muted">Belum final</strong>',pr?valueCell(-n(p.cogs)):'<strong class="finv7-muted">Belum final</strong>')+
- row('Laba Kotor',finalCell(c.gross_profit,cr),finalCell(p.gross_profit,pr),'sub')+
- row('Beban Operasional',valueCell(-n(c.operating_expense)),valueCell(-n(p.operating_expense)))+
- row('Beban Keuangan',valueCell(-n(c.finance_expense)),valueCell(-n(p.finance_expense)))+
- row('Laba (Rugi) Sebelum Pajak',finalCell(c.profit_before_tax,profitReady),finalCell(p.profit_before_tax,prevProfitReady),'sub')+
- row('Beban Pajak Penghasilan',valueCell(-n(c.tax_expense)),valueCell(-n(p.tax_expense)))+
- row('Laba (Rugi) Setelah Pajak',finalCell(c.profit_after_tax,profitReady),finalCell(p.profit_after_tax,prevProfitReady),'total')+'</div>'+
- (!cr?'<div class="fsv2-note warn">Laba sementara dihitung dari pendapatan dan beban yang sudah tercatat. HPP belum terverifikasi, sehingga angka laba belum final.</div>':'');}
+ '<div class="fsv2-pl"><div class="finv7-compare-head"><span>Akun</span><span>'+esc(monthLabel(state.period))+'</span><span>'+esc(monthLabel(d&&d.previous_period))+'</span></div>'+paginateReportRows(rows,'income',8)+'</div>'+
+ (!cr?'<div class="fsv2-note warn">Laba sementara dihitung dari pendapatan dan beban yang sudah tercatat. HPP belum terverifikasi, sehingga angka laba belum final.</div>':'');
+}
 function lineMap(a){var m={};(a||[]).forEach(function(x){m[x.account_code]=x});return m}
-function renderPosition(d){var c=(d&&d.position_current)||{},p=(d&&d.position_previous)||{},cm=lineMap(d&&d.position_lines_current),pm=lineMap(d&&d.position_lines_previous);var groups=[['ASSET','ASET'],['LIABILITY','LIABILITAS'],['EQUITY','EKUITAS']];var body='<div class="fsv2-report-title"><div><small>HASNARIA TERRACE</small><h2>Laporan Posisi Keuangan</h2><p>'+esc(monthLabel(state.period))+' · komparatif '+esc(monthLabel(d&&d.previous_period))+'</p></div><span class="fsv2-badge '+(n(c.balance_delta)<.01?'':'warn')+'">'+(n(c.balance_delta)<.01?'Seimbang':'Perlu rekonsiliasi')+'</span></div><div class="fsv2-pl"><div class="finv7-compare-head"><span>Akun</span><span>'+esc(monthLabel(state.period))+'</span><span>'+esc(monthLabel(d&&d.previous_period))+'</span></div>';
- groups.forEach(function(g){body+='<div class="finv7-section">'+g[1]+'</div>';var codes={};Object.keys(cm).forEach(function(k){if(cm[k].account_type===g[0])codes[k]=1});Object.keys(pm).forEach(function(k){if(pm[k].account_type===g[0])codes[k]=1});Object.keys(codes).sort().forEach(function(code){var a=cm[code]||pm[code]||{};body+=row((a.account_code||code)+' · '+(a.account_name||''),valueCell(cm[code]&&cm[code].ending_balance||0),valueCell(pm[code]&&pm[code].ending_balance||0))});if(g[0]==='ASSET')body+=row('JUMLAH ASET',valueCell(c.total_assets),valueCell(p.total_assets),'sub');if(g[0]==='LIABILITY')body+=row('JUMLAH LIABILITAS',valueCell(c.total_liabilities),valueCell(p.total_liabilities),'sub');if(g[0]==='EQUITY'){body+=row('Saldo laba (defisit) · hasil terakumulasi',valueCell(c.retained_earnings_derived),valueCell(p.retained_earnings_derived));body+=row('JUMLAH EKUITAS',valueCell(c.total_equity),valueCell(p.total_equity),'sub')}});body+=row('JUMLAH LIABILITAS DAN EKUITAS',valueCell(c.liabilities_and_equity),valueCell(p.liabilities_and_equity),'total')+'</div>';
- body+='<div class="fsv2-note '+((d&&d.readiness&&d.readiness.ready_to_close)?'':'warn')+'">Posisi keuangan dibentuk dari double-entry ledger. Saldo laba masih bersifat derived sampai proses tutup buku dan HPP selesai.</div>';return body;}
-
+function renderPosition(d){
+ var c=(d&&d.position_current)||{},p=(d&&d.position_previous)||{},cm=lineMap(d&&d.position_lines_current),pm=lineMap(d&&d.position_lines_previous);
+ var groups=[['ASSET','ASET'],['LIABILITY','LIABILITAS'],['EQUITY','EKUITAS']],rows=[];
+ groups.forEach(function(g){
+  rows.push({section:g[1]});
+  var codes={};Object.keys(cm).forEach(function(k){if(cm[k].account_type===g[0])codes[k]=1});Object.keys(pm).forEach(function(k){if(pm[k].account_type===g[0])codes[k]=1});
+  Object.keys(codes).sort().forEach(function(code){var a=cm[code]||pm[code]||{};rows.push({html:row((a.account_code||code)+' · '+(a.account_name||''),valueCell(cm[code]&&cm[code].ending_balance||0),valueCell(pm[code]&&pm[code].ending_balance||0))})});
+  if(g[0]==='ASSET')rows.push({html:row('JUMLAH ASET',valueCell(c.total_assets),valueCell(p.total_assets),'sub')});
+  if(g[0]==='LIABILITY')rows.push({html:row('JUMLAH LIABILITAS',valueCell(c.total_liabilities),valueCell(p.total_liabilities),'sub')});
+  if(g[0]==='EQUITY'){rows.push({html:row('Saldo laba (defisit) · hasil terakumulasi',valueCell(c.retained_earnings_derived),valueCell(p.retained_earnings_derived))});rows.push({html:row('JUMLAH EKUITAS',valueCell(c.total_equity),valueCell(p.total_equity),'sub')})}
+ });
+ rows.push({html:row('JUMLAH LIABILITAS DAN EKUITAS',valueCell(c.liabilities_and_equity),valueCell(p.liabilities_and_equity),'total')});
+ return '<div class="fsv2-report-title"><div><small>HASNARIA TERRACE</small><h2>Laporan Posisi Keuangan</h2><p>'+esc(monthLabel(state.period))+' · komparatif '+esc(monthLabel(d&&d.previous_period))+'</p></div><span class="fsv2-badge '+(n(c.balance_delta)<.01?'':'warn')+'">'+(n(c.balance_delta)<.01?'Seimbang':'Perlu rekonsiliasi')+'</span></div>'+
+ '<div class="fsv2-pl"><div class="finv7-compare-head"><span>Akun</span><span>'+esc(monthLabel(state.period))+'</span><span>'+esc(monthLabel(d&&d.previous_period))+'</span></div>'+paginateReportRows(rows,'position',8)+'</div>'+
+ '<div class="fsv2-note '+((d&&d.readiness&&d.readiness.ready_to_close)?'':'warn')+'">Posisi keuangan dibentuk dari double-entry ledger. Saldo laba masih bersifat derived sampai proses tutup buku dan HPP selesai.</div>';
+}
 function renderNotes(d){var x=(d&&d.notes)||{},r=(d&&d.readiness)||{};return '<div class="fsv2-report-title"><div><small>HASNARIA TERRACE</small><h2>Catatan atas Laporan Keuangan</h2><p>'+esc(monthLabel(state.period))+' · ringkasan internal</p></div><span class="fsv2-badge warn">Belum pernyataan kepatuhan</span></div>'+
  '<div class="finv7-note-grid finv7-note-grid-spaced"><div class="finv7-note-card"><span>Kerangka</span><b>'+esc(x.framework_label||'Format mengacu SAK EMKM - internal')+'</b></div><div class="finv7-note-card"><span>Dasar penyusunan</span><b>'+esc(x.basis||'Biaya historis dan basis akrual')+'</b></div><div class="finv7-note-card"><span>Mata uang</span><b>'+esc(x.currency||'IDR')+'</b></div><div class="finv7-note-card"><span>Informasi komparatif</span><b>'+(x.comparative_required?'Periode sebelumnya disajikan':'—')+'</b></div><div class="finv7-note-card"><span>Status HPP</span><b>'+esc(x.hpp_status||'belum lengkap')+' · '+pct(x.cogs_coverage_pct)+'</b></div><div class="finv7-note-card"><span>Status periode</span><b>'+esc(r.period_status||'open')+' · '+(r.ready_to_close?'siap tutup':'belum siap tutup')+'</b></div></div>'+
  '<div class="finv7-blocker"><b>Catatan kualitas data</b><br>'+(esc(r.blockers||'Tidak ada blocker terdeteksi')||'Tidak ada blocker terdeteksi')+'<br><span class="finv7-muted">Laporan tidak diberi label “patuh SAK EMKM” sebelum seluruh data, kebijakan, dan penutupan periode tervalidasi.</span></div>';}
@@ -158,7 +185,7 @@ registerSync();window.addEventListener('hasnaria:data-sync-ready',registerSync);
 function mount(opts){opts=opts||{};ensureCss();ensureRoot();refresh(!!opts.force);return true}
 window.__HASNARIA_FINANCE_V6_MOUNT=mount;
 
-function bind(){if(window.__HASNARIA_FINANCE_V6_BOUND)return;window.__HASNARIA_FINANCE_V6_BOUND=true;document.addEventListener('change',function(e){if(e.target&&e.target.id==='financeV6Period'){state.period=e.target.value;state.detail=null;state.detailRows={};refresh(false)}},true);document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-close-period]');if(!t)return;if(t.hasAttribute('data-fin-v6-close')){var m=document.getElementById('finV6Modal');if(m)m.remove();return}if(t.hasAttribute('data-fin-page')){state.page=t.getAttribute('data-fin-page');render();return}if(t.hasAttribute('data-fin-view')){state.view=t.getAttribute('data-fin-view');render();return}if(t.hasAttribute('data-fin-v6-open')){openDetail(t.getAttribute('data-fin-v6-open'));return}if(t.hasAttribute('data-fin-close-period')){closePeriod();return}if(t.hasAttribute('data-fin-v6-refresh')){state.synced={};refresh(true)}},true)}
+function bind(){if(window.__HASNARIA_FINANCE_V6_BOUND)return;window.__HASNARIA_FINANCE_V6_BOUND=true;document.addEventListener('change',function(e){if(e.target&&e.target.id==='financeV6Period'){state.period=e.target.value;state.reportPage=1;state.detail=null;state.detailRows={};refresh(false)}},true);document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]');if(!t)return;if(t.hasAttribute('data-fin-v6-close')){var m=document.getElementById('finV6Modal');if(m)m.remove();return}if(t.hasAttribute('data-fin-page')){state.page=t.getAttribute('data-fin-page');render();return}if(t.hasAttribute('data-fin-view')){state.view=t.getAttribute('data-fin-view');state.reportPage=1;render();return}if(t.hasAttribute('data-fin-report-page')){state.reportPage=Number(t.getAttribute('data-fin-report-page'))||1;render();return}if(t.hasAttribute('data-fin-v6-open')){openDetail(t.getAttribute('data-fin-v6-open'));return}if(t.hasAttribute('data-fin-close-period')){closePeriod();return}if(t.hasAttribute('data-fin-v6-refresh')){state.synced={};refresh(true)}},true)}
 function boot(){ensureCss();bind();var i=0;(function tick(){var c=window.__HASNARIA_CONTEXT,h=getHost();if(c&&c.role==='owner'&&h){if(!h.classList.contains('hidden'))mount({force:false});return}if(i++<100)setTimeout(tick,100)})()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
