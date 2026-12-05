@@ -27,7 +27,11 @@ begin
     select brand_id,source_period period_month,
       sum(amount) filter(where coalesce(raw_data->>'cost_type','')<>'investment')::numeric(18,2) operational_expense_total,
       sum(amount) filter(where raw_data->>'cost_type'='investment')::numeric(18,2) operational_investment_total,
-      count(*) filter(where coalesce(raw_data->>'cost_type','')<>'investment')::bigint operational_expense_rows
+      count(*) filter(where coalesce(raw_data->>'cost_type','')<>'investment')::bigint operational_expense_rows,
+      sum(amount) filter(where raw_data->>'category_label' in ('Administrasi','Internet','Sewa','Promosi','Utilitas','Lainnya'))::numeric(18,2) mapped_admin_expense,
+      sum(amount) filter(where raw_data->>'category_label'='Konsumsi Karyawan')::numeric(18,2) mapped_maintenance_expense,
+      sum(amount) filter(where raw_data->>'category_label'='Bahan Baku')::numeric(18,2) mapped_raw_material_expense,
+      sum(amount) filter(where raw_data->>'category_label'='Karyawan')::numeric(18,2) mapped_personnel_expense
     from public.offline_ops_history
     where brand_id=p_brand and source_period in (v_period,v_prev) and raw_data->>'approved_reconciliation'='true'
     group by brand_id,source_period
@@ -38,11 +42,11 @@ begin
     select p_brand brand_id,m.period_month,
       coalesce(l.revenue_sales,0)::numeric(18,2) revenue_sales,
       coalesce(l.other_income,0)::numeric(18,2) other_income,
-      coalesce(p.admin_expense,0)::numeric(18,2) admin_expense,
-      coalesce(p.maintenance_expense,0)::numeric(18,2) maintenance_expense,
-      coalesce(p.raw_material_expense,0)::numeric(18,2) raw_material_expense,
-      coalesce(p.personnel_expense,0)::numeric(18,2) personnel_expense,
-      greatest(coalesce(p.total_purchase_expense,0)-coalesce(p.admin_expense,0)-coalesce(p.maintenance_expense,0)-coalesce(p.raw_material_expense,0)-coalesce(p.personnel_expense,0),0)::numeric(18,2) other_purchase_expense,
+      coalesce(case when o.operational_expense_total is not null then o.mapped_admin_expense else p.admin_expense end,0)::numeric(18,2) admin_expense,
+      coalesce(case when o.operational_expense_total is not null then o.mapped_maintenance_expense else p.maintenance_expense end,0)::numeric(18,2) maintenance_expense,
+      coalesce(case when o.operational_expense_total is not null then o.mapped_raw_material_expense else p.raw_material_expense end,0)::numeric(18,2) raw_material_expense,
+      coalesce(case when o.operational_expense_total is not null then o.mapped_personnel_expense else p.personnel_expense end,0)::numeric(18,2) personnel_expense,
+      case when o.operational_expense_total is not null then 0::numeric(18,2) else greatest(coalesce(p.total_purchase_expense,0)-coalesce(p.admin_expense,0)-coalesce(p.maintenance_expense,0)-coalesce(p.raw_material_expense,0)-coalesce(p.personnel_expense,0),0)::numeric(18,2) end other_purchase_expense,
       coalesce(p.total_purchase_expense,0)::numeric(18,2) total_purchase_expense,
       greatest(coalesce(l.ledger_operating_expense,0)-coalesce(p.total_purchase_expense,0),0)::numeric(18,2) other_operating_expense,
       o.operational_expense_total,
