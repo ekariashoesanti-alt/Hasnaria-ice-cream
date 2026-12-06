@@ -19,13 +19,11 @@ function harness(file, handlerName) {
     get_finance_period_pack_v1: { period: '2026-10-01', income_current: { revenue_sales: 10 }, income_previous: {}, position_current: {}, position_previous: {}, position_lines_current: [], position_lines_previous: [], readiness: {} },
     get_finance_management_period_v1: { period: '2026-10-01', previous_period: '2026-09-01', current: { revenue_sales: 10 }, previous: {} },
     get_owner_finance_management_monthly_v2: [{ month: '2026-10-01', sales_revenue: 10, total_purchase_expense: 2, known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
-    finance_trial_balance_monthly_v1: [
-      { period_month: '2026-10-01', account_code: '4000', account_type: 'REVENUE', period_debit: 0, period_credit: 10 },
-      { period_month: '2026-10-01', account_code: '6400', account_type: 'EXPENSE', period_debit: 0, period_credit: 0 },
-      { period_month: '2026-10-01', account_code: '6500', account_type: 'EXPENSE', period_debit: 0, period_credit: 0 }
-    ],
+    finance_trial_balance_monthly_v1: [],
+    finance_accounts: [{ code: '4000', account_type: 'REVENUE' }, { code: '6400', account_type: 'EXPENSE' }, { code: '6500', account_type: 'EXPENSE' }],
+    finance_journal_entries: [],
     finance_purchase_expense_bridge_v1: [{ period_month: '2026-10-01', total_amount: 2 }],
-    owner_cashflow_monthly_v2: [{ month: '2026-10-01', known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
+    owner_cashflow_monthly_v2: [{ month: '2026-10-01', sales_revenue: 10, known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
     get_purchase_control_period_v1: { rows: [{ total_amount: 10, expense_account_code: '6100', expense_category: 'Beban Administrasi' }], control: { finance_link_status: 'MATCH' } },
     ui_finance_alerts: [],
     ui_period_catalog_v1: [{ period_start: '2026-10-01', period_key: '2026-10' }],
@@ -95,7 +93,7 @@ function harness(file, handlerName) {
     from(name) {
       const args = {};
       const query = {
-        select() { return this; }, eq(key, value) { args[key] = value; return this; }, gte(key, value) { args['gte_'+key] = value; return this; }, lte(key, value) { args['lte_'+key] = value; return this; }, order() { return this; }, limit() { return this; },
+        select() { return this; }, eq(key, value) { args[key] = value; return this; }, neq(key, value) { args['neq_'+key] = value; return this; }, not(key, op, value) { args['not_'+key] = [op, value]; return this; }, in(key, value) { args['in_'+key] = value; return this; }, gte(key, value) { args['gte_'+key] = value; return this; }, lte(key, value) { args['lte_'+key] = value; return this; }, order() { return this; }, limit() { return this; },
         then(resolve, reject) {
           calls.push({ name, args, kind: 'select' });
           const payload = clone(data[name]), failed = control.fail || control.failTable === name, gate = control.gate;
@@ -183,9 +181,16 @@ function harness(file, handlerName) {
   ];
   for (const [file, handlerName, table, change] of modules) {
     if (file === 'finance-accuracy-v6.js') {
-      assert.match(fs.readFileSync(path.join(__dirname, '..', 'owner-finance-stock-v3.js'), 'utf8'), /finance-accuracy-v6\.js\?v=18/, 'finance loader cache-busts the current report runtime');
+      assert.match(fs.readFileSync(path.join(__dirname, '..', 'owner-finance-stock-v3.js'), 'utf8'), /finance-accuracy-v6\.js\?v=19/, 'finance loader cache-busts the current report runtime');
     }
     const h = harness(file, handlerName); await h.start();
+    if (file === 'finance-accuracy-v6.js') {
+      assert.ok(h.calls.some(x => x.name === 'owner_cashflow_monthly_v2'), 'control dashboard reads monthly cash summary');
+      assert.ok(h.calls.some(x => x.name === 'finance_purchase_expense_bridge_v1'), 'control dashboard reads canonical purchase bridge');
+      assert.ok(h.calls.some(x => x.name === 'finance_accounts'), 'control dashboard reads chart of accounts');
+      assert.ok(h.calls.some(x => x.name === 'finance_journal_entries'), 'control dashboard reads bounded journal rows');
+      assert.ok(!h.calls.some(x => x.name === 'finance_trial_balance_monthly_v1'), 'control dashboard does not query the expensive cumulative ledger view');
+    }
     if (file === 'finance-accuracy-v6.js') {
       assert.match(h.rendered, /Kontrol Keuangan/, 'Finance exposes a dedicated control-center page');
       assert.match(h.rendered, /Kesehatan Keuangan/, 'control page contains the owner health dashboard');
