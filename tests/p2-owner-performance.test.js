@@ -64,7 +64,7 @@ assert.match(operational, /\/expenses-oneview-v1\.js\?v=5/,
   'Pengeluaran must load its independent cache-busted one-view runtime');
 assert.match(expensesOneView, /04\. Rincian Transaksi Pengeluaran/,
   'Independent Pengeluaran runtime must render transaction details inline');
-assert.match(buildIndex, /owner-shell-guard\.js\?v=19/,
+assert.match(buildIndex, /owner-shell-guard\.js\?v=20/,
   'production Owner shell must be cache-busted');
 
 console.log('P2 Owner runtime performance contracts: PASS');
