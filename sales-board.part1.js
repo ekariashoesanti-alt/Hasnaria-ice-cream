@@ -375,6 +375,13 @@ ice && STATE.slice.type === 'day' && STATE.slice.id === x.key;
     if (STATE.draw) return;
     STATE.draw = true;
 
+    // Keep the already-rendered board on screen during a background refresh.
+    // Replacing it with the loading skeleton causes a visible flash.
+    if (STATE.loading && STATE.fetched && board.getAttribute('data-ready') === '1') {
+      STATE.draw = false;
+      return;
+    }
+
     var html = '<div class="sb-wrap">' +
       '<div class="sb-head">' +
       '<div>' +
@@ -405,7 +412,7 @@ ice && STATE.slice.type === 'day' && STATE.slice.id === x.key;
         '<button type="button" class="sb-help" id="sbBtnSeedDemo" style="background:#eef7f3;border-color:#176b55;color:#176b55;font-weight:700">⚡ Muat Data Majoo Jan 2026 (337 Transaksi)</button>' +
         '</div>' +
         '</div></div>' + renderFormatHelpModal() + renderReportSourceChoiceModal() + renderReportPreviewModal();
-      board.innerHTML = html; STATE.draw = false; bind(); return;
+      board.innerHTML = html; board.setAttribute('data-ready', '1'); STATE.draw = false; bind(); return;
     }
 
     ensureView();
