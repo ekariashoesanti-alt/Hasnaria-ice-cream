@@ -32,24 +32,44 @@ async function fetchPack(){if(state.pack)return state.pack;await waitReady();var
 async function fetchManagement(){
  state.managementError='';
  await waitReady();
- var r=await db.rpc('get_owner_finance_management_monthly_v2',{p_brand:BRAND});
- var rpcRows=!r.error&&Array.isArray(r.data)?r.data:[];
- // Always reconcile the selected month against canonical reporting views. A non-empty RPC
- // response for other months must never be mistaken for data for the selected month.
+ var selected=periodKey(state.period);
+ if(!selected)throw new Error('Periode laporan belum dipilih.');
+ // Read an explicit rolling six-month window ending at the selected period.
+ // A global LIMIT 12 can omit the selected month when future/imported periods exist.
+ var endDate=new Date(selected+'T00:00:00Z');
+ endDate.setUTCMonth(endDate.getUTCMonth()-5);
+ var fromPeriod=endDate.toISOString().slice(0,7)+'-01';
  var reads=await Promise.all([
-  db.from('finance_income_statement_purchase_basis_v1').select('*').eq('brand_id',BRAND).order('period_month',{ascending:false}).limit(12),
-  db.from('owner_cashflow_monthly_v2').select('*').eq('brand_id',BRAND).order('month',{ascending:false}).limit(12)
+  db.from('finance_income_statement_purchase_basis_v1').select('*').eq('brand_id',BRAND).gte('period_month',fromPeriod).lte('period_month',selected).order('period_month',{ascending:true}),
+  db.from('owner_cashflow_monthly_v2').select('*').eq('brand_id',BRAND).gte('month',fromPeriod).lte('month',selected).order('month',{ascending:true})
  ]);
  var income=reads[0],cash=reads[1];
- if(income.error)throw new Error('Laporan laba rugi tidak dapat dibaca: '+(income.error.message||income.error.code||'query error')+(r.error?' · RPC: '+(r.error.message||r.error.code):''));
- if(cash.error)throw new Error('Arus kas tidak dapat dibaca: '+(cash.error.message||cash.error.code||'query error')+(r.error?' · RPC: '+(r.error.message||r.error.code):''));
+ if(income.error)throw new Error('Laporan laba rugi tidak dapat dibaca: '+(income.error.message||income.error.code||'query error'));
+ if(cash.error)throw new Error('Arus kas tidak dapat dibaca: '+(cash.error.message||cash.error.code||'query error'));
  var byMonth={};
- rpcRows.forEach(function(x){var k=periodKey(x.month||x.period_month);if(k)byMonth[k]=Object.assign({},x,{month:k})});
- (income.data||[]).forEach(function(x){var k=periodKey(x.period_month);if(!k)return;byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{month:k,sales_revenue:n(x.revenue_sales),total_purchase_expense:n(x.total_purchase_expense),profit_after_tax:n(x.profit_after_tax)})});
- (cash.data||[]).forEach(function(x){var k=periodKey(x.month);if(!k)return;byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{month:k,known_cash_in:n(x.known_cash_in),known_cash_out:n(x.known_cash_out),net_known_cash_movement:n(x.net_known_cash_movement),cashflow_data_status:x.cashflow_data_status||'partial'})});
- state.management=Object.keys(byMonth).sort().reverse().slice(0,12).map(function(k){return byMonth[k]});
- var selected=state.management.find(function(x){return periodKey(x.month)===state.period});
- if(!selected)throw new Error('Data '+monthLabel(state.period)+' tidak ditemukan. Bulan tersedia: '+state.management.map(function(x){return monthLabel(x.month)}).join(', ')+(r.error?' · RPC: '+(r.error.message||r.error.code):''));
+ (income.data||[]).forEach(function(x){
+  var k=periodKey(x.period_month);if(!k)return;
+  byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{
+   month:k,sales_revenue:n(x.revenue_sales),total_purchase_expense:n(x.total_purchase_expense),
+   profit_after_tax:n(x.profit_after_tax),income_source_present:true
+  });
+ });
+ (cash.data||[]).forEach(function(x){
+  var k=periodKey(x.month);if(!k)return;
+  byMonth[k]=Object.assign(byMonth[k]||{month:k},x,{
+   month:k,known_cash_in:n(x.known_cash_in),known_cash_out:n(x.known_cash_out),
+   net_known_cash_movement:n(x.net_known_cash_movement),
+   cashflow_data_status:x.cashflow_data_status||'partial',cashflow_source_present:true
+  });
+ });
+ state.management=Object.keys(byMonth).sort().reverse().map(function(k){return byMonth[k]});
+ var selectedRow=state.management.find(function(x){return periodKey(x.month)===selected});
+ if(!selectedRow){
+  throw new Error('Data '+monthLabel(selected)+' tidak ditemukan pada sumber laporan keuangan. Rentang yang diperiksa: '+fromPeriod+' s.d. '+selected+'. Laba rugi: '+(income.data||[]).length+' baris; arus kas: '+(cash.data||[]).length+' baris.');
+ }
+ if(!selectedRow.income_source_present){
+  throw new Error('Data laba rugi '+monthLabel(selected)+' belum tersedia pada finance_income_statement_purchase_basis_v1. Arus kas '+(selectedRow.cashflow_source_present?'tersedia':'belum tersedia')+'.');
+ }
  return state.management;
 }
 async function fetchBudgets(){await waitReady();var r=await db.from('budget_vs_actual').select('*').eq('brand_id',BRAND).order('period_start',{ascending:false}).limit(100);if(r.error)throw r.error;state.budgets=r.data||[];return state.budgets}
