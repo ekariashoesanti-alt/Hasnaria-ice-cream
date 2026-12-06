@@ -1,0 +1,5 @@
+.auth-boot{display:none;min-height:100vh;place-items:center;padding:24px;color:#176b55;font-size:14px;font-weight:700;background:#f3f6f4}
+body.auth-checking #auth{display:none!important}
+body.auth-checking #authBoot{display:grid!important}
+.auth-boot:before{content:'';width:18px;height:18px;border:2px solid #c9ddd3;border-top-color:#176b55;border-radius:50%;margin-right:10px;animation:hsn-auth-spin .8s linear infinite}
+@keyframes hsn-auth-spin{to{transform:rotate(360deg)}}

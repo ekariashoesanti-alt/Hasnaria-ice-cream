@@ -145,7 +145,7 @@ test('Pengeluaran keeps last successful data when a period refresh fails',()=>{
  assert.match(admin,/if\(S\.dataPeriod&&S\.period&&S\.dataPeriod===S\.period&&S\.periods\.length&&!\(o&&o\.force\)\)/);
  assert.match(admin,/administration-oneview-v1\.css\?v=3/);
  const operational=fs.readFileSync('operational-v1.js','utf8');
- assert.match(operational,/expenses-oneview-v1\.js\?v=5/);
+ assert.match(operational,/expenses-oneview-v1\.js\?v=6/);
  assert.match(operational,/__HASNARIA_EXPENSES_ONEVIEW\.mount/);
  assert.doesNotMatch(operational,/administration-v1\.js\?v=20/);
 });
