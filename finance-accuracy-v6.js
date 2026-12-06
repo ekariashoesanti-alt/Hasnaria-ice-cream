@@ -22,7 +22,7 @@ function getHost(){return document.getElementById('ops')}
 function currentPeriodMeta(){var a=(state.pack&&state.pack.periods)||[];return a.find(function(x){return periodKey(x.period_month)===state.period})||null}
 
 function ensureCss(){
-  if(!document.getElementById('hasnaria-finance-stock-v2-css')){var l=document.createElement('link');l.id='hasnaria-finance-stock-v2-css';l.rel='stylesheet';l.href='/finance-stock-v2.css?v=8';document.head.appendChild(l)}
+  if(!document.getElementById('hasnaria-finance-stock-v2-css')){var l=document.createElement('link');l.id='hasnaria-finance-stock-v2-css';l.rel='stylesheet';l.href='/finance-stock-v2.css?v=9';document.head.appendChild(l)}
 }
 
 function ensureRoot(){var h=getHost();if(!h||h.classList.contains('hidden'))return null;var r=h.querySelector('[data-finance-v6="1"]');if(r)return r;var boot=h.querySelector('[data-finance-boot="1"]');if(boot){boot.className='fsv2-shell finv7-root';boot.removeAttribute('data-finance-boot');boot.setAttribute('data-finance-v6','1');boot.innerHTML='<div class="fsv2-report finv7-loading-panel"><span class="finv7-spinner"></span></div>';return boot}h.innerHTML='<div class="fsv2-shell finv7-root" data-finance-v6="1"><div class="fsv2-report finv7-loading-panel"><span class="finv7-spinner"></span></div></div>';return h.querySelector('[data-finance-v6="1"]')}
