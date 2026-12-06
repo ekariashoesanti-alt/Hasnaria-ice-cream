@@ -24,7 +24,7 @@ assert.match(core, /ev === "INITIAL_SESSION"/,
   'auth bootstrap must handle Supabase INITIAL_SESSION');
 assert.match(core, /enteredUserId === user\.id \|\| enteringUserId === user\.id/,
   'getSession and INITIAL_SESSION must not bootstrap the same user twice');
-assert.match(salesDrawStart, /STATE\.loading && STATE\.fetched && board\.getAttribute\('data-ready'\) === '1'/,
+assert.match(salesDrawStart, /STATE\.loading && STATE\.fetched && board\.getAttribute && board\.getAttribute\('data-ready'\) === '1'/,
   'background Sales refresh must retain the already-rendered board');
 assert.match(salesDrawEnd, /board\.setAttribute\('data-ready', '1'\)/,
   'Sales board must mark its first completed render before later refreshes');
