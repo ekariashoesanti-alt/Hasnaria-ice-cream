@@ -5,6 +5,12 @@
 (function(root){
   'use strict';
   function text(x){return String(x==null?'':x).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();}
+  // Explicitly owner-approved POS variants that roll up to existing master products.
+  // Keep source SKU intact; never overwrite products.sku or create duplicate stock recipes.
+  var PRODUCT_ALIASES={
+    'rabokki rose':'rabokki',
+    'topokki rose':'topokki'
+  };
   function validCount(x){return Number.isSafeInteger(Number(x))&&Number(x)>=0;}
   function calc(input){
     var o=input||{},b=o.batch||{},lines=o.lines||[],products=o.products||[],
@@ -52,9 +58,10 @@
       if(!validCount(qty)||!validCount(refund)||refund>qty)
         throw Error('Qty / refund SKU tidak valid');
       totalUnits+=qty; refundsExposure+=refund;
-      var skuMatches=skuIndex.get(key)||[],nameMatches=index.get(text(name))||[],
-        matches=skuMatches.length?skuMatches:nameMatches,
-        mappingMethod=skuMatches.length?'exact_sku':'exact_name',
+      var aliasTarget=PRODUCT_ALIASES[text(name)],aliasMatches=aliasTarget?(index.get(aliasTarget)||[]):[],
+        skuMatches=skuIndex.get(key)||[],nameMatches=index.get(text(name))||[],
+        matches=skuMatches.length?skuMatches:(nameMatches.length?nameMatches:aliasMatches),
+        mappingMethod=skuMatches.length?'exact_sku':(nameMatches.length?'exact_name':(aliasMatches.length?'approved_alias':'unmatched')),
         p=matches.length===1?matches[0]:null,
         raw=p?componentMap.get(p.id)||[]:[],componentsValid=raw.length>0&&raw.every(function(c){
           return c.inventory_item_id&&Number(c.qty_per_sale)>0&&Number.isFinite(Number(c.qty_per_sale))&&inventory.has(c.inventory_item_id);
@@ -136,6 +143,7 @@
       unique_name_mapped:productResults.filter(function(x){return !!x.product_id;}).length,
       exact_sku_mapped:productResults.filter(function(x){return x.mapping_method==='exact_sku';}).length,
       exact_name_mapped:productResults.filter(function(x){return x.mapping_method==='exact_name';}).length,
+      approved_alias_mapped:productResults.filter(function(x){return x.mapping_method==='approved_alias';}).length,
       unmapped_sku_count:productResults.filter(function(x){return !x.product_id;}).length,
       bom_sku_count:skuWithBom,bom_units:unitsWithBom,
       no_bom_sku_count:missingBom,no_bom_units:unitsNoBom,
