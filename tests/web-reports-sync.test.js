@@ -23,7 +23,7 @@ function harness(file, handlerName) {
     finance_accounts: [{ code: '4000', account_type: 'REVENUE' }, { code: '6400', account_type: 'EXPENSE' }, { code: '6500', account_type: 'EXPENSE' }],
     finance_journal_entries: [],
     finance_purchase_expense_bridge_v1: [{ period_month: '2026-10-01', total_amount: 2 }],
-    owner_cashflow_monthly_v2: [{ month: '2026-10-01', known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
+    owner_cashflow_monthly_v2: [{ month: '2026-10-01', sales_revenue: 10, known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
     get_purchase_control_period_v1: { rows: [{ total_amount: 10, expense_account_code: '6100', expense_category: 'Beban Administrasi' }], control: { finance_link_status: 'MATCH' } },
     ui_finance_alerts: [],
     ui_period_catalog_v1: [{ period_start: '2026-10-01', period_key: '2026-10' }],
@@ -174,7 +174,7 @@ function harness(file, handlerName) {
   assert.doesNotMatch(purchaseBasisSource, /Total Beban Pembelian/, 'legacy purchase-only total label is removed');
   assert.match(purchaseBasisSource, /total_operating_expense/, 'profit and loss uses the reconciled operational expense total');
   const modules = [
-    ['finance-accuracy-v6.js', 'owner-finance-report', 'get_finance_period_pack_v1', x => x.income_current.revenue_sales = 90],
+    ['finance-accuracy-v6.js', 'owner-finance-report', 'owner_cashflow_monthly_v2', x => x[0].sales_revenue = 90],
     ['finance-purchase-basis-v1.js', 'owner-finance-management', 'get_finance_management_period_v1', x => x.current.revenue_sales = 90],
     ['purchase-finance-alignment-v1.js', 'owner-purchase-report', 'get_purchase_control_period_v1', x => x.rows[0].total_amount = 90],
     ['administration-v1.js', 'owner-administration-report', 'ui_administration_overview_v1', x => x[0].admin_amount = 90]
