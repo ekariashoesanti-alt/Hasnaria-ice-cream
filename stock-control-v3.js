@@ -2173,7 +2173,7 @@
       ' KPI dan ledger stok tetap tidak berubah.</div>';
     var summary='<div class="sc3-filters">'+
       '<span><b>'+fmt(z.source_sku_count)+'</b> SKU sumber</span>'+
-      '<span><b>'+fmt(z.unique_name_mapped)+'</b> SKU terpetakan ('+fmt(z.exact_sku_mapped)+' kode · '+fmt(z.exact_name_mapped)+' nama)</span>'+
+      '<span><b>'+fmt(z.unique_name_mapped)+'</b> SKU terpetakan ('+fmt(z.exact_sku_mapped)+' kode · '+fmt(z.exact_name_mapped)+' nama · '+fmt(z.approved_alias_mapped||0)+' alias disetujui)</span>'+
       '<span><b>'+fmt(z.unmapped_sku_count)+'</b> SKU belum terpetakan</span>'+
       '<span><b>'+fmt(z.total_units)+'</b> unit Majoo</span>'+
       '<span><b>'+fmt(z.bom_sku_count)+'</b> SKU punya BOM ('+fmt(z.bom_units)+' unit)</span>'+
