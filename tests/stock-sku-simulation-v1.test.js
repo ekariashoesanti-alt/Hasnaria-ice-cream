@@ -166,3 +166,32 @@ test('exact source SKU match takes priority over product-name fallback',()=>{
   assert.equal(r.products[0].product_id,'p1');
   assert.equal(r.products[0].mapping_method,'exact_sku');
 });
+
+test('approved Rose POS variants roll up to existing Rabokki and Topokki masters',()=>{
+  const a=fixture();
+  a.lines=[
+    {source_sku:'#FO67',source_product_name:'RABOKKI ROSE',quantity:5,refund_quantity:0},
+    {source_sku:'#FO69',source_product_name:'TOPOKKI ROSE',quantity:7,refund_quantity:0}
+  ];
+  a.batch.source_row_count=2;
+  a.products=[
+    {id:'rabokki',name:'RABOKKI',active:true,sku:null},
+    {id:'topokki',name:'Topokki',active:true,sku:null}
+  ];
+  a.components=[
+    {product_id:'rabokki',inventory_item_id:'rice',qty_per_sale:10,bom_status:'suggested',active:true},
+    {product_id:'topokki',inventory_item_id:'sauce',qty_per_sale:2,bom_status:'suggested',active:true}
+  ];
+  a.approvals=[{product_id:'rabokki',status:'draft'},{product_id:'topokki',status:'draft'}];
+  a.conversions=[];
+  const r=mod.calculate(a);
+  assert.equal(r.unique_name_mapped,2);
+  assert.equal(r.approved_alias_mapped,2);
+  assert.equal(r.unmapped_sku_count,0);
+  assert.equal(r.products[0].product_id,'rabokki');
+  assert.equal(r.products[0].mapping_method,'approved_alias');
+  assert.equal(r.products[1].product_id,'topokki');
+  assert.equal(r.products[1].mapping_method,'approved_alias');
+  assert.equal(r.bom_sku_count,2);
+  assert.equal(r.stock_posting_allowed,false);
+});
