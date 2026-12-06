@@ -212,11 +212,11 @@ EESE=2|ODENG TIPIS=2|Topokki=5|BAKSO UDANG=1|CHIKUWA=1|KUAH ODENG=2|SCALLOP=1|IC
     if (salesSyncing || !canSyncSales()) return false;
     var h = document.getElementById('sales'), root = h.querySelector('.sale-board');
     var context = window.__HASNARIA_CONTEXT, view = salesSyncView(), generation = salesSyncGeneration;
-    var previousRows = STATE.rows, previousHourly = STATE.hourlySales;
+    var previousRows = STATE.rows;
     function current() {
       return generation === salesSyncGeneration && context === window.__HASNARIA_CONTEXT &&
         h === document.getElementById('sales') && root === h.querySelector('.sale-board') &&
-        view === salesSyncView() && previousRows === STATE.rows && previousHourly === STATE.hourlySales && canSyncSales();
+        view === salesSyncView() && previousRows === STATE.rows && canSyncSales();
     }
     salesSyncing = true;
     try {
@@ -228,12 +228,9 @@ EESE=2|ODENG TIPIS=2|Topokki=5|BAKSO UDANG=1|CHIKUWA=1|KUAH ODENG=2|SCALLOP=1|IC
       var rows = (raw || []).map(function (r) {
         return Object.assign({}, r, { cash_revenue: Number(r.cash_revenue || 0), transactions: Number(r.transactions || 0) });
       });
-      var minDate = rows.length ? rows[0].metric_date : '';
-      var maxDate = rows.length ? rows[rows.length - 1].metric_date : '';
-      var hourly = minDate && maxDate ? (await api('sales?brand_id=eq.' + encodeURIComponent(BRAND) + '&sold_at=gte.' + encodeURIComponent(minDate) + '&sold_at=lte.' + encodeURIComponent(maxDate) + '&select=sold_at,sold_hour,transaction_count&limit=50000&order=sold_at.asc', { headers: headers }) || []) : [];
       if (token !== await getTok() || !current()) return false;
-      var changed = !!STATE.error || JSON.stringify([STATE.rows, STATE.hourlySales]) !== JSON.stringify([rows, hourly]);
-      STATE.rows = rows; STATE.hourlySales = hourly; STATE.error = '';
+      var changed = !!STATE.error || JSON.stringify(STATE.rows) !== JSON.stringify(rows);
+      STATE.rows = rows; STATE.hourlySales = []; STATE.hourlyLoading = false; STATE.hourlyError = ''; STATE.error = '';
       if (changed) draw();
       return true;
     } catch (_) {

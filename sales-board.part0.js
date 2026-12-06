@@ -369,32 +369,14 @@
           transactions: Number(r.transactions || 0)
         });
       });
-      var minDate = STATE.rows.length ? STATE.rows[0].metric_date : '';
-      var maxDate = STATE.rows.length ? STATE.rows[STATE.rows.length - 1].metric_date : '';
+      // First paint only needs the compact daily aggregate. The hourly chart
+      // loads its own monthly aggregate through get_sales_hourly_month_v1.
+      // Avoid downloading raw sales rows (up to 50,000) on every dashboard open.
       STATE.hourlySales = [];
-      // The main dashboard uses daily_metrics. Start the optional hourly series
-      // in the background so a large detail response cannot block first paint.
-      var hourlyRequest = minDate && maxDate
-        ? api('sales?brand_id=eq.' + encodeURIComponent(BRAND) + '&sold_at=gte.' + encodeURIComponent(minDate) + '&sold_at=lte.' + encodeURIComponent(maxDate) + '&select=sold_at,sold_hour,transaction_count&limit=50000&order=sold_at.asc')
-        : null;
-      STATE.hourlyLoading = !!hourlyRequest;
+      STATE.hourlyLoading = false; STATE.hourlyError = '';
       STATE.loading = false; STATE.fetched = true; STATE.error = '';
       if (!STATE.viewFrom) ensureView();
       draw();
-      if (hourlyRequest) {
-        hourlyRequest.then(function (hourly) {
-          if (generation !== STATE.loadGeneration) return;
-          STATE.hourlySales = hourly || [];
-          STATE.hourlyLoading = false; STATE.hourlyError = '';
-          draw();
-        }).catch(function (hourlyError) {
-          if (generation !== STATE.loadGeneration) return;
-          STATE.hourlyLoading = false;
-          STATE.hourlyError = hourlyError && hourlyError.message ? hourlyError.message : String(hourlyError);
-          // Hourly insight is optional: keep the already-rendered revenue dashboard usable.
-          draw();
-        });
-      }
     } catch (e) {
       if (generation !== STATE.loadGeneration) return;
       STATE.loading = false; STATE.fetched = false; STATE.error = e.message;
