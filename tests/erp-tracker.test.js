@@ -73,7 +73,7 @@ for (const task of data.tasks) {
   }
 }
 
-assert(appSource.includes("var OWNER_SHELL = '/owner-shell-guard.js?v=19';"), 'owner navigation guard cache version is current');
+assert(appSource.includes("var OWNER_SHELL = '/owner-shell-guard.js?v=20';"), 'owner navigation guard cache version is current');
 assert(!appSource.includes("load('/xlsx-preload.js?v=6');"), 'Purchase/XLSX must not load unconditionally at startup');
 assert(appSource.includes('window.__HASNARIA_LOAD_PURCHASE=ensurePurchaseRuntime'), 'Purchase runtime must be exposed as a lazy loader');
 assert(appSource.includes('window.__HASNARIA_LOAD_STOCK=ensureStockRuntime'), 'Stock runtime must be exposed as a lazy loader');
@@ -131,7 +131,7 @@ assert(ownerShellSource.includes('c.navigate=safeNavigate'), 'Owner context navi
 assert(ownerShellSource.includes('if(++tries<80)setTimeout(boot,100)'), 'Owner executive bootstrap retry must stay bounded');
 assert(!ownerShellSource.includes('owner-finance-stock-v3.js'), 'Owner shell must not load the legacy Finance/Stock shell in executive mode');
 assert(!ownerShellSource.includes("/administration-v1.js?v=12"), 'Owner shell must not load a standalone Administrasi runtime');
-assert(operationalSource.includes("/expenses-oneview-v1.js?v=5") && operationalSource.includes("hostId:'opExpensesHost'") && operationalSource.includes("__HASNARIA_EXPENSES_ONEVIEW.mount"), 'Operasional Pengeluaran must load its independent one-view runtime');
+assert(operationalSource.includes("/expenses-oneview-v1.js?v=6") && operationalSource.includes("hostId:'opExpensesHost'") && operationalSource.includes("__HASNARIA_EXPENSES_ONEVIEW.mount"), 'Operasional Pengeluaran must load its independent one-view runtime');
 assert(expensesOneViewSource.includes('01. Komposisi Pengeluaran') && expensesOneViewSource.includes('02. Tren Pengeluaran (Akumulasi 12 Bulan)') && expensesOneViewSource.includes('03. Struktur Biaya Periode') && expensesOneViewSource.includes('04. Rincian Transaksi Pengeluaran'), 'Independent Pengeluaran page must retain the four agreed one-view sections');
 assert(administrationSource.includes('__HASNARIA_ADMIN_V2'), 'Administrasi UI-5 runtime marker must be present');
 assert(administrationSource.includes('window.__HASNARIA_ADMIN_V2={mount:mount}') && administrationSource.includes('window.__HASNARIA_ADMIN_V1=window.__HASNARIA_ADMIN_V2'), 'Administrasi UI-5 must expose V2 runtime with V1 compatibility alias');
@@ -211,7 +211,7 @@ assert(canonicalPurchaseFinanceMigration.includes("'hpp','retired'"), 'managemen
 assert(operationalBridgeSource.includes("Object.defineProperty(window,'__HASNARIA_OPERATIONS_V1_MOUNT'"), 'Operasional bridge intercepts mount assignment for an idempotency guard');
 assert(operationalBridgeSource.includes("if(!force&&mounted())return"), 'observer-driven non-force Operasional mounts are skipped after the shell exists');
 assert(operationalBridgeSource.includes('__hasnariaOperationalMountGuard'), 'wrapped Operasional mount is marked to prevent duplicate wrapping');
-assert(operationalBridgeSource.includes("s.src='/operational-v1.js?v=7'"), 'Operasional runtime remains lazy-loaded only when needed');
+assert(operationalBridgeSource.includes("s.src='/operational-v1.js?v=8'"), 'Operasional runtime remains lazy-loaded only when needed');
 assert(operationalBridgeSource.includes("state.navObserver.observe(tabs,{childList:true})"), 'Operasional bridge observes only direct navigation child changes');
 assert(operationalBridgeSource.includes("state.mainObserver.observe(main,{childList:true})"), 'Operasional bridge observes only direct main-section child changes');
 assert(!operationalBridgeSource.includes("observe(document.body,{childList:true,subtree:true})"), 'Operasional bridge must not observe the entire document subtree');
