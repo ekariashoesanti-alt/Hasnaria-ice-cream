@@ -10,6 +10,22 @@ const core = read('core-app.js');
 const guard = read('owner-shell-guard.js');
 const dashboard = read('owner-dashboard-one-view.js');
 const kpis = read('owner-ceo-kpi-v1.js');
+const index = read('index.html');
+const salesDrawStart = read('sales-board.part1.js');
+const salesDrawEnd = read('sales-board.part2.js');
+
+assert.match(index, /<body class="auth-checking">[\s\S]*?body\.auth-checking #auth\{display:none!important\}/,
+  'login form must stay hidden until Supabase has resolved the persisted session');
+assert.match(index, /id="authBoot"[^>]*>Memulihkan sesi/,
+  'refresh must show a neutral session-restoration state instead of the login form');
+assert.match(core, /ev === "INITIAL_SESSION"/,
+  'auth bootstrap must handle Supabase INITIAL_SESSION');
+assert.match(core, /enteredUserId === user\.id \|\| enteringUserId === user\.id/,
+  'getSession and INITIAL_SESSION must not bootstrap the same user twice');
+assert.match(salesDrawStart, /STATE\.loading && STATE\.fetched && board\.getAttribute\('data-ready'\) === '1'/,
+  'background Sales refresh must retain the already-rendered board');
+assert.match(salesDrawEnd, /board\.setAttribute\('data-ready', '1'\)/,
+  'Sales board must mark its first completed render before later refreshes');
 
 assert.match(core, /if\(role!=='owner'\)\s*\$\("dashboard"\)\.innerHTML\s*=/,
   'legacy daily report must never paint for an authenticated Owner');
