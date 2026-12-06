@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Hasnaria</title>
+  <g fill="#9cff00">
+    <path d="M126 231C75 209 28 164 20 76c54-3 111 24 132 75 14 35 4 62-26 80Z"/>
+    <path d="M130 232c-2-59 20-120 67-151 22-15 46-22 70-23-3 75-33 130-89 159-17 9-33 14-48 15Z"/>
+  </g>
+  <g fill="none" stroke="#08734c" stroke-width="8" stroke-linecap="round">
+    <path d="M127 225c-14-66-46-111-94-137"/>
+    <path d="M130 226c17-63 56-112 108-145"/>
+  </g>
+</svg>
