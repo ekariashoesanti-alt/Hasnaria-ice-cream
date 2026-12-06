@@ -11,6 +11,7 @@ const guard = read('owner-shell-guard.js');
 const dashboard = read('owner-dashboard-one-view.js');
 const kpis = read('owner-ceo-kpi-v1.js');
 const index = read('index.html');
+const authBoot = read('auth-boot.css');
 const salesDrawStart = read('sales-board.part1.js');
 const salesDrawEnd = read('sales-board.part2.js');
 
