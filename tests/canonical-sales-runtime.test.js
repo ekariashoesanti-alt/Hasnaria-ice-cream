@@ -14,7 +14,8 @@ try {
   if (!runtime.includes('window.__HASNARIA_IMPORT_V2')) throw new Error('Majoo importer v2 is missing');
   if (!runtime.includes('hourlyLoading: false')) throw new Error('Sales hourly loading state is missing');
   if (!runtime.includes('STATE.loading = false; STATE.fetched = true; STATE.error = \'\';')) throw new Error('Sales daily metrics must unlock first paint before hourly detail completes');
-  if (!runtime.includes('hourlyRequest.then(function (hourly)')) throw new Error('Sales hourly detail must load asynchronously after first paint');
+  if (runtime.includes('limit=50000&order=sold_at.asc')) throw new Error('Raw sales detail must not be downloaded by the dashboard first-paint runtime');
+  if (!runtime.includes('Avoid downloading raw sales rows (up to 50,000) on every dashboard open.')) throw new Error('Sales first-paint query optimization is missing');
   if (!runtime.includes('Sedang memuat data jam transaksi')) throw new Error('Sales hourly chart must show a non-blocking loading state');
   if (!runtime.includes('generation !== STATE.loadGeneration')) throw new Error('Sales background requests must ignore stale generations');
   if (!runtime.includes('window.__HASNARIA_PRODUCT_REPORT_V1')) throw new Error('Monthly SKU parser is missing from canonical runtime');
