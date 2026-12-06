@@ -203,8 +203,14 @@ function harness(file, handlerName) {
     await h.refresh(); await h.settle();
     assert.equal(h.writes, initial, file + ': unchanged payload preserves DOM');
     change(h.data[table]);
+    if (file === 'finance-accuracy-v6.js') h.data.get_finance_period_pack_v1.income_current.revenue_sales = 90;
     await h.refresh(); await h.settle();
     assert.match(h.rendered, /90/, file + ': changed persisted values reach the existing report');
+    if (file === 'finance-accuracy-v6.js') {
+      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'control');
+      assert.match(h.rendered, /Rp 90/, 'Owner Control Center displays updated values from the independent monthly cash source');
+      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'reports');
+    }
     const updated = h.writes, requestCount = h.calls.length;
     h.control.safe = false; await h.refresh();
     h.control.safe = true; h.control.hidden = true; await h.refresh();
