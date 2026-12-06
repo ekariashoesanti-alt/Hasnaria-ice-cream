@@ -22,8 +22,8 @@ assert.match(kpis, /periodCache[\s\S]*?180000/,
   'KPI data is cached for three minutes by selected period');
 assert.match(kpis, /while\(cachedPeriods\.length>6\)/,
   'period cache remains bounded');
-assert.match(app, /owner-shell-guard\.js\?v=19/);
+assert.match(app, /owner-shell-guard\.js\?v=20/);
 assert.match(shell, /owner-dashboard-one-view\.js\?v=13/);
 assert.match(shell, /owner-ceo-kpi-v1\.js\?v=8/);
-assert.match(indexBuilder, /owner-shell-guard\.js\?v=19/);
+assert.match(indexBuilder, /owner-shell-guard\.js\?v=20/);
 console.log('Owner progressive data loading and bounded KPI cache: PASS');

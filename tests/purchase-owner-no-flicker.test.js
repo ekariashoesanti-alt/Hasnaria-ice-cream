@@ -33,9 +33,9 @@ ownerRender(host);
 assert.equal(replaced, 0, 'Repeated Owner render should leave canonical summary and upload controls mounted');
 
 assert.match(app, /core-app\.js\?v=10/);
-assert.match(app, /owner-shell-guard\.js\?v=19/);
+assert.match(app, /owner-shell-guard\.js\?v=20/);
 assert.match(index, /app\.js\?v=p075/);
-assert.match(build, /owner-shell-guard\.js\?v=19/);
+assert.match(build, /owner-shell-guard\.js\?v=20/);
 assert.match(build, /purchase-lazy-loader\.js\?v=3/);
 assert.match(lazy, /purchase-analytics\.js\?v=7/);
 console.log('Purchase Owner flicker regression: PASS');
