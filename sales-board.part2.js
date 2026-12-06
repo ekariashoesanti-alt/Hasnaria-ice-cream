@@ -80,6 +80,7 @@ v class="sb-period">' +
 
     html += '</div>' + renderFormatHelpModal() + renderReportSourceChoiceModal() + renderReportPreviewModal() + renderImportStatusModal();
     board.innerHTML = html;
+    board.setAttribute('data-ready', '1');
     STATE.draw = false;
     bind();
   }
