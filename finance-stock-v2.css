@@ -281,3 +281,26 @@
     flex-wrap:wrap;
   }
 }
+
+
+/* Final pagination sizing: identical compact controls on every report page. */
+#ops .finv7-report-pagination{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  gap:6px !important; margin-top:5px !important; padding:4px 6px !important;
+  font-size:7.5px !important; line-height:1.1 !important;
+}
+#ops .finv7-report-pagination > div{display:flex !important;align-items:center !important;gap:5px !important}
+#ops .finv7-report-pagination > div > button[data-fin-report-page]{
+  box-sizing:border-box !important; display:inline-flex !important; align-items:center !important;
+  justify-content:center !important; width:auto !important; min-width:0 !important;
+  min-height:25px !important; height:25px !important; padding:3px 7px !important;
+  margin:0 !important; border-radius:6px !important; font-family:inherit !important;
+  font-size:7.5px !important; font-weight:600 !important; line-height:1.1 !important;
+  white-space:nowrap !important;
+}
+#ops .finv7-report-pagination > div > b{
+  box-sizing:border-box !important; display:inline-flex !important; align-items:center !important;
+  justify-content:center !important; min-height:25px !important; height:25px !important;
+  padding:0 6px !important; margin:0 !important; font-size:7.5px !important;
+  line-height:1.1 !important; white-space:nowrap !important;
+}
