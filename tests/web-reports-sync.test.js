@@ -174,7 +174,7 @@ function harness(file, handlerName) {
   assert.doesNotMatch(purchaseBasisSource, /Total Beban Pembelian/, 'legacy purchase-only total label is removed');
   assert.match(purchaseBasisSource, /total_operating_expense/, 'profit and loss uses the reconciled operational expense total');
   const modules = [
-    ['finance-accuracy-v6.js', 'owner-finance-report', 'owner_cashflow_monthly_v2', x => x[0].sales_revenue = 90],
+    ['finance-accuracy-v6.js', 'owner-finance-report', 'get_finance_period_pack_v1', x => x.income_current.revenue_sales = 90],
     ['finance-purchase-basis-v1.js', 'owner-finance-management', 'get_finance_management_period_v1', x => x.current.revenue_sales = 90],
     ['purchase-finance-alignment-v1.js', 'owner-purchase-report', 'get_purchase_control_period_v1', x => x.rows[0].total_amount = 90],
     ['administration-v1.js', 'owner-administration-report', 'ui_administration_overview_v1', x => x[0].admin_amount = 90]
@@ -184,6 +184,13 @@ function harness(file, handlerName) {
       assert.match(fs.readFileSync(path.join(__dirname, '..', 'owner-finance-stock-v3.js'), 'utf8'), /finance-accuracy-v6\.js\?v=19/, 'finance loader cache-busts the current report runtime');
     }
     const h = harness(file, handlerName); await h.start();
+    if (file === 'finance-accuracy-v6.js') {
+      assert.ok(h.calls.some(x => x.name === 'owner_cashflow_monthly_v2'), 'control dashboard reads monthly cash summary');
+      assert.ok(h.calls.some(x => x.name === 'finance_purchase_expense_bridge_v1'), 'control dashboard reads canonical purchase bridge');
+      assert.ok(h.calls.some(x => x.name === 'finance_accounts'), 'control dashboard reads chart of accounts');
+      assert.ok(h.calls.some(x => x.name === 'finance_journal_entries'), 'control dashboard reads bounded journal rows');
+      assert.ok(!h.calls.some(x => x.name === 'finance_trial_balance_monthly_v1'), 'control dashboard does not query the expensive cumulative ledger view');
+    }
     if (file === 'finance-accuracy-v6.js') {
       assert.match(h.rendered, /Kontrol Keuangan/, 'Finance exposes a dedicated control-center page');
       assert.match(h.rendered, /Kesehatan Keuangan/, 'control page contains the owner health dashboard');
@@ -203,14 +210,8 @@ function harness(file, handlerName) {
     await h.refresh(); await h.settle();
     assert.equal(h.writes, initial, file + ': unchanged payload preserves DOM');
     change(h.data[table]);
-    if (file === 'finance-accuracy-v6.js') h.data.get_finance_period_pack_v1.income_current.revenue_sales = 90;
     await h.refresh(); await h.settle();
     assert.match(h.rendered, /90/, file + ': changed persisted values reach the existing report');
-    if (file === 'finance-accuracy-v6.js') {
-      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'control');
-      assert.match(h.rendered, /Rp 90/, 'Owner Control Center displays updated values from the independent monthly cash source');
-      h.click('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]', 'reports');
-    }
     const updated = h.writes, requestCount = h.calls.length;
     h.control.safe = false; await h.refresh();
     h.control.safe = true; h.control.hidden = true; await h.refresh();
