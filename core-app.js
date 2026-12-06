@@ -28,6 +28,7 @@
   var today = function () { return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&"+"amp;").replace(/</g, "&"+"lt;").replace(/>/g, "&"+"gt;"); };
   var db, me = null, role = "pending", metrics = [], expenses = [], social = [], roster = [], stock = [], tab = "dashboard";
+  var enteringUserId = null, enteredUserId = null;
   var legacyLoaded = { metrics:false, expenses:false, purchases:false, social:false, stock:false };
   var legacyLoading = {};
   var legacyLoadedAt = {};
@@ -249,7 +250,11 @@
   async function loadAll() {
     await ensureLegacyForTab(tab, true);
   }
-  function show(id) { ["auth", "pending", "app"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); }); }
+  function show(id) {
+    document.body.classList.remove("auth-checking");
+    var boot = $("authBoot"); if (boot) boot.classList.add("hidden");
+    ["auth", "pending", "app"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); });
+  }
   function setTab(id) {
     tab = id;
     if (role === "owner") document.body.classList.add("hasnaria-owner-erp"); else document.body.classList.remove("hasnaria-owner-erp");
@@ -641,9 +646,13 @@
   }
 
   async function enter(user) {
+    if (!user || !user.id) { show("auth"); return; }
+    if (enteredUserId === user.id || enteringUserId === user.id) return;
+    enteringUserId = user.id;
     try {
       try { localStorage.removeItem("hasnaria_guest"); } catch (e) {}
       await bootstrap(user);
+      enteredUserId = user.id;
       if (role === "pending") {
         $("pendingEmail").textContent = user.email || "";
         show("pending");
@@ -658,6 +667,8 @@
     } catch (e) {
       setAuthMessage("Gagal memuat: " + (e && e.message ? e.message : e));
       show("auth");
+    } finally {
+      enteringUserId = null;
     }
   }
   async function login() {
@@ -683,17 +694,27 @@
     if ($("logoutBtn")) $("logoutBtn").addEventListener("click", function () { db.auth.signOut(); location.reload(); });
     if ($("pendingOut")) $("pendingOut").addEventListener("click", function () { db.auth.signOut(); location.reload(); });
     if ($("password")) $("password").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
-    db.auth.getSession().then(function (x) {
-      if (x.data && x.data.session) enter(x.data.session.user);
-    });
+    // Subscribe before reading the session so INITIAL_SESSION is not missed.
+    // The entry guard makes the callback and getSession safe to race.
     db.auth.onAuthStateChange(function (ev, sess) {
-      // Never run Supabase queries inside the auth callback itself.
-      // Defer dashboard bootstrap to avoid an auth-lock deadlock after SIGNED_IN.
-      if (ev === "SIGNED_IN" && sess) {
+      if (ev === "INITIAL_SESSION") {
         setTimeout(function () {
-          if (!me) enter(sess.user);
+          if (sess) enter(sess.user);
+          else if (!me) show("auth");
         }, 0);
+      } else if (ev === "SIGNED_IN" && sess) {
+        setTimeout(function () { if (!me) enter(sess.user); }, 0);
       }
     });
-  }).catch(function (e) { setAuthMessage(e.message); });
+    db.auth.getSession().then(function (x) {
+      if (x.data && x.data.session) enter(x.data.session.user);
+      else if (!me) show("auth");
+    }).catch(function (e) {
+      setAuthMessage("Tidak dapat memulihkan sesi: " + (e && e.message ? e.message : e));
+      if (!me) show("auth");
+    });
+  }).catch(function (e) {
+    setAuthMessage(e.message);
+    show("auth");
+  });
 })();
