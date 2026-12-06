@@ -304,3 +304,30 @@
   padding:0 6px !important; margin:0 !important; font-size:7.5px !important;
   line-height:1.1 !important; white-space:nowrap !important;
 }
+
+
+/* Keep report pagination anchored to a consistent footer position across pages.
+   Reserve the same vertical footprint so shorter final pages leave blank space
+   above the footer instead of pulling pagination upward. */
+@media (min-width: 900px){
+  #ops [data-finance-v6="1"] .fsv2-pl:has(> .finv7-report-pagination){
+    min-height:420px;
+    display:flex;
+    flex-direction:column;
+  }
+  #ops [data-finance-v6="1"] .fsv2-pl:has(> .finv7-report-pagination) > .finv7-report-pagination{
+    margin-top:auto !important;
+    flex:0 0 auto;
+  }
+}
+@media (max-width: 899px){
+  #ops [data-finance-v6="1"] .fsv2-pl:has(> .finv7-report-pagination){
+    min-height:360px;
+    display:flex;
+    flex-direction:column;
+  }
+  #ops [data-finance-v6="1"] .fsv2-pl:has(> .finv7-report-pagination) > .finv7-report-pagination{
+    margin-top:auto !important;
+    flex:0 0 auto;
+  }
+}
