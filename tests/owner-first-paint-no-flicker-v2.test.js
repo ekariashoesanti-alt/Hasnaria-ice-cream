@@ -17,7 +17,7 @@ const salesDrawEnd = read('sales-board.part2.js');
 
 assert.match(index, /<body class="auth-checking">/,
   'document must begin in session-checking state');
-assert.match(index, /body\.auth-checking #auth\{display:none!important\}/,
+assert.match(authBoot, /body\.auth-checking #auth\{display:none!important\}/,
   'login form must stay hidden until Supabase has resolved the persisted session');
 assert.match(index, /id="authBoot"[^>]*>Memulihkan sesi/,
   'refresh must show a neutral session-restoration state instead of the login form');
