@@ -378,3 +378,8 @@
   #ops [data-finance-v6="1"] .finmg-cash-list>div { margin: 2px 0; }
   #ops [data-finance-v6="1"] .finmg-cash-bar { height: 6px; }
 }
+
+
+/* Cashflow bar palette: force brand green across viewport sizes and override inherited SVG defaults */
+#ops [data-finance-v6="1"] svg.finmg-cash-bar rect { fill: #16866b !important; }
+#ops [data-finance-v6="1"] svg.finmg-cash-bar.neg rect { fill: #c46b65 !important; }
