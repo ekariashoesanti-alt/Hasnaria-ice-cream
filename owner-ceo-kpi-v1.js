@@ -19,15 +19,16 @@ function monthEnd(p){return p+'-'+String(new Date(Number(p.slice(0,4)),Number(p.
 function check(r){if(r.error)throw r.error;return r.data}
 function css(){if(document.getElementById('hx7-css'))return;var l=document.createElement('link');l.id='hx7-css';l.rel='stylesheet';l.href='/owner-ceo-kpi-v1.css?v=6';document.head.appendChild(l)}
 function summarizeFinance(rows,period){
- var y=Number(period.slice(0,4)),expected=Number(period.slice(5,7)),months=new Set(),revenue=0,cost=0,profit=0,provisional=0;
+ var y=Number(period.slice(0,4)),expected=Number(period.slice(5,7)),months=new Set(),revenue=0,cost=0,profit=0,provisional=0,reviewRows=0,reviewAmount=0;
  (rows||[]).forEach(function(r){
   var k=String(r.period_month||'').slice(0,7);if(k.slice(0,4)!==String(y)||k>period)return;
   months.add(k);revenue+=val(r.revenue_sales)+val(r.other_income);
   cost+=val(r.cogs_display)+val(r.operating_expense_adjusted)+val(r.finance_expense)+val(r.tax_expense);
   profit+=val(r.profit_after_tax_display);
   if(!r.is_final_hpp)provisional++;
+  reviewRows+=val(r.purchase_review_rows);reviewAmount+=val(r.purchase_review_amount);
  });
- return {revenue:revenue,cost:cost,profit:profit,months:months.size,expected:expected,provisional:provisional,
+ return {revenue:revenue,cost:cost,profit:profit,months:months.size,expected:expected,provisional:provisional,reviewRows:reviewRows,reviewAmount:reviewAmount,
   reconciled:Math.abs(revenue-cost-profit)<1,margin:revenue?100*profit/revenue:null};
 }
 function summarizeStock(items,audits){
@@ -143,11 +144,11 @@ function businessPriorities(data,errors,period){
    'Periksa pembacaan inventory, minimum stok dan baseline fisik.',
    'Tunda keputusan reorder berbasis peringkat sampai data tersedia.','Belum tersedia','Stok');
  }
- if(f&&f.months>0&&(!f.reconciled||f.provisional>0||f.months<f.expected)){
+ if(f&&f.months>0&&(!f.reconciled||f.provisional>0||f.months<f.expected||f.reviewRows>0)){
   add('finance',f.reconciled?'P1':'P1',f.reconciled?'Pastikan laba YTD benar sebelum keputusan ekspansi':'Rekonsiliasi selisih laporan keuangan',
    'Laba tercatat '+money(f.profit)+' (provisional); '+num(f.months)+'/'+num(f.expected)+
-   ' bulan tercakup; '+num(f.provisional)+' bulan HPP belum final'+(f.reconciled?'':'; aritmetika laporan tidak cocok'),
-   'Lengkapi periode yang kosong, verifikasi biaya dan HPP berbasis resep/stock, lalu cocokkan kembali jurnal dan laporan.',
+   ' bulan tercakup; '+num(f.provisional)+' bulan HPP belum final'+(f.reviewRows?'; '+num(f.reviewRows)+' pembelian review '+money(f.reviewAmount)+' belum masuk laba':'')+(f.reconciled?'':'; aritmetika laporan tidak cocok'),
+   'Lengkapi periode yang kosong, selesaikan review pembelian, verifikasi biaya dan HPP berbasis resep/stock, lalu cocokkan kembali jurnal dan laporan.',
    'Pertahankan label provisional; jangan gunakan margin sementara sebagai laba final atau dasar komitmen investasi.',
    'Terbatas','Keuangan → Laporan Laba Rugi');
  }else if(f&&f.months===0){
@@ -394,7 +395,7 @@ function cardBody(i,d){
    '<div><small>Laba / Rugi</small><strong class="'+(hasFinance&&d.profit<0?'negative':'')+'">'+(hasFinance?shortMoney(d.profit):'—')+'</strong></div>'+
    '<div><small>Margin</small><strong>'+((hasFinance&&d.margin!==null)?dec(d.margin)+'%':'—')+'</strong></div></div>'+
    '<div class="hx8-card-caveat">'+(hasFinance?
-    (d.months+'/'+d.expected+' bulan · '+(d.provisional?'Laba belum final':'HPP final')+(d.reconciled?'':' · Perlu rekonsiliasi')):
+    (d.months+'/'+d.expected+' bulan · '+(d.provisional?'Laba belum final':'HPP final')+(d.reconciled?'':' · Perlu rekonsiliasi')+(d.reviewRows?' · '+num(d.reviewRows)+' pembelian review '+money(d.reviewAmount):'')):
     'Pendapatan berasal dari penjualan aktual. Biaya dan laba belum tersedia dari laporan keuangan.')+'</div>';
  }
  if(i===1){
@@ -487,7 +488,7 @@ async function load(){
  var keys=['finance','stock','loyalty','workforce','trend'];
  var queries=[
   db().from('finance_income_statement_provisional_v1')
-   .select('period_month,revenue_sales,other_income,cogs_display,operating_expense_adjusted,finance_expense,tax_expense,profit_after_tax_display,is_final_hpp')
+   .select('period_month,revenue_sales,other_income,cogs_display,operating_expense_adjusted,finance_expense,tax_expense,profit_after_tax_display,is_final_hpp,purchase_review_rows,purchase_review_amount')
    .eq('brand_id',BRAND).gte('period_month',year+'-01-01').lte('period_month',periodDate).order('period_month'),
   Promise.all([
    db().from('inventory_items').select('id,item_name,unit,min_qty').eq('brand_id',BRAND),
