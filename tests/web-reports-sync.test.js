@@ -22,6 +22,9 @@ function harness(file, handlerName) {
     finance_trial_balance_monthly_v1: [],
     finance_accounts: [{ code: '4000', account_type: 'REVENUE' }, { code: '6400', account_type: 'EXPENSE' }, { code: '6500', account_type: 'EXPENSE' }],
     finance_journal_entries: [],
+    purchase_inventory_bridge: [{ id: 'p1', purchase_date: '2026-10-05', source_period: '2026-10-01', total_amount: 2, mapping_status: 'exact_name' }],
+    financing_payment_resolutions: [],
+    owner_cashflow_monthly: [{ month: '2026-10-01', sales_revenue: 10, known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
     finance_purchase_expense_bridge_v1: [{ period_month: '2026-10-01', total_amount: 2 }],
     owner_cashflow_monthly_v2: [{ month: '2026-10-01', sales_revenue: 10, known_cash_in: 10, known_cash_out: 2, net_known_cash_movement: 8, cashflow_data_status: 'classified' }],
     get_purchase_control_period_v1: { rows: [{ total_amount: 10, expense_account_code: '6100', expense_category: 'Beban Administrasi' }], control: { finance_link_status: 'MATCH' } },
@@ -93,7 +96,7 @@ function harness(file, handlerName) {
     from(name) {
       const args = {};
       const query = {
-        select() { return this; }, eq(key, value) { args[key] = value; return this; }, neq(key, value) { args['neq_'+key] = value; return this; }, not(key, op, value) { args['not_'+key] = [op, value]; return this; }, in(key, value) { args['in_'+key] = value; return this; }, gte(key, value) { args['gte_'+key] = value; return this; }, lte(key, value) { args['lte_'+key] = value; return this; }, order() { return this; }, limit() { return this; },
+        select() { return this; }, eq(key, value) { args[key] = value; return this; }, neq(key, value) { args['neq_'+key] = value; return this; }, not(key, op, value) { args['not_'+key] = [op, value]; return this; }, in(key, value) { args['in_'+key] = value; return this; }, or(value) { args.or = value; return this; }, gt(key, value) { args['gt_'+key] = value; return this; }, gte(key, value) { args['gte_'+key] = value; return this; }, lt(key, value) { args['lt_'+key] = value; return this; }, lte(key, value) { args['lte_'+key] = value; return this; }, order() { return this; }, limit() { return this; },
         then(resolve, reject) {
           calls.push({ name, args, kind: 'select' });
           const payload = clone(data[name]), failed = control.fail || control.failTable === name, gate = control.gate;
@@ -185,8 +188,9 @@ function harness(file, handlerName) {
     }
     const h = harness(file, handlerName); await h.start();
     if (file === 'finance-accuracy-v6.js') {
-      assert.ok(h.calls.some(x => x.name === 'owner_cashflow_monthly_v2'), 'control dashboard reads monthly cash summary');
-      assert.ok(h.calls.some(x => x.name === 'finance_purchase_expense_bridge_v1'), 'control dashboard reads canonical purchase bridge');
+      assert.ok(h.calls.some(x => x.name === 'owner_cashflow_monthly'), 'control dashboard reads monthly cash summary');
+      assert.ok(h.calls.some(x => x.name === 'purchase_inventory_bridge'), 'control dashboard reads canonical purchase bridge');
+      assert.ok(h.calls.some(x => x.name === 'financing_payment_resolutions'), 'control dashboard reads bounded financing cash resolutions');
       assert.ok(h.calls.some(x => x.name === 'finance_accounts'), 'control dashboard reads chart of accounts');
       assert.ok(h.calls.some(x => x.name === 'finance_journal_entries'), 'control dashboard reads bounded journal rows');
       assert.ok(!h.calls.some(x => x.name === 'finance_trial_balance_monthly_v1'), 'control dashboard does not query the expensive cumulative ledger view');
