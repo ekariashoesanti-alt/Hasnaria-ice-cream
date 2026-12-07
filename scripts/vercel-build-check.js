@@ -263,6 +263,7 @@ run(process.execPath, ['--test', 'tests/attendance-dashboard-infographics.test.j
 run(process.execPath, ['--test', 'tests/loyalty-ytd-one-view.test.js']);
 run(process.execPath, ['tests/ceo-four-pillar-kpis.test.js']);
 run(process.execPath, ['tests/finance-provisional-sync-auto-refresh.test.js']);
+run(process.execPath, ['tests/finance-provisional-view-single-evaluation.test.js']);
 run(process.execPath, ['tests/owner-first-paint-no-flicker-v2.test.js']);
 run(process.execPath, ['--test', 'tests/stock-recipe-review-v1.test.js']);
 run(process.execPath, ['--test', 'tests/stock-recipe-owner-evidence-v1.test.js']);
