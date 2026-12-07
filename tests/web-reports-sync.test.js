@@ -169,7 +169,8 @@ function harness(file, handlerName) {
   const financeSource = fs.readFileSync(path.join(__dirname, '..', 'finance-accuracy-v6.js'), 'utf8');
   const controlLoader = financeSource.slice(financeSource.indexOf('async function fetchManagement'), financeSource.indexOf('async function fetchBudgets'));
   assert.doesNotMatch(controlLoader, /finance_trial_balance_monthly_v1/, 'Finance Control Center avoids the cumulative ledger view');
-  assert.match(financeSource, /from\('purchase_inventory_bridge'\)/, 'Finance control KPIs read the purchase base table');
+  assert.match(controlLoader, /from\('purchase_inventory_bridge'\)[\s\S]*?gte\('purchase_date',selected\)/, 'Finance control reads only the selected purchase month');
+  assert.doesNotMatch(controlLoader, /\.or\(/, 'Finance control avoids the expensive OR filter on the purchase bridge view');
   assert.match(financeSource, /from\('owner_cashflow_monthly'\)/, 'Finance control KPIs read the cashflow base table');
   assert.match(financeSource, /from\('financing_payment_resolutions'\)/, 'Finance control KPIs read period-filtered financing cash resolutions');
   assert.doesNotMatch(financeSource, /from\('finance_income_statement_purchase_basis_v1'\)|get_owner_finance_management_monthly_v2/, 'Finance control KPIs avoid the slow combined reporting view and RPC');
@@ -187,7 +188,7 @@ function harness(file, handlerName) {
   ];
   for (const [file, handlerName, table, change] of modules) {
     if (file === 'finance-accuracy-v6.js') {
-      assert.match(fs.readFileSync(path.join(__dirname, '..', 'owner-finance-stock-v3.js'), 'utf8'), /finance-accuracy-v6\.js\?v=20/, 'finance loader cache-busts the current report runtime');
+      assert.match(fs.readFileSync(path.join(__dirname, '..', 'owner-finance-stock-v3.js'), 'utf8'), /finance-accuracy-v6\.js\?v=21/, 'finance loader cache-busts the current report runtime');
     }
     const h = harness(file, handlerName); await h.start();
     if (file === 'finance-accuracy-v6.js') {
