@@ -22,6 +22,8 @@ assert.equal(finances.profit,800);
 assert.equal(finances.reconciled,true);
 assert.equal(finances.months,2);
 assert.equal(finances.provisional,2);
+assert.equal(finances.reviewRows,0);
+assert.equal(finances.reviewAmount,0);
 assert.equal(m.summarizeFinance([],'2026-11').months,0);
 const inventory=m.summarizeStock([
  {id:'a',item_name:'Critical',unit:'pcs',min_qty:10},
@@ -152,6 +154,9 @@ assert.equal(priorities[0].priority,'P1');
 assert.deepEqual([...priorities.map(x=>x.id)].sort(),['finance','inventory','loyalty','workforce']);
 assert.ok(priorities.some(p=>p.id==='inventory'&&p.evidence.includes('FISHROLL')));
 assert.ok(priorities.some(p=>p.id==='finance'&&p.evidence.includes('10/11')));
+const reviewPriority=m.businessPriorities({finance:{revenue:100000,cost:70000,profit:30000,months:10,expected:10,provisional:10,reconciled:true,margin:30,reviewRows:1,reviewAmount:89673}}, {},'2026-10').find(p=>p.id==='finance');
+assert.ok(reviewPriority.evidence.includes('1 pembelian review Rp89.673'));
+assert.ok(reviewPriority.action.includes('review pembelian'));
 
 assert.ok(priorities.some(p=>p.id==='workforce'&&p.evidence.includes('39 scan')));
 assert.ok(priorities.some(p=>p.id==='loyalty'&&p.evidence.includes('2/11')));
