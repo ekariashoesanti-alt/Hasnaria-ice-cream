@@ -74,11 +74,13 @@ async function fetchManagement(){
   row.cashflow_source_present=true;
  });
  (purchaseRows.data||[]).forEach(function(x){
-  var k=periodKey(x.purchase_date||x.source_period);if(!k)return;
-  var row=monthRow(k);
-  if(x.mapping_status==='payment_candidate'){row.financing_payment_candidate+=n(x.total_amount);return}
+  if(x.mapping_status==='payment_candidate'){
+   var fundingMonth=periodKey(x.source_period);if(fundingMonth)monthRow(fundingMonth).financing_payment_candidate+=n(x.total_amount);
+   return;
+  }
   if(x.mapping_status==='excluded')return;
-  row.total_purchase_expense+=n(x.total_amount);row.purchase_source_present=true;
+  var k=periodKey(x.purchase_date||x.source_period);if(!k)return;
+  var row=monthRow(k);row.total_purchase_expense+=n(x.total_amount);row.purchase_source_present=true;
  });
  (financing.data||[]).forEach(function(x){
   var k=periodKey(x.cash_date);if(!k)return;
