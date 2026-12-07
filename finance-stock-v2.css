@@ -366,7 +366,7 @@
     overflow: hidden; border-radius: 99px;
   }
   #ops [data-finance-v6="1"] .finmg-cash-bar rect { fill: #4c8d77; }
-  #ops [data-finance-v6="1"] .finmg-cash-list strong.neg + svg rect { fill: #c46b65; }
+  #ops [data-finance-v6="1"] .finmg-cash-bar.neg rect { fill: #c46b65; }
   #ops [data-finance-v6="1"] .finmg-empty { padding: 12px 4px; font-size: 8px; }
   #ops [data-finance-v6="1"] .finmg-dash-actions { margin-top: 6px; font-size: 8px; gap: 8px; }
   #ops [data-finance-v6="1"] .finmg-health,
