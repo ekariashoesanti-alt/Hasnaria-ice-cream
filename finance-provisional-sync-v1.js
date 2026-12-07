@@ -78,6 +78,7 @@ async function syncAll(force){
   }catch(e){
     error='Auto-sync belum berhasil: '+(e&&e.message?e.message:String(e));
   }finally{syncing=false;render();if(syncPending){syncPending=false;syncAll(true)}}
+}
 function schedule(forceSync){clearTimeout(timer);timer=setTimeout(async function(){if(!root())return;await loadPeriod();if(forceSync)await syncAll(false)},120)}
 function boot(){
   db=window.__HASNARIA_DB||null;var tries=0;
