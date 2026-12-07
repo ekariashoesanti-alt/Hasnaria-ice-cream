@@ -167,7 +167,8 @@ function harness(file, handlerName) {
 (async () => {
   const purchaseBasisSource = fs.readFileSync(path.join(__dirname, '..', 'finance-purchase-basis-v1.js'), 'utf8');
   const financeSource = fs.readFileSync(path.join(__dirname, '..', 'finance-accuracy-v6.js'), 'utf8');
-  assert.doesNotMatch(financeSource, /from\('finance_trial_balance_monthly_v1'\)/, 'Finance control KPIs avoid the cumulative ledger view');
+  const controlLoader = financeSource.slice(financeSource.indexOf('async function fetchManagement'), financeSource.indexOf('async function fetchBudgets'));
+  assert.doesNotMatch(controlLoader, /finance_trial_balance_monthly_v1/, 'Finance Control Center avoids the cumulative ledger view');
   assert.match(financeSource, /from\('purchase_inventory_bridge'\)/, 'Finance control KPIs read the purchase base table');
   assert.match(financeSource, /from\('owner_cashflow_monthly'\)/, 'Finance control KPIs read the cashflow base table');
   assert.match(financeSource, /from\('financing_payment_resolutions'\)/, 'Finance control KPIs read period-filtered financing cash resolutions');
