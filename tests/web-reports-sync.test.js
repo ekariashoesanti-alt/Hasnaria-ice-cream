@@ -167,8 +167,10 @@ function harness(file, handlerName) {
 (async () => {
   const purchaseBasisSource = fs.readFileSync(path.join(__dirname, '..', 'finance-purchase-basis-v1.js'), 'utf8');
   const financeSource = fs.readFileSync(path.join(__dirname, '..', 'finance-accuracy-v6.js'), 'utf8');
-  assert.match(financeSource, /from\('finance_trial_balance_monthly_v1'\)/, 'Finance control KPIs read the indexed monthly ledger');
-  assert.match(financeSource, /from\('finance_purchase_expense_bridge_v1'\)/, 'Finance control KPIs read the canonical purchase bridge');
+  assert.doesNotMatch(financeSource, /from\('finance_trial_balance_monthly_v1'\)/, 'Finance control KPIs avoid the cumulative ledger view');
+  assert.match(financeSource, /from\('purchase_inventory_bridge'\)/, 'Finance control KPIs read the purchase base table');
+  assert.match(financeSource, /from\('owner_cashflow_monthly'\)/, 'Finance control KPIs read the cashflow base table');
+  assert.match(financeSource, /from\('financing_payment_resolutions'\)/, 'Finance control KPIs read period-filtered financing cash resolutions');
   assert.doesNotMatch(financeSource, /from\('finance_income_statement_purchase_basis_v1'\)|get_owner_finance_management_monthly_v2/, 'Finance control KPIs avoid the slow combined reporting view and RPC');
   assert.doesNotMatch(purchaseBasisSource, /class="fsv2-kpis"/, 'purchase-basis report does not duplicate the Control Finance KPIs');
   assert.match(purchaseBasisSource, /data-finmg-page/, 'purchase-basis report exposes working pagination controls');
