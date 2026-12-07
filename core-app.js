@@ -472,6 +472,7 @@
       try {
         var r = await db.from("expenses").insert({ brand_id: BRAND, expense_date: $("oDate").value, category: $("oCat").value, amount: Number($("oAmt").value || 0), notes: wrap(d.status, $("oNotes").value || "") });
         if (r.error) throw r.error;
+        try { window.dispatchEvent(new CustomEvent("hasnaria:expense-saved", { detail: { status: d.status, date: $("oDate").value, amount: Number($("oAmt").value || 0) } })); } catch (_) {}
         $("oMsg").textContent = d.status === "pending_approval" ? "Diajukan ke atasan. Belum final." : "Tercatat.";
         await loadAll(); render();
       } catch (e) { $("oMsg").textContent = e.message; }
@@ -555,14 +556,18 @@
     document.querySelectorAll("[data-ok]").forEach(function (b) {
       b.addEventListener("click", async function () {
         var row = expenses.find(function (x) { return x.id === b.getAttribute("data-ok"); });
-        await db.from("expenses").update({ notes: wrap("approved", row.displayNotes) }).eq("id", row.id);
+        var saved = await db.from("expenses").update({ notes: wrap("approved", row.displayNotes) }).eq("id", row.id);
+        if (saved.error) throw saved.error;
+        try { window.dispatchEvent(new CustomEvent("hasnaria:expense-saved", { detail: { status: "approved", id: row.id } })); } catch (_) {}
         await loadAll(); render();
       });
     });
     document.querySelectorAll("[data-no]").forEach(function (b) {
       b.addEventListener("click", async function () {
         var row = expenses.find(function (x) { return x.id === b.getAttribute("data-no"); });
-        await db.from("expenses").update({ notes: wrap("rejected", row.displayNotes) }).eq("id", row.id);
+        var saved = await db.from("expenses").update({ notes: wrap("rejected", row.displayNotes) }).eq("id", row.id);
+        if (saved.error) throw saved.error;
+        try { window.dispatchEvent(new CustomEvent("hasnaria:expense-saved", { detail: { status: "rejected", id: row.id } })); } catch (_) {}
         await loadAll(); render();
       });
     });

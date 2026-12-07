@@ -284,6 +284,7 @@ run(process.execPath, ['--test', 'tests/stock-legacy-first-frame-guard-v1.test.j
 run(process.execPath, ['--test', 'tests/stock-integration-audit-readonly-v1.test.js']);
 run(process.execPath, ['--test', 'tests/stock-recovery-stage0-readonly-v1.test.js']);
 run(process.execPath, ['--test', 'tests/sales-expenses-finance-live-sync.test.js']);
+run(process.execPath, ['--test', 'tests/expense-finance-workflow-status.test.js']);
 
 const dist = path.join(ROOT, 'dist');
 fs.rmSync(dist, { recursive: true, force: true });
