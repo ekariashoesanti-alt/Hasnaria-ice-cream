@@ -116,7 +116,7 @@ function boot(){
     document.addEventListener('change',function(e){if(e.target&&e.target.id==='financeV6Period')schedule()},true);
     document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-tab="ops"]'):null;if(b)setTimeout(schedule,180)},true);
     window.addEventListener('hasnaria:purchase-finance-synced',schedule);
-    window.addEventListener('hasnaria:finance-rebuilt',schedule);
+    window.addEventListener('hasnaria:finance-rebuilt',schedule);window.addEventListener('hasnaria:sales-saved',schedule);window.addEventListener('hasnaria:expense-saved',schedule);
     schedule();return;
   }if(tries++<150)setTimeout(wait,100)})();
 }
