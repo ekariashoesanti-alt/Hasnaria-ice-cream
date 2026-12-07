@@ -37,22 +37,24 @@ async function fetchManagement(){
  var endDate=new Date(selected+'T00:00:00Z');
  endDate.setUTCMonth(endDate.getUTCMonth()-5);
  var fromPeriod=endDate.toISOString().slice(0,7)+'-01';
- // IMPORTANT: do not query finance_trial_balance_monthly_v1 here.
- // It is a cumulative window-function view; PostgREST applies the period filter
- // after the view expansion, causing statement timeouts on production.
+ var endExclusive=new Date(selected+'T00:00:00Z');endExclusive.setUTCMonth(endExclusive.getUTCMonth()+1);
+ var untilPeriod=endExclusive.toISOString().slice(0,10);
+ // Read base tables only. Both v2 cashflow and purchase bridge are expensive
+ // views with unbounded aggregate/correlated lookups that time out in PostgREST.
  var reads=await Promise.allSettled([
-  db.from('owner_cashflow_monthly_v2').select('month,sales_revenue,known_cash_in,known_cash_out,net_known_cash_movement,cashflow_data_status').eq('brand_id',BRAND).gte('month',fromPeriod).lte('month',selected).order('month',{ascending:true}),
-  db.from('finance_purchase_expense_bridge_v1').select('period_month,total_amount').eq('brand_id',BRAND).gte('period_month',fromPeriod).lte('period_month',selected).order('period_month',{ascending:true}),
+  db.from('owner_cashflow_monthly').select('month,sales_revenue,known_cash_in,known_cash_out,net_known_cash_movement,credit_or_mixed_purchase,payment_method_unknown,financing_payment_candidate,unclassified_purchase_amount,cashflow_data_status').eq('brand_id',BRAND).gte('month',fromPeriod).lt('month',untilPeriod).order('month',{ascending:true}),
+  db.from('purchase_inventory_bridge').select('id,purchase_date,source_period,total_amount,mapping_status').eq('brand_id',BRAND).or('and(purchase_date.gte.'+fromPeriod+',purchase_date.lt.'+untilPeriod+'),and(purchase_date.is.null,source_period.gte.'+fromPeriod+',source_period.lt.'+untilPeriod+')').gt('total_amount',0),
+  db.from('financing_payment_resolutions').select('cash_date,cash_amount,resolution,source_history_id').eq('brand_id',BRAND).eq('resolution','cash_paid').gte('cash_date',fromPeriod).lt('cash_date',untilPeriod),
   db.from('finance_accounts').select('code,account_type').eq('brand_id',BRAND).eq('active',true)
  ]);
  function result(i,label){var x=reads[i];if(x.status!=='fulfilled')return{data:[],error:label+': '+String(x.reason&&x.reason.message||x.reason||'request gagal')};if(x.value.error)return{data:[],error:label+': '+String(x.value.error.message||x.value.error.code||'query gagal')};return{data:x.value.data||[],error:''}}
- var cash=result(0,'Arus kas'),purchases=result(1,'Pembelian'),accounts=result(2,'Master akun');
+ var cash=result(0,'Arus kas'),purchaseRows=result(1,'Pembelian'),financing=result(2,'Pembiayaan'),accounts=result(3,'Master akun');
  var accountTypes={};(accounts.data||[]).forEach(function(x){accountTypes[String(x.code)]=x.account_type});
  var extraCodes=(accounts.data||[]).filter(function(x){return x.account_type==='REVENUE'&&String(x.code)!=='4000'||String(x.code)==='6400'||String(x.code)==='6500'}).map(function(x){return String(x.code)});
  var journal={data:[],error:''};
  if(extraCodes.length){
   try{
-   var jr=await db.from('finance_journal_entries').select('period_month,finance_journal_lines!inner(account_code,debit,credit)').eq('brand_id',BRAND).gte('period_month',fromPeriod).lte('period_month',selected).neq('status','void').not('source_type','in','("purchase","purchase_expense","sale_cogs")').in('finance_journal_lines.account_code',extraCodes);
+   var jr=await db.from('finance_journal_entries').select('period_month,finance_journal_lines!inner(account_code,debit,credit)').eq('brand_id',BRAND).gte('period_month',fromPeriod).lt('period_month',untilPeriod).neq('status','void').not('source_type','in','("purchase","purchase_expense","sale_cogs")').in('finance_journal_lines.account_code',extraCodes);
    if(jr.error)journal.error='Jurnal: '+String(jr.error.message||jr.error.code||'query gagal');
    else journal.data=jr.data||[];
   }catch(e){journal.error='Jurnal: '+String(e&&e.message||e||'request gagal')}
@@ -64,11 +66,26 @@ async function fetchManagement(){
   var row=monthRow(k);row.sales_revenue=n(x.sales_revenue);
   row.known_cash_in=n(x.known_cash_in);row.known_cash_out=n(x.known_cash_out);
   row.net_known_cash_movement=n(x.net_known_cash_movement);
-  row.cashflow_data_status=x.cashflow_data_status||'partial';row.cashflow_source_present=true;
+  row.cashflow_data_status=x.cashflow_data_status||'partial';
+  row.credit_or_mixed_purchase=n(x.credit_or_mixed_purchase);
+  row.payment_method_unknown=n(x.payment_method_unknown);
+  row.financing_payment_candidate=n(x.financing_payment_candidate);
+  row.unclassified_purchase_amount=n(x.unclassified_purchase_amount);
+  row.cashflow_source_present=true;
  });
- (purchases.data||[]).forEach(function(x){
-  var k=periodKey(x.period_month);if(!k)return;
+ (purchaseRows.data||[]).forEach(function(x){
+  if(x.mapping_status==='payment_candidate'){
+   var fundingMonth=periodKey(x.source_period);if(fundingMonth)monthRow(fundingMonth).financing_payment_candidate+=n(x.total_amount);
+   return;
+  }
+  if(x.mapping_status==='excluded')return;
+  var k=periodKey(x.purchase_date||x.source_period);if(!k)return;
   var row=monthRow(k);row.total_purchase_expense+=n(x.total_amount);row.purchase_source_present=true;
+ });
+ (financing.data||[]).forEach(function(x){
+  var k=periodKey(x.cash_date);if(!k)return;
+  var row=monthRow(k);row.known_cash_out+=n(x.cash_amount);row.net_known_cash_movement=row.known_cash_in-row.known_cash_out;
+  row.financing_cash_paid=(row.financing_cash_paid||0)+n(x.cash_amount);
  });
  (journal.data||[]).forEach(function(x){
   var k=periodKey(x.period_month);if(!k)return;
@@ -85,14 +102,15 @@ async function fetchManagement(){
   var row=byMonth[k];
   row.profit_after_tax=row.sales_revenue+row.other_income-row.total_purchase_expense-row.finance_expense-row.tax_expense;
   row.income_source_present=!!(row.cashflow_source_present||row.purchase_source_present||row.journal_source_present);
-  if(cash.error||purchases.error||accounts.error||journal.error)row.cashflow_data_status='partial';
+  if(row.financing_payment_candidate>0||row.payment_method_unknown>0||row.unclassified_purchase_amount>0)row.cashflow_data_status='partial';
+  if(cash.error||purchaseRows.error||financing.error||accounts.error||journal.error)row.cashflow_data_status='partial';
  });
  state.management=Object.keys(byMonth).sort().reverse().map(function(k){return byMonth[k]});
  var selectedRow=state.management.find(function(x){return periodKey(x.month)===selected});
- var errors=[cash.error,purchases.error,accounts.error,journal.error].filter(Boolean);
+ var errors=[cash.error,purchaseRows.error,financing.error,accounts.error,journal.error].filter(Boolean);
  state.managementError=errors.join(' · ');
  if(!selectedRow||!selectedRow.income_source_present){
-  throw new Error('Data '+monthLabel(selected)+' belum dapat dibaca dari sumber ringkas. '+(errors.join(' · ')||'Tidak ada baris pada sumber kas, pembelian, dan jurnal.') );
+  throw new Error('Data '+monthLabel(selected)+' belum dapat dibaca dari tabel sumber. '+(errors.join(' · ')||'Tidak ada baris pada sumber kas, pembelian, dan jurnal.') );
  }
  return state.management;
 }
