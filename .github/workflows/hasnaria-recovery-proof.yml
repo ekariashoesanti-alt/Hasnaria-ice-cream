@@ -1,6 +1,7 @@
 name: Hasnaria OCI Protected SQL Backup and Recovery Proof
 # Pre-release fresh SQL backup requested before PR96 production deployment (2026-10-20).
 # One-time protected OCI SQL backup runs on this workflow's main-branch merge.
+# Re-triggered after Finance RLS performance migration on 2026-12-06 to capture a fresh recovery point.
 # Oracle Object Storage encrypts every object at rest by default; no age keypair.
 # Offline synthetic restore CI runs only on pull requests.
 # No third Supabase project or customer data in GitHub artifacts.
