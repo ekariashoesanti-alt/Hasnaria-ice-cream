@@ -90,7 +90,7 @@ function boot(){
     ensureCss();observer=new MutationObserver(function(){if(!patching&&root())schedule(false)});observer.observe(h,{childList:true,subtree:true});
     document.addEventListener('change',function(e){if(e.target&&e.target.id==='financeV6Period'){requestSeq++;pack=null;loadedPeriod='';reportPage=1;schedule(true)}},true);
     document.addEventListener('click',function(e){var page=e.target&&e.target.closest?e.target.closest('[data-finmg-page]'):null;if(page){reportPage=Number(page.getAttribute('data-finmg-page'))||1;var r=root(),report=r&&r.querySelector('.fsv2-report');if(report&&incomeActive(r)&&pack)renderIncome(report);return}var t=e.target&&e.target.closest?e.target.closest('[data-tab="ops"],[data-fin-view]'):null;if(t){if(t.hasAttribute('data-fin-view')&&t.getAttribute('data-fin-view')==='income')reportPage=1;setTimeout(function(){schedule(false)},120)}},true);
-    window.addEventListener('hasnaria:finance-rebuilt',function(){requestSeq++;pack=null;loadedPeriod='';schedule(true)});
+    window.addEventListener('hasnaria:finance-rebuilt',function(){requestSeq++;pack=null;loadedPeriod='';schedule(true)});window.addEventListener('hasnaria:sales-saved',function(){requestSeq++;pack=null;loadedPeriod='';schedule(true)});window.addEventListener('hasnaria:expense-saved',function(){requestSeq++;pack=null;loadedPeriod='';schedule(true)});
     document.addEventListener('hasnaria:purchase-imported',function(){requestSeq++;pack=null;loadedPeriod='';schedule(true)},true);
     schedule(true);return
   }if(tries++<150)setTimeout(wait,100)})()
