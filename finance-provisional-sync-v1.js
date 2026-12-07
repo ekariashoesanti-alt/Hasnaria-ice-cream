@@ -4,7 +4,7 @@ if(window.__HASNARIA_FINANCE_PROVISIONAL_SYNC_V1)return;
 window.__HASNARIA_FINANCE_PROVISIONAL_SYNC_V1=true;
 
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
-var db=null,observer=null,timer=0,syncing=false,lastSync=0,lastPeriod='',row=null,syncRow=null,error='';
+var db=null,observer=null,timer=0,syncing=false,syncPending=false,lastSync=0,lastPeriod='',row=null,syncRow=null,error='';
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 function n(v){v=Number(v);return isFinite(v)?v:0}
@@ -32,11 +32,14 @@ function render(){
   var el=document.createElement('section');el.id='financeProvisionalSync';el.className='fps-wrap';
   var provisional=row.pnl_basis==='purchase_basis_provisional';
   var syncOk=!syncRow||!syncRow.sync_required;
-  var hasPurchase=n(row.inventory_purchase_amount)>0||n(row.canonical_purchase_expense)>0||n(row.purchase_review_rows)>0;
+  var hasInventoryPurchase=n(row.inventory_purchase_amount)>0;
+  var hasPurchaseExpense=n(row.canonical_purchase_expense)>0;
+  var reviewRows=n(row.purchase_review_rows);
   var basis=provisional?'Basis Pembelian · Sementara':'HPP Terverifikasi';
   var note=provisional
-    ?(hasPurchase?'HPP sementara menggunakan pembelian persediaan pada bulan ini. Angka ini untuk monitoring dan akan otomatis diganti saat HPP resep terverifikasi 100%.':'Belum ada data Pembelian pada bulan ini. Laba sementara belum memasukkan HPP dan tidak boleh dianggap final.')
+    ?(hasInventoryPurchase?'HPP sementara memakai pembelian persediaan bulan ini; hasil tetap provisional sampai HPP resep terverifikasi 100%.':hasPurchaseExpense?'Pembelian bulan ini tercatat sebagai beban pembelian/operasional; HPP resep belum terverifikasi 100%.':'Belum ada pembelian yang dapat dipakai sebagai dasar HPP; laba sementara belum final.')
     :'HPP sudah terverifikasi; angka formal Laba/Rugi menjadi acuan.';
+  if(provisional&&reviewRows>0)note+=' '+reviewRows.toLocaleString('id-ID')+' item pembelian senilai '+money(row.purchase_review_amount)+' masih review dan belum masuk perhitungan laba.';
   el.innerHTML='<div class="fps-head"><div><h3>Laba/Rugi '+(provisional?'Sementara':'Terhubung')+' · '+esc(monthLabel(row.period_month))+'</h3><p>Jembatan Pembelian → Keuangan tanpa double-count. Review/ambigu tidak dipaksa masuk.</p></div><span class="fps-badge '+(syncOk?'ok':'')+'">'+(syncing?'MENYINKRONKAN':(syncOk?'PURCHASE ↔ JOURNAL OK':'MENUNGGU SYNC'))+'</span></div>'+
     '<div class="fps-grid">'+
       '<div class="fps-card"><span>Pendapatan</span><b>'+money(row.revenue_sales)+'</b></div>'+
@@ -61,7 +64,8 @@ async function loadPeriod(){
   }catch(e){error='Gagal memuat jembatan Pembelian → Laba/Rugi: '+(e&&e.message?e.message:String(e));render()}
 }
 async function syncAll(force){
-  if(!db||!isOwner()||syncing)return;
+  if(!db||!isOwner())return;
+  if(syncing){if(force)syncPending=true;return;}
   var now=Date.now();if(!force&&now-lastSync<60000)return;
   syncing=true;error='';render();
   try{
@@ -73,14 +77,14 @@ async function syncAll(force){
     if(window.__HASNARIA_FINANCE_V6_MOUNT)setTimeout(function(){window.__HASNARIA_FINANCE_V6_MOUNT({force:true});setTimeout(loadPeriod,450)},80);
   }catch(e){
     error='Auto-sync belum berhasil: '+(e&&e.message?e.message:String(e));
-  }finally{syncing=false;render()}
-}
+  }finally{syncing=false;render();if(syncPending){syncPending=false;syncAll(true)}}
 function schedule(forceSync){clearTimeout(timer);timer=setTimeout(async function(){if(!root())return;await loadPeriod();if(forceSync)await syncAll(false)},120)}
 function boot(){
   db=window.__HASNARIA_DB||null;var tries=0;
   (function wait(){db=db||window.__HASNARIA_DB||null;if(db&&isOwner()){
     css();var h=document.getElementById('ops');if(h){observer=new MutationObserver(function(){if(root())schedule(false)});observer.observe(h,{childList:true,subtree:false})}
     document.addEventListener('change',function(e){if(e.target&&e.target.id==='financeV6Period')schedule(false)},true);
+    document.addEventListener('hasnaria:purchase-imported',function(){lastSync=0;syncAll(true)},true);
     document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-tab="ops"]'):null;if(b)setTimeout(function(){schedule(true)},180)},true);
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&root())syncAll(false)});
     window.addEventListener('hasnaria:finance-rebuilt',function(){schedule(false)});
