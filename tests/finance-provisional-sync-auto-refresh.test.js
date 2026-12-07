@@ -7,6 +7,7 @@ const sync=fs.readFileSync(path.join(root,'finance-provisional-sync-v1.js'),'utf
 const ceo=fs.readFileSync(path.join(root,'owner-ceo-kpi-v1.js'),'utf8');
 const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261207170000_scope_purchase_sync_to_purchase_journals.sql'),'utf8');
 const cacheMigration=fs.readFileSync(path.join(root,'supabase/migrations/20261207180000_align_purchase_accounting_cache.sql'),'utf8');
+const reviewMigration=fs.readFileSync(path.join(root,'supabase/migrations/20261207181000_keep_review_cache_excluded_only.sql'),'utf8');
 assert.match(sync,/addEventListener\('hasnaria:purchase-imported',[\s\S]*?syncAll\(true\)/,
  'a committed Purchase import must force a fresh finance cache sync');
 assert.match(sync,/syncPending=true/,'an import arriving during sync must be queued, not dropped');
