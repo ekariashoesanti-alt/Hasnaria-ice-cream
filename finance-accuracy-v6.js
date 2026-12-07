@@ -7,7 +7,7 @@ window.__HASNARIA_FINANCE_ACCURACY_V5=true;
 var BRAND='a36d4b4f-3ccc-4a78-8aeb-b868f0407ea4';
 var db=null;
 var detailRequests={};
-var state={pack:null,detail:null,alerts:[],period:'',page:'control',view:'income',reportPage:1,loading:false,message:'',synced:{},detailRows:{},seq:0,syncing:false,management:[],managementError:'',budgets:[]};
+var sourceDirty=false;var state={pack:null,detail:null,alerts:[],period:'',page:'control',view:'income',reportPage:1,loading:false,message:'',synced:{},detailRows:{},seq:0,syncing:false,management:[],managementError:'',budgets:[]};
 var MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 function n(v){v=Number(v);return isFinite(v)?v:0}
@@ -274,7 +274,10 @@ async function syncReport(){
 }
 function registerSync(){var s=window.__HASNARIA_DATA_SYNC;if(s)s.register('owner-finance-report',syncReport)}
 registerSync();window.addEventListener('hasnaria:data-sync-ready',registerSync);
-function mount(opts){opts=opts||{};ensureCss();ensureRoot();refresh(!!opts.force);return true}
+function mount(opts){opts=opts||{};ensureCss();ensureRoot();var force=!!opts.force||sourceDirty;sourceDirty=false;refresh(force);return true}
+function markSourceDirty(){sourceDirty=true;state.synced={};state.detail=null;state.detailRows={};state.pack=null;state.alerts=[];state.management=[];state.budgets=[];if(getHost()&&!getHost().classList.contains('hidden'))setTimeout(function(){refresh(true)},120)}
+window.addEventListener('hasnaria:sales-saved',markSourceDirty);
+window.addEventListener('hasnaria:expense-saved',markSourceDirty);
 window.__HASNARIA_FINANCE_V6_MOUNT=mount;
 
 function bind(){if(window.__HASNARIA_FINANCE_V6_BOUND)return;window.__HASNARIA_FINANCE_V6_BOUND=true;document.addEventListener('change',function(e){if(e.target&&e.target.id==='financeV6Period'){state.period=e.target.value;state.reportPage=1;state.detail=null;state.detailRows={};refresh(false)}},true);document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-fin-v6-refresh],[data-fin-v6-open],[data-fin-v6-close],[data-fin-page],[data-fin-view],[data-fin-report-page],[data-fin-close-period]');if(!t)return;if(t.hasAttribute('data-fin-v6-close')){var m=document.getElementById('finV6Modal');if(m)m.remove();return}if(t.hasAttribute('data-fin-page')){state.page=t.getAttribute('data-fin-page');render();return}if(t.hasAttribute('data-fin-view')){state.view=t.getAttribute('data-fin-view');state.reportPage=1;render();return}if(t.hasAttribute('data-fin-report-page')){state.reportPage=Number(t.getAttribute('data-fin-report-page'))||1;render();return}if(t.hasAttribute('data-fin-v6-open')){openDetail(t.getAttribute('data-fin-v6-open'));return}if(t.hasAttribute('data-fin-close-period')){closePeriod();return}if(t.hasAttribute('data-fin-v6-refresh')){state.synced={};refresh(true)}},true)}
