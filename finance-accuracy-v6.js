@@ -39,11 +39,13 @@ async function fetchManagement(){
  var fromPeriod=endDate.toISOString().slice(0,7)+'-01';
  var endExclusive=new Date(selected+'T00:00:00Z');endExclusive.setUTCMonth(endExclusive.getUTCMonth()+1);
  var untilPeriod=endExclusive.toISOString().slice(0,10);
- // Read base tables only. Both v2 cashflow and purchase bridge are expensive
- // views with unbounded aggregate/correlated lookups that time out in PostgREST.
+ // Keep purchase bridge reads to the selected month only. The bridge is a
+ // derived view with correlated mapping lookups; six months plus an OR over
+ // purchase_date/source_period exceeds the API statement timeout. Cashflow
+ // history remains a separate, indexed monthly summary read.
  var reads=await Promise.allSettled([
   db.from('owner_cashflow_monthly').select('month,sales_revenue,known_cash_in,known_cash_out,net_known_cash_movement,credit_or_mixed_purchase,payment_method_unknown,financing_payment_candidate,unclassified_purchase_amount,cashflow_data_status').eq('brand_id',BRAND).gte('month',fromPeriod).lt('month',untilPeriod).order('month',{ascending:true}),
-  db.from('purchase_inventory_bridge').select('id,purchase_date,source_period,total_amount,mapping_status').eq('brand_id',BRAND).or('and(purchase_date.gte.'+fromPeriod+',purchase_date.lt.'+untilPeriod+'),and(purchase_date.is.null,source_period.gte.'+fromPeriod+',source_period.lt.'+untilPeriod+')').gt('total_amount',0),
+  db.from('purchase_inventory_bridge').select('id,purchase_date,source_period,total_amount,mapping_status').eq('brand_id',BRAND).gte('purchase_date',selected).lt('purchase_date',untilPeriod).gt('total_amount',0),
   db.from('financing_payment_resolutions').select('cash_date,cash_amount,resolution,source_history_id').eq('brand_id',BRAND).eq('resolution','cash_paid').gte('cash_date',fromPeriod).lt('cash_date',untilPeriod),
   db.from('finance_accounts').select('code,account_type').eq('brand_id',BRAND).eq('active',true)
  ]);
