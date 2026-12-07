@@ -204,7 +204,7 @@ function renderOwnerDashboard(){
  var maxNet=Math.max.apply(null,chartRows.map(function(x){return Math.abs(n(x.net_known_cash_movement))}))||1;
  var cashRows=chartRows.map(function(x){
    var nn=n(x.net_known_cash_movement),w=Math.min(100,Math.abs(nn)/maxNet*100);
-   return '<div><span>'+esc(monthLabel(x.month))+'</span><svg class="finmg-cash-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="'+w.toFixed(2)+'" height="8" rx="4"></rect></svg><strong class="'+(nn<0?'neg':'')+'">'+money(nn)+'</strong></div>';
+   return '<div><span>'+esc(monthLabel(x.month))+'</span><svg class="finmg-cash-bar '+(nn<0?'neg':'')+'" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="'+w.toFixed(2)+'" height="8" rx="4"></rect></svg><strong class="'+(nn<0?'neg':'')+'">'+money(nn)+'</strong></div>';
  }).join('');
  var budgetRows=bs.slice(0,8).map(function(x){
    var u=n(x.utilization_pct),over=u>100;
