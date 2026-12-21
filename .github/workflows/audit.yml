@@ -120,6 +120,9 @@ jobs:
       - name: Owner Majoo recipe import review safety tests
         run: node --test tests/stock-recipe-import-v1.test.js
 
+      - name: Sale consumption requires approved verified BOM regression
+        run: node --test tests/sale-consumption-verified-bom-guard.test.js
+
       - name: Stock Opname upload strict validation and draft-only workflow
         run: node --test tests/stock-opname-upload-v1.test.js
 
