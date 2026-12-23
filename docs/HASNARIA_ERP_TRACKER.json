@@ -918,7 +918,7 @@
       "id": "HSN-401",
       "milestone": "M4",
       "priority": "P0",
-      "status": "REVIEW",
+      "status": "IN_PROGRESS",
       "title": "Recipe/BOM mapping baseline",
       "dependencies": [
         "HSN-106",
@@ -926,7 +926,8 @@
       ],
       "acceptance": "Produk penjualan memetakan konsumsi inventory item.",
       "owner": "Codex/ChatGPT",
-      "updated_at": "2026-09-18"
+      "updated_at": "2026-11-29",
+      "notes": "Audit production 2026-11-29: November has 1,742 sale_items (1,734 mapped to products, 8 unmapped), all qty=1; the importer currently defaults missing Qty to 1. ui_stock_sales_link_audit_v1 shows 0 SALE_CONSUMPTION because all 54 product recipe verifications are draft and BOM components are not fully verified. Recipe import batch has 153 staged lines / 56 source products; exact product-name match exists for all 56, but ingredient-name match is only 10/56 source ingredient identities (2 same unit, 8 mismatched) in current inventory master. Work in isolated branch to add source-quantity provenance gate before any new stock posting, then improve SKU/BOM mapping and run staging-only tests. Production ledger is read-only; no stock postings or recipe approvals. PR #268 draft opened. GitHub Audit Gate run #46212119172 PASS (32 validation steps); Vercel preview READY for bdbd279c01204226576f675abc9717e9fb596a76. No Tokyo Production schema/data writes. Singapore staging is schema-incomplete (missing private owner review table, recipe approval guard and read models); align schema and run authenticated UAT before merge/production. Recipe import: 153 lines / 56 source product and ingredient identities; 56/56 product names match, 0 source product SKU matches; 10/153 ingredient lines exact-name match (3 distinct identities), only 2 lines unit match and 8 unit mismatch; do not auto-map."
     },
     {
       "id": "HSN-402",
