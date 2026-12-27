@@ -79,3 +79,10 @@ test('same customer name with different final phone digit remains separate ident
  // Identity grouping is keyed by the complete normalized phone, never by name or fuzzy phone.
  assert.doesNotMatch(block,/phone\.slice\(0,-1\)|phone\.substring\(0,phone\.length-1\)/);
 });
+
+test('same phone with different names is excluded for identity review',()=>{
+ const block=js.slice(js.indexOf('var rows=[],rejected=[]'),js.indexOf('if(rows.length>2000)'));
+ assert.match(block,/prior\.name\.toLocaleLowerCase\('id-ID'\)!==name\.toLocaleLowerCase\('id-ID'\)/);
+ assert.match(block,/Nomor HP sama tetapi nama berbeda/);
+ assert.match(block,/prior\.visits\+=n;prior\.revenue\+=rev/);
+});
