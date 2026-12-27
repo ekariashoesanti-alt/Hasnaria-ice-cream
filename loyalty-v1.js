@@ -127,11 +127,20 @@ function parseReport(wb){
    else if(!Number.isFinite(rev)||rev<0||rev>1e12)reason='Nilai penjualan tidak valid.';
    else if(!strictDate(reg))reason='Tanggal registrasi tidak valid.';
    else if(!last||!strictDate(last.slice(0,10)))reason='Tanggal kunjungan terakhir tidak valid.';
-   else if(seen[phone])reason='Nomor HP duplikat dengan baris '+seen[phone]+'.';
    if(reason){rejectRow(i+1,reason);continue}
-   seen[phone]=i+1;
    if(new Date(last.slice(0,10)+'T00:00:00Z')<periodStart||last.slice(0,10)>period.slice(0,4)+'-12-31')warnings.push('Periksa tanggal terakhir kunjungan di luar periode pada baris '+(i+1)+'.');
-   rows.push({name:name,phone:phone,registration_date:reg,registration_outlet:String(r[col('Outlet Registrasi')]||'').slice(0,160),visits:n,revenue:rev,last_visit_at:last,source_row:i+1});
+   var outlet=String(r[col('Outlet Registrasi')]||'').slice(0,160);
+   if(seen[phone]){
+     var prior=rows[seen[phone]],same=prior.name===name&&prior.registration_date===reg&&prior.visits===n&&prior.revenue===rev&&prior.last_visit_at===last&&prior.registration_outlet===outlet;
+     if(same){rejectRow(i+1,'Baris identik dengan baris '+prior.source_row+'; duplikasi persis tidak dihitung dua kali.');continue}
+     prior.visits+=n;prior.revenue+=rev;
+     if(reg<prior.registration_date)prior.registration_date=reg;
+     if(last>prior.last_visit_at)prior.last_visit_at=last;
+     warnings.push('Nomor HP yang sama pada beberapa profil digabung menjadi satu pelanggan; metrik transaksi dan belanja dijumlahkan.');
+   }else{
+     seen[phone]=rows.length;
+     rows.push({name:name,phone:phone,registration_date:reg,registration_outlet:outlet,visits:n,revenue:rev,last_visit_at:last,source_row:i+1});
+   }
    total+=rev;visits+=n;
  }
  if(rows.length>2000)throw Error('Jumlah pelanggan valid melebihi batas 2.000.');
