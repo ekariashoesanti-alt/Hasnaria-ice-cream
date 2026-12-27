@@ -15,7 +15,7 @@ function num(x){return Number(x||0).toLocaleString('id-ID')}
 function date(x){if(!x)return'—';var s=String(x).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):e(s)}
 function pct(n,d){return d?((100*n/d).toLocaleString('id-ID',{maximumFractionDigits:1})+'%'):'0%'}
 function notify(s,err){if(err)state.error=s;else{state.notice=s;state.error=''}render()}
-function normalizePhone(x){var s=String(x==null?'':x).trim().replace(/[^0-9]/g,'');if(/^8\d{8,12}$/.test(s))s='0'+s;if(/^08\d{8,12}$/.test(s))s='62'+s.slice(1);return /^628\d{8,12}$/.test(s)?s:''}
+function normalizePhone(x){var s=String(x==null?'':x).trim().replace(/[^0-9]/g,'');if(/^8\d{8,13}$/.test(s))s='0'+s;if(/^08\d{8,13}$/.test(s))s='62'+s.slice(1);return /^628\d{8,13}$/.test(s)?s:''}
 function parseMoney(x){if(typeof x==='number')return x;var s=String(x==null?'':x).trim().replace(/[^\d,.-]/g,'');if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(s.includes(','))s=s.replace(',','.');return Number(s)}
 function isoDate(x){if(x instanceof Date&&!isNaN(x))return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');if(typeof x==='number'&&window.XLSX&&XLSX.SSF){var d=XLSX.SSF.parse_date_code(x);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0'):''}var s=String(x||'').trim(),m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''}
 function isoTime(x){if(x===null||x===undefined||x==='')return'';if(x instanceof Date&&!isNaN(x))return isoDate(x)+' '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')+':'+String(x.getSeconds()).padStart(2,'0');if(typeof x==='number'&&window.XLSX&&XLSX.SSF){var d=XLSX.SSF.parse_date_code(x);return d?d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0')+' '+String(d.H||0).padStart(2,'0')+':'+String(d.M||0).padStart(2,'0')+':'+String(d.S||0).padStart(2,'0'):''}var s=String(x).trim(),m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);if(m)return m[1]+'-'+m[2]+'-'+m[3]+' '+String(m[4]||'00').padStart(2,'0')+':'+(m[5]||'00')+':'+(m[6]||'00');m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+' '+String(m[4]||'00').padStart(2,'0')+':'+(m[5]||'00')+':'+(m[6]||'00'):''}
@@ -64,7 +64,7 @@ function render(){
  bind(h);
 }
 function renderPreview(){var p=state.preview;
- return '<section class="lo1-preview"><div><b>Review impor · '+e(p.period.slice(0,7))+'</b><small>'+e(state.file.name)+' · '+num(p.rows.length)+' pelanggan · '+num(p.visits)+' transaksi · '+money(p.revenue)+'</small></div><div><span>'+e(p.warnings.join(' · ')||'Data lolos validasi format')+'</span><button data-lo1="cancel" type="button">Batal</button><button class="lo1-primary" data-lo1="commit" type="button" '+(state.busy?'disabled':'')+'>'+(state.busy?'Menyimpan…':'Konfirmasi Simpan')+'</button></div></section>'}
+ return '<section class="lo1-preview"><div><b>Review impor · '+e(p.period.slice(0,7))+'</b><small>'+e(state.file.name)+' · '+num(p.rows.length)+' valid disimpan · '+num(p.rejected.length)+' dikecualikan · '+num(p.visits)+' transaksi · '+money(p.revenue)+'</small></div><div><span>'+e(p.warnings.join(' · ')||'Data lolos validasi format')+'</span><button data-lo1="cancel" type="button">Batal</button><button class="lo1-primary" data-lo1="commit" type="button" '+(state.busy||!p.rows.length?'disabled':'')+'>'+(state.busy?'Menyimpan…':'Simpan '+num(p.rows.length)+' pelanggan valid')+'</button></div></section>'}
 async function loadMonths(){
  var r=await db().from('loyalty_import_batches').select('period_month').eq('is_current',true).order('period_month',{ascending:false}).limit(100);
  if(r.error)throw r.error;
@@ -114,21 +114,31 @@ function parseReport(wb){
   if(columns[key]<0)throw Error('Kolom wajib tidak ditemukan: '+key+' (diterima: '+aliases[key].join(', ')+')');
  });
  function col(n){return columns[n]}
- var rows=[],seen={},total=0,visits=0,warnings=[],periodStart=new Date(period+'T00:00:00Z');
+ var rows=[],rejected=[],seen={},total=0,visits=0,warnings=[],periodStart=new Date(period+'T00:00:00Z');
+ function rejectRow(row,reason){rejected.push({source_row:row,reason:reason});}
  for(var i=10;i<a.length;i++){
    var r=a[i]||[],name=String(r[col('Nama')]||'').trim(),phone0=r[col('No Telp')];
-   if(!name&&!String(phone0||'').trim()){if(r.some(function(x){return String(x||'').trim()&&!/Powered By/i.test(String(x))}))throw Error('Baris '+(i+1)+' berisi data tanpa identitas.');continue}
+   if(!name&&!String(phone0||'').trim()){if(r.some(function(x){return String(x||'').trim()&&!/Powered By/i.test(String(x))}))rejectRow(i+1,'Identitas pelanggan tidak lengkap.');continue}
    var phone=normalizePhone(phone0),rawTrx=r[col('Total Transaksi')],rawRev=r[col('Total Penjualan (Rp)')],n=parseMoney(rawTrx),rev=parseMoney(rawRev),reg=isoDate(r[col('Tanggal Registrasi')]),last=isoTime(r[col('Last Visit')]);
-   if(!phone||!name||name.length>200||!Number.isInteger(n)||n<1||n>100000||!Number.isFinite(rev)||rev<0||rev>1e12||!strictDate(reg)||!last||!strictDate(last.slice(0,10)))throw Error('Data pelanggan tidak valid pada baris '+(i+1)+'. Periksa nomor HP, transaksi, jumlah, dan tanggal.');
-   if(seen[phone])throw Error('Nomor pelanggan duplikat pada baris '+seen[phone]+' dan '+(i+1)+'.');
+   var reason='';
+   if(!name||name.length>200)reason='Nama pelanggan kosong atau terlalu panjang.';
+   else if(!phone)reason='Nomor HP tidak valid (format lokal 10–15 digit).';
+   else if(!Number.isInteger(n)||n<1||n>100000)reason='Jumlah transaksi tidak valid.';
+   else if(!Number.isFinite(rev)||rev<0||rev>1e12)reason='Nilai penjualan tidak valid.';
+   else if(!strictDate(reg))reason='Tanggal registrasi tidak valid.';
+   else if(!last||!strictDate(last.slice(0,10)))reason='Tanggal kunjungan terakhir tidak valid.';
+   else if(seen[phone])reason='Nomor HP duplikat dengan baris '+seen[phone]+'.';
+   if(reason){rejectRow(i+1,reason);continue}
    seen[phone]=i+1;
-   if(new Date(last.slice(0,10)+'T00:00:00Z')<periodStart||last.slice(0,10)>period.slice(0,4)+'-12-31')warnings.push('Periksa tanggal terakhir kunjungan di luar periode.');
+   if(new Date(last.slice(0,10)+'T00:00:00Z')<periodStart||last.slice(0,10)>period.slice(0,4)+'-12-31')warnings.push('Periksa tanggal terakhir kunjungan di luar periode pada baris '+(i+1)+'.');
    rows.push({name:name,phone:phone,registration_date:reg,registration_outlet:String(r[col('Outlet Registrasi')]||'').slice(0,160),visits:n,revenue:rev,last_visit_at:last,source_row:i+1});
    total+=rev;visits+=n;
  }
- if(rows.length<1||rows.length>2000)throw Error('Jumlah pelanggan harus antara 1 dan 2.000.');
- if(!warnings.length)warnings.push('Data pelanggan terbaca, tidak otomatis ditautkan ke transaksi Penjualan');
- return {period:period,generated:generated,rows:rows,revenue:total,visits:visits,warnings:Array.from(new Set(warnings))};
+ if(rows.length>2000)throw Error('Jumlah pelanggan valid melebihi batas 2.000.');
+ if(!rows.length)warnings.push('Tidak ada baris valid; file tidak dapat membuat snapshot kosong.');
+ else warnings.push('Hanya pelanggan valid yang akan disimpan. '+rejected.length+' baris dikecualikan.');
+ if(rows.length)warnings.push('Data pelanggan terbaca, tidak otomatis ditautkan ke transaksi Penjualan');
+ return {period:period,generated:generated,rows:rows,rejected:rejected,revenue:total,visits:visits,warnings:Array.from(new Set(warnings))};
 }
 async function chooseFile(f){
  if(!f)return;state.file=null;state.preview=null;state.error='';state.notice='';
@@ -141,14 +151,14 @@ async function chooseFile(f){
  }catch(err){state.error=err.message||String(err)}finally{state.busy=false;render()}
 }
 async function commit(){
- if(!state.preview||!state.file||state.busy)return;if(previewUnsafe())return notify('Preview masih terhubung ke database produksi. Upload diblokir demi keamanan. Gunakan domain produksi atau staging yang terisolasi.',true);
- if(!window.confirm('Simpan '+state.preview.rows.length+' pelanggan sebagai snapshot Majoo '+monthName(state.preview.period)+'? Snapshot lama disimpan sebagai riwayat dan angka Penjualan tetap tidak berubah.'))return;
+ if(!state.preview||!state.file||state.busy)return;if(!state.preview.rows.length)return notify('Tidak ada pelanggan valid untuk disimpan. Perbaiki file sumber terlebih dahulu.',true);if(previewUnsafe())return notify('Preview masih terhubung ke database produksi. Upload diblokir demi keamanan. Gunakan domain produksi atau staging yang terisolasi.',true);
+ if(!window.confirm('Simpan '+state.preview.rows.length+' pelanggan valid dan kecualikan '+state.preview.rejected.length+' baris bermasalah dari snapshot Majoo '+monthName(state.preview.period)+'? Baris yang dikecualikan tidak dikirim ke Supabase. Snapshot lama disimpan sebagai riwayat dan angka Penjualan tetap tidak berubah.'))return;
  state.busy=true;state.error='';render();
  try{
   var p=state.preview;
   var result=await db().rpc('import_loyalty_majoo_v1',{p_period_month:p.period,p_filename:state.file.name,p_sha256:p.sha256,p_generated_at:p.generated,p_rows:p.rows});
   if(result.error)throw result.error;
-  state.notice=result.data&&result.data.status==='duplicate'?'File identik telah tercatat; tidak ada duplikasi.':'Upload selesai: '+num(p.rows.length)+' pelanggan, '+num(p.visits)+' transaksi dari laporan Majoo.';
+  state.notice=result.data&&result.data.status==='duplicate'?'File identik telah tercatat; tidak ada duplikasi.':'Upload selesai: '+num(p.rows.length)+' pelanggan valid disimpan, '+num(p.rejected.length)+' baris dikecualikan, '+num(p.visits)+' transaksi dari laporan Majoo.';
   state.preview=null;state.file=null;state.page=0;state.search='';await load(true);
  }catch(err){state.error=err.message||String(err)}finally{state.busy=false;render()}
 }
