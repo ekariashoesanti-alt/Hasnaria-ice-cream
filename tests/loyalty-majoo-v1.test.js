@@ -67,6 +67,6 @@ test('15-digit local phones accepted and invalid rows excluded from partial impo
  assert.match(js,/var rows=\[\],rejected=\[\],seen=\{\}/);
  assert.match(js,/rejectRow\(i\+1,reason\);continue/);
  assert.match(js,/p\.rejected\.length/);
- assert.match(js,/p\.rows\.length\?'disabled'/);
+ assert.match(js,/state\.busy\|\|!p\.rows\.length\?'disabled'/);
  assert.match(sql,/\^628\[0-9\]\{8,13\}\$/);
 });
