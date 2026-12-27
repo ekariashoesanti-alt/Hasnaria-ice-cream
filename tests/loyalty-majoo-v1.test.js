@@ -60,3 +60,13 @@ test('Majoo report accepts Indonesian Last Visit header aliases and Excel date s
  assert.match(js,/XLSX\.SSF\.parse_date_code\(x\)/);
  assert.match(js,/columns\[key\]=headers\.findIndex/);
 });
+
+test('15-digit local phones accepted and invalid rows excluded from partial imports',()=>{
+ assert.match(js,/\^08\\d\{8,13\}\$/);
+ assert.match(js,/\^628\\d\{8,13\}\$/);
+ assert.match(js,/var rows=\[\],rejected=\[\],seen=\{\}/);
+ assert.match(js,/rejectRow\(i\+1,reason\);continue/);
+ assert.match(js,/p\.rejected\.length/);
+ assert.match(js,/p\.rows\.length\?'disabled'/);
+ assert.match(sql,/\^628\[0-9\]\{8,13\}\$/);
+});
