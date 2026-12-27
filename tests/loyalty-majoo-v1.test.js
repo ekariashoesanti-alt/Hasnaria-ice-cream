@@ -65,7 +65,8 @@ test('15-digit local phones accepted and invalid rows excluded from partial impo
  assert.match(js,/\^08\\d\{8,13\}\$/);
  assert.match(js,/\^628\\d\{8,13\}\$/);
  assert.match(js,/var rows=\[\],rejected=\[\],seen=\{\}/);
- assert.match(js,/rejectRow\(i\+1,reason\);continue/);\n assert.match(js,/prior\.visits\+=n;prior\.revenue\+=rev/);\n assert.match(js,/Baris identik dengan baris/);\n assert.match(js,/Nomor HP yang sama pada beberapa profil digabung/);
+ assert.match(js,/rejectRow\(i\+1,reason\);continue/);
+ assert.match(js,/prior\.visits\+=n;prior\.revenue\+=rev/);\n assert.match(js,/Baris identik dengan baris/);\n assert.match(js,/Nomor HP yang sama pada beberapa profil digabung/);
  assert.match(js,/p\.rejected\.length/);
  assert.match(js,/state\.busy\|\|!p\.rows\.length\?'disabled'/);
  assert.match(sql,/\^628\[0-9\]\{8,13\}\$/);
