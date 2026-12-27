@@ -70,3 +70,12 @@ test('15-digit local phones accepted and invalid rows excluded from partial impo
  assert.match(js,/state\.busy\|\|!p\.rows\.length\?'disabled'/);
  assert.match(sql,/\^628\[0-9\]\{8,13\}\$/);
 });
+
+test('same customer name with different final phone digit remains separate identities',()=>{
+ const block=js.slice(js.indexOf('var rows=[],rejected=[]'),js.indexOf('if(rows.length>2000)'));
+ assert.match(block,/seen\[phone\]/);
+ assert.match(block,/seen\[phone\]=rows\.length/);
+ assert.match(block,/rows\.push\(\{name:name,phone:phone/);
+ // Identity grouping is keyed by the complete normalized phone, never by name or fuzzy phone.
+ assert.doesNotMatch(block,/phone\.slice\(0,-1\)|phone\.substring\(0,phone\.length-1\)/);
+});
