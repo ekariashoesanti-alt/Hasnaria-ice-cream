@@ -271,7 +271,7 @@
       link.href = href;
       document.head.appendChild(link);
     }
-    ensureLink('stock-control-v3-css', '/stock-control-v3.css?v=42');
+    ensureLink('stock-control-v3-css', '/stock-control-v3.css?v=43');
     ensureLink('stock-panel3-ytd-css', '/stock-panel3-ytd.css?v=3');
   }
 
