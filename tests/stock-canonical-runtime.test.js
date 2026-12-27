@@ -16,7 +16,7 @@ console.log('stock canonical runtime checks passed');
 const ui4=fs.readFileSync('stock-control-v3.js','utf8');
 assert(ui4.includes('__HASNARIA_STOCK_UI4'),'Stock UI-4 runtime marker must be present');
 assert(ui4.includes('ui_stock_month_end_trend_v1')&&ui4.includes('inventory_stock_reconciliation')&&ui4.includes('ui_stock_detail_v1'),'Stock uses the needed month-end series, reconciliation, and ledger details');
-assert(ui4.includes('data-sc4-modal="ledger"')&&ui4.includes('data-sc4-action="opname"'),'Stock UI-4 must keep ledger detail and direct opname actions');
+assert(ui4.includes('data-sc4-modal="ledger"')&&ui4.includes('data-sc4-action="save-opname"'),'Stock UI-4 must keep ledger detail and direct opname actions');
 assert(ui4.includes('sc6-dashboard') && ui4.includes('renderYtdAnalytics()'),'Stock dashboard mounts the YTD analytics renderer');
 assert(ui4.includes('scytd-grid')&&ui4.includes('scytd-panel'),'Stock dashboard uses the four-panel YTD layout');
 assert(!ui4.includes('sc22-trend-panel')&&!ui4.includes('sc22-compare-panel'),'Retired two-panel chart wrappers are not mounted');
@@ -35,7 +35,7 @@ assert(greenCss.includes('#125644'),'Stock palette must match the Hasnaria sideb
 assert(ui4.includes('sc5-head sc7-head'),'Stage-1 Stock header must be compact');
 assert(ui4.includes('sc7-actions')&&ui4.includes('sc7-tools')&&ui4.includes('sc28-simple-head'),
   'Stock toolbar retains a single compact horizontal group');
-assert(ui4.includes('data-sc4-action="upload-opname"')&&ui4.includes('data-sc4-action="import-recipe"')&&ui4.includes('data-sc4-action="opname"'),
+assert(ui4.includes('data-sc4-action="upload-opname"')&&ui4.includes('data-sc4-action="import-recipe"')&&ui4.includes('data-sc4-action="save-opname"'),
   'Stock and recipe upload remain accessible from Owner menu; manual opname via detail');
 assert(ui4.includes('data-sc4-modal="position"')&&ui4.includes('data-sc4-modal="ledger"'),'Stock detail and ledger must remain accessible');
 const header=ui4.slice(ui4.indexOf('function renderHeader() {'),ui4.indexOf('function renderUploadChoices()'));
@@ -84,7 +84,7 @@ assert(!currentAndSafe.includes('event tercatat')&&!currentAndSafe.includes('akt
   'Event activity must not be mistaken for stock quantity');
 assert(greenCss.includes('.sc21-comparison-svg')&&greenCss.includes('.sc21-safe-bar')&&greenCss.includes('.sc21-current-bar'),
   'Comparison chart has scoped visual styles');
-assert(ui4.includes('/stock-control-v3.css?v=42'),'New stock chart stylesheet cache version is fresh');
+assert(ui4.includes('/stock-control-v3.css?v=43'),'New stock chart stylesheet cache version is fresh');
 assert(!ui4.includes('<div class="sc12-status-strip">')&&greenCss.includes('.sc12-status-strip'),
   'Crossed operational warning cards are not rendered on dashboard');
 
