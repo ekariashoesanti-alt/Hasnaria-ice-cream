@@ -131,12 +131,17 @@ function parseReport(wb){
    if(new Date(last.slice(0,10)+'T00:00:00Z')<periodStart||last.slice(0,10)>period.slice(0,4)+'-12-31')warnings.push('Periksa tanggal terakhir kunjungan di luar periode pada baris '+(i+1)+'.');
    var outlet=String(r[col('Outlet Registrasi')]||'').slice(0,160);
    if(seen[phone]){
-     var prior=rows[seen[phone]],same=prior.name===name&&prior.registration_date===reg&&prior.visits===n&&prior.revenue===rev&&prior.last_visit_at===last&&prior.registration_outlet===outlet;
+     var prior=rows[seen[phone]];
+     if(prior.name.toLocaleLowerCase('id-ID')!==name.toLocaleLowerCase('id-ID')){
+       rejectRow(i+1,'Nomor HP sama tetapi nama berbeda dengan baris '+prior.source_row+'; perlu pemeriksaan identitas.');
+       continue;
+     }
+     var same=prior.registration_date===reg&&prior.visits===n&&prior.revenue===rev&&prior.last_visit_at===last&&prior.registration_outlet===outlet;
      if(same){rejectRow(i+1,'Baris identik dengan baris '+prior.source_row+'; duplikasi persis tidak dihitung dua kali.');continue}
      prior.visits+=n;prior.revenue+=rev;
      if(reg<prior.registration_date)prior.registration_date=reg;
      if(last>prior.last_visit_at)prior.last_visit_at=last;
-     warnings.push('Nomor HP yang sama pada beberapa profil digabung menjadi satu pelanggan; metrik transaksi dan belanja dijumlahkan.');
+     warnings.push('Profil dengan nama dan nomor HP sama digabung; metrik transaksi dan belanja dijumlahkan.');
    }else{
      seen[phone]=rows.length;
      rows.push({name:name,phone:phone,registration_date:reg,registration_outlet:outlet,visits:n,revenue:rev,last_visit_at:last,source_row:i+1});
