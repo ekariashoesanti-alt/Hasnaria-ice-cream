@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 const js=read('loyalty-v1.js');
 const op=read('operational-v1.js');
 const css=read('loyalty-v1.css');
-const sql=read('supabase/migrations/20261108221000_hsn712_loyalty_majoo_snapshots.sql');
+const sql=read('supabase/migrations/20261108221000_hsn712_loyalty_majoo_snapshots.sql')+'\n'+read('supabase/migrations/20261227180000_hsn_loyalty_partial_import_phone15.sql');
 test('Loyalty loaded only on Owner Operational tab',()=>{
  assert.match(op,/data-op-action="show-loyalty"/);
  assert.match(op,/if\(isOwner\(\)&&state\.subtab==='loyalty'\)/);
