@@ -87,7 +87,7 @@
 #operasional .lo1-search>div:first-child{min-width:0;flex:1}
 #operasional .lo1-search b{font-size:11px;line-height:1.2}
 #operasional .lo1-search small{font-size:9px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#operasional .lo1-search .lo1-filterbar{display:grid;grid-template-columns:170px 165px 55px;gap:6px;align-items:center;flex:0 0 auto;width:auto;min-width:0}
+#operasional .lo1-search .lo1-filterbar{display:grid;grid-template-columns:170px 205px 55px;gap:6px;align-items:center;flex:0 0 auto;width:auto;min-width:0}
 #operasional .lo1-filterbar #lo1Search,#operasional .lo1-filterbar #lo1Sort{width:100%;min-width:0;max-width:100%;height:30px;min-height:30px;margin:0;font-size:10px}
 #operasional .lo1-filterbar [data-lo1="search"]{width:55px;min-width:55px;height:30px}
 #operasional .lo1-tablewrap{max-height:none;overflow-x:auto;overflow-y:visible;min-width:0}
@@ -168,3 +168,5 @@
 #operasional .lo1-leader:first-child{background:#edf8ef}
 #operasional .lo1-leader:first-child .lo1-rank{background:#168363}
 #operasional .lo1-leader .lo1-rank{background:#176b55}
+
+#operasional .lo1-greeting-note{margin:5px 10px 0;padding:6px 9px;border-left:3px solid #168363;background:#f2faf6;color:#526d60;font-size:9px;line-height:1.35}
