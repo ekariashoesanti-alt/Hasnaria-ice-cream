@@ -40,7 +40,7 @@ test('Loyalty switches to YTD labels, available coverage and three-row pages',()
  assert.match(js,/tidak diestimasi/i);
 });
 test('100 percent one-view: no full-width filter stacking, 3-row pagination and compact sections',()=>{
- assert.match(css,/#operasional \.lo1-search \.lo1-filterbar\{display:grid;grid-template-columns:170px 165px 55px/);
+ assert.match(css,/#operasional \.lo1-search \.lo1-filterbar\{display:grid;grid-template-columns:170px 205px 55px/);
  assert.match(css,/#operasional \.lo1-shell #lo1Period\{width:152px/);
  assert.match(css,/#operasional \.lo1-search\{display:flex;flex-direction:row;flex-wrap:nowrap/);
  assert.match(css,/#operasional \.lo1-kpis\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
