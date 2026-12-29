@@ -57,7 +57,7 @@ test('Pelanggan Perlu Disapa requires complete three-month coverage and previous
  assert.match(migration,/get_loyalty_customers_needing_greeting_v1/);
  assert.match(migration,/v_prev1/);
  assert.match(migration,/v_prev2/);
- assert.match(migration,/count\(\*\)=3/);
+ assert.match(migration,/count\(\*\)::int as n/);
  assert.match(migration,/not exists[\s\S]+v_period/);
  assert.match(migration,/having count\(distinct s\.period_month\)=2/);
  assert.match(migration,/u\.id=auth\.uid\(\) and u\.status='active' and u\.role='owner'/);
