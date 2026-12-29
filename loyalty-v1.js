@@ -78,7 +78,7 @@ async function loadMonths(){
 async function load(resetMonths){if(!owner()||!db())return;var seq=++state.seq;state.loading=true;state.error='';render();
  try{
   if(resetMonths)await loadMonths();
-  var requests=[db().rpc('get_loyalty_ytd_dashboard_v1',{p_period_month:state.period||null,p_search:state.search,p_sort:state.sort,p_limit:LIMIT,p_offset:state.page*LIMIT})];
+  var requests=[state.sort==='needs_greeting'?db().rpc('get_loyalty_customers_needing_greeting_v1',{p_period_month:state.period||null,p_search:state.search,p_limit:LIMIT,p_offset:state.page*LIMIT}):db().rpc('get_loyalty_ytd_dashboard_v1',{p_period_month:state.period||null,p_search:state.search,p_sort:state.sort,p_limit:LIMIT,p_offset:state.page*LIMIT})];
   if(resetMonths||!state.infographic||state.infographic.period_month!==state.period)requests.push(db().rpc('get_loyalty_infographics_v1',{p_period_month:state.period||null}));
   var results=await Promise.all(requests),q=results[0];if(q.error)throw q.error;if(seq!==state.seq)return;
   if(results[1]){if(results[1].error)throw results[1].error;state.infographic=results[1].data}
