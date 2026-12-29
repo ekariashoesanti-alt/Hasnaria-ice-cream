@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 const js=read('loyalty-v1.js');
 const op=read('operational-v1.js');
 const css=read('loyalty-v1.css');
-const sql=read('supabase/migrations/20261108221000_hsn712_loyalty_majoo_snapshots.sql');
+const sql=read('supabase/migrations/20261108221000_hsn712_loyalty_majoo_snapshots.sql')+'\n'+read('supabase/migrations/20261227180000_hsn_loyalty_partial_import_phone15.sql');
 test('Loyalty loaded only on Owner Operational tab',()=>{
  assert.match(op,/data-op-action="show-loyalty"/);
  assert.match(op,/if\(isOwner\(\)&&state\.subtab==='loyalty'\)/);
@@ -59,4 +59,33 @@ test('Majoo report accepts Indonesian Last Visit header aliases and Excel date s
  assert.match(js,/function headerKey\(x\)/);
  assert.match(js,/XLSX\.SSF\.parse_date_code\(x\)/);
  assert.match(js,/columns\[key\]=headers\.findIndex/);
+});
+
+test('15-digit local phones accepted and invalid rows excluded from partial imports',()=>{
+ assert.match(js,/\^08\\d\{8,13\}\$/);
+ assert.match(js,/\^628\\d\{8,13\}\$/);
+ assert.match(js,/var rows=\[\],rejected=\[\],seen=\{\}/);
+ assert.match(js,/rejectRow\(i\+1,reason\);continue/);
+  assert.match(js,/prior\.visits\+=n;prior\.revenue\+=rev/);
+  assert.match(js,/Baris identik dengan baris/);
+  assert.match(js,/Profil dengan nama dan nomor HP sama digabung/);
+ assert.match(js,/p\.rejected\.length/);
+ assert.match(js,/state\.busy\|\|!p\.rows\.length\?'disabled'/);
+ assert.match(sql,/\^628\[0-9\]\{8,13\}\$/);
+});
+
+test('same customer name with different final phone digit remains separate identities',()=>{
+ const block=js.slice(js.indexOf('var rows=[],rejected=[]'),js.indexOf('if(rows.length>2000)'));
+ assert.match(block,/seen\[phone\]/);
+ assert.match(block,/seen\[phone\]=rows\.length/);
+ assert.match(block,/rows\.push\(\{name:name,phone:phone/);
+ // Identity grouping is keyed by the complete normalized phone, never by name or fuzzy phone.
+ assert.doesNotMatch(block,/phone\.slice\(0,-1\)|phone\.substring\(0,phone\.length-1\)/);
+});
+
+test('same phone with different names is excluded for identity review',()=>{
+ const block=js.slice(js.indexOf('var rows=[],rejected=[]'),js.indexOf('if(rows.length>2000)'));
+ assert.match(block,/prior\.name\.toLocaleLowerCase\('id-ID'\)!==name\.toLocaleLowerCase\('id-ID'\)/);
+ assert.match(block,/Nomor HP sama tetapi nama berbeda/);
+ assert.match(block,/prior\.visits\+=n;prior\.revenue\+=rev/);
 });
