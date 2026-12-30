@@ -197,6 +197,6 @@ state.file=null;state.preview=null;state.progress='';await load();
 }catch(e){state.error='Impor terhenti: '+(e.message||String(e))+'; batch sukses tetap aman, upload ulang file yang sama untuk melanjutkan.'}
 finally{state.busy=false;render()}
 }
-function mount(){if(!h()||!owner())return;render();if(!state.loaded&&!state.loading)load()}
+async function mount(){if(!h()||!owner())return;await css();if(!h()||!owner())return;render();if(!state.loaded&&!state.loading)load()}
 window.__HASNARIA_ATTENDANCE_MOUNT=mount;
 })();
