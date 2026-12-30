@@ -127,7 +127,7 @@ test('history is lazy, searchable in a modal without chart flicker', () => {
   assert.match(main,/data-at="history"/);
   assert.match(main,/role="dialog"/);
   assert.ok(!main.includes('Riwayat Scan Attendance</strong>'));
-  assert.match(op,/attendance-v1\.js\?v=3/);
+  assert.match(op,/attendance-v1\.js\?v=4/);
   assert.match(css,/at1-history-backdrop/);
   assert.match(css,/grid-template-columns:repeat\(6/);
 });
@@ -144,7 +144,7 @@ test('history modal opens from header, filters by name/status and closes safely'
     return null;
   }};
   const document={
-    getElementById(id){return id==='opAttendanceHost'?root:id==='attendance-v1-css'?{}:null},
+    getElementById(id){return id==='opAttendanceHost'?root:id==='attendance-v1-css'?{sheet:{}}:null},
     activeElement:null
   };
   const query={
@@ -157,7 +157,7 @@ test('history modal opens from header, filters by name/status and closes safely'
     __HASNARIA_ATTENDANCE_CHARTS_V2:chart
   };
   vm.runInNewContext(fs.readFileSync('attendance-v1.js','utf8'),{window:instance,document,location:{hostname:'localhost'}});
-  instance.__HASNARIA_ATTENDANCE_MOUNT();
+  await instance.__HASNARIA_ATTENDANCE_MOUNT();
   // Let the fake Supabase promise and the module's async load()/finally finish before asserting the rendered rows.
   await new Promise(resolve=>setImmediate(resolve));
   assert.match(root.innerHTML,/data-at="history"/);
