@@ -96,7 +96,7 @@
     if(!isOwner()||!active()||state.subtab!=='loyalty')return;
     if(window.__HASNARIA_LOYALTY_MOUNT){window.__HASNARIA_LOYALTY_MOUNT();return}
     if(state.loyaltyLoad)return;
-    state.loyaltyLoad=new Promise(function(resolve){var sc=document.createElement('script');sc.id='hasnaria-loyalty-v1-js';sc.src='/loyalty-v1.js?v=1';sc.async=true;sc.onload=resolve;sc.onerror=function(){state.loyaltyLoad=null;resolve()};document.head.appendChild(sc)});
+    state.loyaltyLoad=new Promise(function(resolve){var sc=document.createElement('script');sc.id='hasnaria-loyalty-v1-js';sc.src='/loyalty-v1.js?v=2';sc.async=true;sc.onload=resolve;sc.onerror=function(){state.loyaltyLoad=null;resolve()};document.head.appendChild(sc)});
     state.loyaltyLoad.then(function(){if(active()&&state.subtab==='loyalty'&&typeof window.__HASNARIA_LOYALTY_MOUNT==='function')window.__HASNARIA_LOYALTY_MOUNT()});
   }
   function ensureExpenses(){
@@ -104,14 +104,14 @@
     var target=document.getElementById('opExpensesHost');if(!target)return;
     if(window.__HASNARIA_EXPENSES_ONEVIEW&&typeof window.__HASNARIA_EXPENSES_ONEVIEW.mount==='function'){window.__HASNARIA_EXPENSES_ONEVIEW.mount({hostId:'opExpensesHost'});return}
     if(state.expensesLoad)return;
-    state.expensesLoad=new Promise(function(resolve){var sc=document.createElement('script');sc.id='hasnaria-expenses-oneview-v1-js';sc.src='/expenses-oneview-v1.js?v=6';sc.async=true;sc.onload=resolve;sc.onerror=function(){state.expensesLoad=null;resolve()};document.head.appendChild(sc)});
+    state.expensesLoad=new Promise(function(resolve){var sc=document.createElement('script');sc.id='hasnaria-expenses-oneview-v1-js';sc.src='/expenses-oneview-v1.js?v=7';sc.async=true;sc.onload=resolve;sc.onerror=function(){state.expensesLoad=null;resolve()};document.head.appendChild(sc)});
     state.expensesLoad.then(function(){if(active()&&state.subtab==='expenses'&&window.__HASNARIA_EXPENSES_ONEVIEW&&typeof window.__HASNARIA_EXPENSES_ONEVIEW.mount==='function')window.__HASNARIA_EXPENSES_ONEVIEW.mount({hostId:'opExpensesHost'})});
   }
   function ensureAttendance(){
     if(!isOwner()||!active()||state.subtab!=='attendance')return;
     if(window.__HASNARIA_ATTENDANCE_MOUNT){window.__HASNARIA_ATTENDANCE_MOUNT();return}
     if(state.attendanceLoad)return;
-    state.attendanceLoad=Promise.all(['/attendance-charts-v2.js?v=1','/attendance-v1.js?v=3'].map(function(url){return new Promise(function(resolve){var sc=document.createElement('script');sc.src=url;sc.async=true;sc.onload=resolve;sc.onerror=function(){resolve()};document.head.appendChild(sc)})}));
+    state.attendanceLoad=Promise.all(['/attendance-charts-v2.js?v=1','/attendance-v1.js?v=4'].map(function(url){return new Promise(function(resolve){var sc=document.createElement('script');sc.src=url;sc.async=true;sc.onload=resolve;sc.onerror=function(){resolve()};document.head.appendChild(sc)})}));
     state.attendanceLoad.then(function(){if(active()&&state.subtab==='attendance'&&window.__HASNARIA_ATTENDANCE_MOUNT)window.__HASNARIA_ATTENDANCE_MOUNT()});
   }
   function subnav(tab){return '<nav class="op1-loyalty-nav" aria-label="Submenu Operasional"><button type="button" data-op-action="show-attendance"'+(tab==='attendance'?' class="on"':'')+'>Attendance</button><button type="button" data-op-action="show-loyalty"'+(tab==='loyalty'?' class="on"':'')+'>Loyalty</button><button type="button" data-op-action="show-expenses"'+(tab==='expenses'?' class="on"':'')+'>Pengeluaran</button></nav>';}
