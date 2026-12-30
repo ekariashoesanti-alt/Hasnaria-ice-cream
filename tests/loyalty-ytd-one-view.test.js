@@ -33,7 +33,7 @@ test('Loyalty switches to YTD labels, available coverage and three-row pages',()
  assert.match(js,/LIMIT=3/);
  assert.match(js,/get_loyalty_ytd_dashboard_v1/);
  assert.doesNotMatch(js,/db\(\)\.rpc\('get_loyalty_dashboard_v1'/);
- for(const x of ['Pelanggan Unik YTD','Repeat Customer YTD','Kunjungan YTD','Segmentasi Frekuensi YTD','shortMonth(m)','state.data=null;state.infographic=null;load(false)']) assert.ok(js.includes(x),x);
+ for(const x of ['Pelanggan Unik YTD','Repeat Customer YTD','Rata-rata Kunjungan / Pelanggan / Bulan','Segmentasi Frekuensi YTD','shortMonth(m)','state.data=null;state.infographic=null;load(false)']) assert.ok(js.includes(x),x);
  assert.doesNotMatch(js,/coverageLine|YTD parsial/);
  assert.match(js,/Data sampai/);
  assert.match(js,/years\.forEach\(function\(y\)/);
@@ -50,6 +50,9 @@ test('100 percent one-view: no full-width filter stacking, 3-row pagination and 
  assert.match(js,/Export Excel/);
  assert.match(js,/ev\.key==='Enter'/);
  assert.match(js,/function threeMonths/);
+ assert.match(js,/coverage&&coverage\.imported_months/);
+ assert.match(js,/visits\/\(customers\*months\)/);
+ assert.match(js,/Total kunjungan ÷ pelanggan unik ÷ bulan dengan laporan valid/);
  assert.match(js,/attachMonthlyVisits/);
  assert.match(js,/function exportExcel/);
  assert.match(js,/p_limit:limit,p_offset:offset/);
@@ -68,4 +71,17 @@ test('Pelanggan Perlu Disapa requires complete three-month coverage and previous
  assert.match(migration,/having count\(distinct s\.period_month\)=2/);
  assert.match(migration,/u\.id=auth\.uid\(\) and u\.status='active' and u\.role='owner'/);
  assert.doesNotMatch(migration,/insert into public\.(sales|inventory|finance)|update public\.(sales|inventory|finance)/i);
+});
+
+test('operational sub-tabs wait for their stylesheets before first render and omit greeting notice',()=>{
+ const attendance=fs.readFileSync('attendance-v1.js','utf8');
+ const expenses=fs.readFileSync('expenses-oneview-v1.js','utf8');
+ const operational=fs.readFileSync('operational-v1.js','utf8');
+ assert.match(js,/async function mount\(\)\{if\(!host\(\)\|\|!owner\(\)\)return;await css\(\)/);
+ assert.doesNotMatch(js,/lo1-greeting-note/);
+ assert.match(attendance,/async function mount\(\)\{if\(!h\(\)\|\|!owner\(\)\)return;await css\(\)/);
+ assert.match(expenses,/async function mount\(o\)[\s\S]+await css\(\)/);
+ assert.match(operational,/loyalty-v1\.js\?v=2/);
+ assert.match(operational,/attendance-v1\.js\?v=4/);
+ assert.match(operational,/expenses-oneview-v1\.js\?v=7/);
 });
