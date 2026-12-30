@@ -33,7 +33,7 @@ test('Loyalty switches to YTD labels, available coverage and three-row pages',()
  assert.match(js,/LIMIT=3/);
  assert.match(js,/get_loyalty_ytd_dashboard_v1/);
  assert.doesNotMatch(js,/db\(\)\.rpc\('get_loyalty_dashboard_v1'/);
- for(const x of ['Pelanggan Unik YTD','Repeat Customer YTD','Kunjungan YTD','Segmentasi Frekuensi YTD','shortMonth(m)','state.data=null;state.infographic=null;load(false)']) assert.ok(js.includes(x),x);
+ for(const x of ['Pelanggan Unik YTD','Repeat Customer YTD','Rata-rata Kunjungan / Pelanggan / Bulan','Segmentasi Frekuensi YTD','shortMonth(m)','state.data=null;state.infographic=null;load(false)']) assert.ok(js.includes(x),x);
  assert.doesNotMatch(js,/coverageLine|YTD parsial/);
  assert.match(js,/Data sampai/);
  assert.match(js,/years\.forEach\(function\(y\)/);
@@ -50,6 +50,9 @@ test('100 percent one-view: no full-width filter stacking, 3-row pagination and 
  assert.match(js,/Export Excel/);
  assert.match(js,/ev\.key==='Enter'/);
  assert.match(js,/function threeMonths/);
+ assert.match(js,/coverage&&coverage\.imported_months/);
+ assert.match(js,/visits\/\(customers\*months\)/);
+ assert.match(js,/Total kunjungan ÷ pelanggan unik ÷ bulan dengan laporan valid/);
  assert.match(js,/attachMonthlyVisits/);
  assert.match(js,/function exportExcel/);
  assert.match(js,/p_limit:limit,p_offset:offset/);
