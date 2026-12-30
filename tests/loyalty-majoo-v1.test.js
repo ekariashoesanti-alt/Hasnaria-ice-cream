@@ -11,7 +11,7 @@ test('Loyalty loaded only on Owner Operational tab',()=>{
  assert.match(op,/data-op-action="show-loyalty"/);
  assert.match(op,/if\(isOwner\(\)&&state\.subtab==='loyalty'\)/);
  assert.match(op,/state\.subtab==='loyalty'/);
- assert.match(op,/sc\.src='\/loyalty-v1\.js\?v=1'/);
+ assert.match(op,/sc\.src='\/loyalty-v1\.js\?v=2'/);
  assert.match(js,/if\(!owner\(\)\)/);
  assert.match(js,/function previewUnsafe\(\)/);
  assert.match(js,/h!=='hasnaria-business-analyzer\.vercel\.app'/);
