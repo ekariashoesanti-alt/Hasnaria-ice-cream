@@ -78,11 +78,17 @@ async function loadMonths(){
 async function load(resetMonths){if(!owner()||!db())return;var seq=++state.seq;state.loading=true;state.error='';render();
  try{
   if(resetMonths)await loadMonths();
-  var requests=[state.sort==='needs_greeting'?db().rpc('get_loyalty_customers_needing_greeting_v1',{p_period_month:state.period||null,p_search:state.search,p_limit:LIMIT,p_offset:state.page*LIMIT}):db().rpc('get_loyalty_ytd_dashboard_v1',{p_period_month:state.period||null,p_search:state.search,p_sort:state.sort,p_limit:LIMIT,p_offset:state.page*LIMIT})];
-  if(resetMonths||!state.infographic||state.infographic.period_month!==state.period)requests.push(db().rpc('get_loyalty_infographics_v1',{p_period_month:state.period||null}));
+  // Always load the YTD dashboard payload so KPIs and charts remain visible
+  // when the customer table uses the separate needs-greeting read model.
+  var requests=[db().rpc('get_loyalty_ytd_dashboard_v1',{p_period_month:state.period||null,p_search:state.sort==='needs_greeting'?'':state.search,p_sort:state.sort==='needs_greeting'?'spend':state.sort,p_limit:LIMIT,p_offset:state.sort==='needs_greeting'?0:state.page*LIMIT})];
+  var greetingIndex=-1,infoIndex=-1;
+  if(state.sort==='needs_greeting'){greetingIndex=requests.length;requests.push(db().rpc('get_loyalty_customers_needing_greeting_v1',{p_period_month:state.period||null,p_search:state.search,p_limit:LIMIT,p_offset:state.page*LIMIT}))}
+  if(resetMonths||!state.infographic||state.infographic.period_month!==state.period){infoIndex=requests.length;requests.push(db().rpc('get_loyalty_infographics_v1',{p_period_month:state.period||null}))}
   var results=await Promise.all(requests),q=results[0];if(q.error)throw q.error;if(seq!==state.seq)return;
-  if(results[1]){if(results[1].error)throw results[1].error;state.infographic=results[1].data}
-  state.data=q.data;state.loaded=true;state.loading=false;render();
+  var payload=q.data||{};
+  if(greetingIndex>=0){var g=results[greetingIndex];if(g.error)throw g.error;payload=Object.assign({},payload,{status:g.data&&g.data.status,scope:'needs_greeting',matched_rows:g.data&&g.data.matched_rows,customers:g.data&&g.data.customers||[],batch:(g.data&&g.data.batch)||payload.batch})}
+  if(infoIndex>=0){var ir=results[infoIndex];if(ir.error)throw ir.error;state.infographic=ir.data}
+  state.data=payload;state.loaded=true;state.loading=false;render();
  }catch(err){if(seq!==state.seq)return;state.loading=false;state.loaded=true;state.error='Dashboard Loyalty belum tersedia: '+(err.message||String(err));render()}
 }
 async function ensureXlsx(){if(window.XLSX)return;if(window.__HASNARIA_XLSX_READY){await window.__HASNARIA_XLSX_READY;return}await new Promise(function(resolve,reject){var s=document.createElement('script');s.src='/xlsx-preload.js?v=1';s.onload=resolve;s.onerror=function(){reject(Error('Gagal memuat pembaca Excel.'))};document.head.appendChild(s)});if(window.__HASNARIA_XLSX_READY)await window.__HASNARIA_XLSX_READY;if(!window.XLSX)throw Error('Pembaca Excel tidak tersedia.')}
