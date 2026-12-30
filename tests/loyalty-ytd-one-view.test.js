@@ -72,3 +72,16 @@ test('Pelanggan Perlu Disapa requires complete three-month coverage and previous
  assert.match(migration,/u\.id=auth\.uid\(\) and u\.status='active' and u\.role='owner'/);
  assert.doesNotMatch(migration,/insert into public\.(sales|inventory|finance)|update public\.(sales|inventory|finance)/i);
 });
+
+test('operational sub-tabs wait for their stylesheets before first render and omit greeting notice',()=>{
+ const attendance=fs.readFileSync('attendance-v1.js','utf8');
+ const expenses=fs.readFileSync('expenses-oneview-v1.js','utf8');
+ const operational=fs.readFileSync('operational-v1.js','utf8');
+ assert.match(js,/async function mount\(\)\{if\(!host\(\)\|\|!owner\(\)\)return;await css\(\)/);
+ assert.doesNotMatch(js,/lo1-greeting-note/);
+ assert.match(attendance,/async function mount\(\)\{if\(!h\(\)\|\|!owner\(\)\)return;await css\(\)/);
+ assert.match(expenses,/async function mount\(o\)[\s\S]+await css\(\)/);
+ assert.match(operational,/loyalty-v1\.js\?v=2/);
+ assert.match(operational,/attendance-v1\.js\?v=4/);
+ assert.match(operational,/expenses-oneview-v1\.js\?v=7/);
+});
