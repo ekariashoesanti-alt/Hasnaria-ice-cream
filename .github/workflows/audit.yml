@@ -123,6 +123,9 @@ jobs:
       - name: Stock Opname upload strict validation and draft-only workflow
         run: node --test tests/stock-opname-upload-v1.test.js
 
+      - name: Stock Opname backend Owner-only RPC security contract
+        run: node --test tests/stock-opname-owner-rpc-security-v1.test.js
+
       - name: BELANJA funding and journal truth regressions
         run: node --test tests/purchase-funding-belanja-v1.test.js
 
