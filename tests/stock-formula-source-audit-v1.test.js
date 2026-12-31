@@ -43,7 +43,9 @@ test('read-only audit is lazy-loaded on Owner request and paginated, no posting 
   assert.match(js,/Saldo stok belum terverifikasi penuh/);
   assert.match(js,/Selisih hitung 0 hanya berarti rumus cocok/);
   assert.match(js,/Data penjualan yang belum diposting serta Pembelian yang belum terbukti diterima/);
-  const section=js.slice(js.indexOf('async function loadFormulaAudit()'),js.indexOf('function renderModal()'));
+  const start=js.indexOf('async function loadFormulaAudit()');
+  const end=js.indexOf('function renderFormulaAudit()',start);
+  const section=js.slice(start,end);
   assert.ok(section.length>500);
   assert.doesNotMatch(section,/method:\s*['"](?:POST|PATCH|DELETE|PUT)/i);
   assert.doesNotMatch(section,/\brpc\(/);
@@ -91,7 +93,7 @@ test('mocked Owner UI shows precise formula and missing-data warnings',()=>{
 });
 
 test('new JS/CSS versions are pinned and full Stock release checks retained',()=>{
-  assert.match(js,/stock-control-v3\.css\?v=42/);
+  assert.match(js,/stock-control-v3\.css\?v=43/);
   for(const f of ['stock-monitor.js','stock-v3-runtime-fix.js']){
     assert.match(read(f),/stock-control-v3\.js\?v=46/);
   }
